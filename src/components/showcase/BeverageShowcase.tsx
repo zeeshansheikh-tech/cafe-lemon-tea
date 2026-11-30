@@ -3,14 +3,15 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from "react";
-import { productArt, teaCollection } from "./collection";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from "react";
+import { teaCollection } from "./collection";
 import { CoconutStage } from "./CoconutStage";
+import { TeaStageCanvas } from "./TeaStageCanvas";
 import styles from "./showcase.module.css";
 
 const count = teaCollection.length;
 const dwell = 6000;
-const transitionMs = 780;
+const transitionMs = 1150;
 const wrap = (index: number) => (index + count) % count;
 const pad = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -19,7 +20,6 @@ type Selection = {
   previous: number | null;
   dir: 1 | -1;
   token: number;
-  artwork: number[];
 };
 
 type Action =
@@ -42,18 +42,11 @@ function changeTea(state: Selection, action: Action): Selection {
         ? 1
         : -1;
 
-  const artwork = new Set([
-    ...state.artwork,
-    wrap(next - 1),
-    next,
-    wrap(next + 1),
-  ]);
   return {
     active: next,
     previous: state.active,
     dir,
     token: state.token + 1,
-    artwork: [...artwork],
   };
 }
 
@@ -85,9 +78,9 @@ export function BeverageShowcase() {
   const elapsed = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
-  const [{ active, previous, dir, token, artwork }, dispatch] = useReducer(
+  const [{ active, previous, dir, token }, dispatch] = useReducer(
     changeTea,
-    { active: 0, previous: null, dir: 1, token: 0, artwork: [count - 1, 0, 1] }
+    { active: 0, previous: null, dir: 1, token: 0 }
   );
 
   const [near, setNear] = useState(false);
@@ -97,12 +90,18 @@ export function BeverageShowcase() {
   const [paused, setPaused] = useState(false);
   const [holding, setHolding] = useState(false);
   const [transforming, setTransforming] = useState(false);
+  const [webglFallback, setWebglFallback] = useState(false);
+
+  const handleWebglFallback = useCallback((isFallback: boolean) => {
+    setWebglFallback(isFallback);
+  }, []);
 
   const current = teaCollection[active];
   const baseDrink = previous !== null ? teaCollection[previous] : current;
   const activeTransform = !reduced && transforming;
   const running =
     visible && tabVisible && !reduced && !paused && !holding && !activeTransform;
+  const canvasActive = visible && tabVisible && !activeTransform;
 
   function resetClock() {
     elapsed.current = -transitionMs;
@@ -182,16 +181,18 @@ export function BeverageShowcase() {
     };
   }, []);
 
-  // Prime remaining tea artwork gracefully once showcase is approached
+    // Prime floating ingredient detail & mobile/fallback textures cleanly on showcase approach
   useEffect(() => {
     if (!near) return;
     const isMobile = matchMedia("(max-width: 700px)").matches;
     const timers: number[] = [];
     teaCollection.forEach((drink, idx) => {
       const id = window.setTimeout(() => {
-        const img = new window.Image();
-        img.src = productArt(drink.id, isMobile);
-      }, idx * 90);
+        const detail = new window.Image();
+        detail.src = `/beverages/${drink.id}-detail.webp`;
+        const fallback = new window.Image();
+        fallback.src = `/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`;
+      }, idx * 80);
       timers.push(id);
     });
     return () => timers.forEach(clearTimeout);
@@ -218,7 +219,7 @@ export function BeverageShowcase() {
     return () => cancelAnimationFrame(frame);
   }, [running]);
 
-  // Reference-inspired directional wipe choreography (forward: right->left, reverse: left->right)
+  // Secondary background & typography synchronization paired with 3D central rotation
   useLayoutEffect(() => {
     transitionTl.current?.kill();
     transitionTl.current = null;
@@ -227,26 +228,22 @@ export function BeverageShowcase() {
     const outSlide = previous !== null ? slideRefs.current[previous] : null;
     const wipeBg = wipeBgRef.current;
 
-    // Reset all uninvolved slides cleanly
     slideRefs.current.forEach((el, idx) => {
       if (!el) return;
       if (idx !== active && idx !== previous) {
-        gsap.set(el, { opacity: 0, zIndex: 0, clearProps: "clipPath" });
+        gsap.set(el, { opacity: 0, zIndex: 0 });
       }
     });
 
     if (!inSlide || !wipeBg) return;
 
-    // Under reduced motion or initial render or mid-coconut scroll, settle instantaneously
     if (reduced || previous === null || coconutProgress.current > 0.015) {
       if (outSlide && outSlide !== inSlide) {
-        gsap.set(outSlide, { opacity: 0, zIndex: 0, clearProps: "clipPath" });
+        gsap.set(outSlide, { opacity: 0, zIndex: 0 });
       }
-      gsap.set(wipeBg, { clipPath: "inset(0% 0% 0% 0%)" });
-      gsap.set(inSlide, { opacity: 1, zIndex: 2, clipPath: "inset(0% 0% 0% 0%)" });
-      const parts = inSlide.querySelectorAll(
-        "[data-part='story'],[data-part='notes'],[data-part='ghost'],[data-part='vessel'],[data-part='d1'],[data-part='d2']"
-      );
+      gsap.set(wipeBg, { opacity: 1 });
+      gsap.set(inSlide, { opacity: 1, zIndex: 2 });
+      const parts = inSlide.querySelectorAll("[data-part='story'],[data-part='notes'],[data-part='ghost']");
       gsap.set(parts, { clearProps: "transform,opacity" });
       return;
     }
@@ -256,108 +253,43 @@ export function BeverageShowcase() {
     const pick = (...list: (Element | null | undefined)[]) =>
       list.filter((el): el is Element => Boolean(el));
 
-    // Use explicit '%' on all four inset bounds so GSAP interpolates forward and reverse identically
-    const startClip = dir === 1 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)";
-    const endClip = "inset(0% 0% 0% 0%)";
-
     if (outSlide) {
-      gsap.set(outSlide, { opacity: 1, zIndex: 1, clipPath: "none" });
-      // Restore outgoing sub-element opacities/transforms if interrupting mid-transition
-      const outAll = outSlide.querySelectorAll(
-        "[data-part='story'],[data-part='notes'],[data-part='ghost'],[data-part='vessel'],[data-part='d1'],[data-part='d2']"
-      );
+      gsap.set(outSlide, { opacity: 1, zIndex: 1 });
+      const outAll = outSlide.querySelectorAll("[data-part='story'],[data-part='notes'],[data-part='ghost']");
       gsap.set(outAll, { clearProps: "transform,opacity" });
     }
-    gsap.set([wipeBg, inSlide], { zIndex: 2, opacity: 1, clipPath: startClip });
+    gsap.set(wipeBg, { zIndex: 0, opacity: 0 });
+    gsap.set(inSlide, { zIndex: 2, opacity: 1 });
 
     const tl = gsap.timeline({
       onComplete: () => {
         if (outSlide) gsap.set(outSlide, { opacity: 0, zIndex: 0 });
-        gsap.set([wipeBg, inSlide], { clearProps: "clipPath" });
         transitionTl.current = null;
       },
     });
 
-    // 1. Directional background + incoming slide curtain wipe (0 -> 0.78s) + readable ink shift
-    tl.fromTo(
-      [wipeBg, inSlide],
-      { clipPath: startClip },
-      { clipPath: endClip, duration: 0.78, ease: "power3.inOut" },
-      0
-    ).to(
-      [mastRef.current, controlsRef.current],
-      { color: current.ink, duration: 0.42, ease: "power2.inOut" },
-      0.22
-    );
+    // Restrained studio backdrop transition + legible chrome color blend supporting the 3D turn
+    tl.fromTo(wipeBg, { opacity: 0 }, { opacity: 1, duration: 0.62, ease: "power2.inOut" }, 0.3)
+      .to([mastRef.current, controlsRef.current], { color: current.ink, duration: 0.48, ease: "power2.inOut" }, 0.38);
 
-    // 2. Outgoing elements exit smoothly ahead of / behind the sweeping curtain
     if (outSlide) {
       const outText = pick(qOut("story"), qOut("notes"));
       const outGhost = qOut("ghost");
-      const outVessel = qOut("vessel");
-      const outDetails = pick(qOut("d1"), qOut("d2"));
       if (outText.length) {
-        tl.to(outText, { opacity: 0, x: -24 * dir, duration: 0.24, ease: "power2.in" }, 0);
+        tl.to(outText, { opacity: 0, y: -10, duration: 0.32, ease: "power2.in" }, 0.12);
       }
       if (outGhost) {
-        tl.to(outGhost, { xPercent: -9 * dir, opacity: 0.02, duration: 0.62, ease: "power2.inOut" }, 0);
-      }
-      if (outVessel) {
-        tl.to(outVessel, { xPercent: -26 * dir, rotation: -6 * dir, scale: 0.9, opacity: 0, duration: 0.36, ease: "power2.in" }, 0);
-      }
-      if (outDetails.length) {
-        tl.to(
-          outDetails,
-          {
-            x: -68 * dir,
-            y: (i: number) => (i === 0 ? -18 : 18),
-            rotation: -24 * dir,
-            scale: 0.76,
-            opacity: 0,
-            duration: 0.38,
-            ease: "power2.in",
-          },
-          0
-        );
+        tl.to(outGhost, { xPercent: -9 * dir, opacity: 0, duration: 0.5, ease: "power2.in" }, 0.04);
       }
     }
 
-    // 3. Incoming elements sweep in with layered parallax & settle cleanly at center
     const inGhost = qIn("ghost");
-    const inVessel = qIn("vessel");
-    const inDetails = pick(qIn("d1"), qIn("d2"));
     const inText = pick(qIn("story"), qIn("notes"));
     if (inGhost) {
-      tl.fromTo(inGhost, { xPercent: 14 * dir, opacity: 0.02 }, { xPercent: 0, opacity: 0.095, duration: 0.76, ease: "power3.out" }, 0.06);
-    }
-    if (inVessel) {
-      tl.fromTo(inVessel, { xPercent: 28 * dir, rotation: 6 * dir, scale: 0.9, opacity: 0 }, { xPercent: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.18);
-    }
-    if (inDetails.length) {
-      tl.fromTo(
-        inDetails,
-        {
-          x: 78 * dir,
-          y: (i: number) => (i === 0 ? 20 : -16),
-          rotation: 26 * dir,
-          scale: 0.72,
-          opacity: 0,
-        },
-        {
-          x: 0,
-          y: 0,
-          rotation: 0,
-          scale: 1,
-          opacity: 1,
-          duration: 0.74,
-          stagger: 0.04,
-          ease: "power3.out",
-        },
-        0.14
-      );
+      tl.fromTo(inGhost, { xPercent: 11 * dir, opacity: 0 }, { xPercent: 0, opacity: 0.095, duration: 0.58, ease: "power3.out" }, 0.55);
     }
     if (inText.length) {
-      tl.fromTo(inText, { x: 24 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.28);
+      tl.fromTo(inText, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, 0.56);
     }
 
     transitionTl.current = tl;
@@ -459,6 +391,7 @@ export function BeverageShowcase() {
           data-active={current.id}
           data-running={running}
           data-visible={visible && tabVisible}
+          data-render-mode={webglFallback ? "fallback-2d" : "webgl-3d"}
           onKeyDown={(event) => {
             if (activeTransform || event.altKey || event.ctrlKey || event.metaKey) return;
             if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -544,63 +477,7 @@ export function BeverageShowcase() {
                     <p className={styles.copy}>{drink.copy}</p>
                   </div>
 
-                  <div className={styles.still}>
-                    {near && artwork.includes(index) && (
-                      <>
-                        <Image
-                          className={styles.detailOne}
-                          data-part="d1"
-                          src={`/beverages/${drink.id}-detail.webp`}
-                          width={150}
-                          height={150}
-                          alt=""
-                          unoptimized
-                        />
-                        <Image
-                          className={styles.detailTwo}
-                          data-part="d2"
-                          src={`/beverages/${drink.second}-detail.webp`}
-                          width={120}
-                          height={120}
-                          alt=""
-                          unoptimized
-                        />
-                      </>
-                    )}
-                    <div className={styles.vessel} data-part="vessel" data-vessel>
-                      <Image
-                        src={`/beverages/${drink.id}-thumb.webp`}
-                        width={92}
-                        height={92}
-                        alt=""
-                        className={styles.underlay}
-                        unoptimized
-                      />
-                      {near && artwork.includes(index) && (
-                        <picture>
-                          <source
-                            media="(max-width: 700px)"
-                            srcSet={productArt(drink.id, true)}
-                          />
-                          <Image
-                            src={productArt(drink.id, false)}
-                            alt={drink.name}
-                            width={640}
-                            height={640}
-                            unoptimized
-                            onLoad={(event) => {
-                              const vessel =
-                                event.currentTarget.closest<HTMLElement>("[data-vessel]");
-                              if (vessel) vessel.dataset.decoded = "true";
-                            }}
-                          />
-                        </picture>
-                      )}
-                      {drink.id === "classic" && (
-                        <span className={styles.steam} aria-hidden="true" />
-                      )}
-                    </div>
-                  </div>
+                  <div className={styles.still} aria-hidden="true" />
 
                   <aside className={styles.notes} data-part="notes">
                     <h4>Know your tea</h4>
@@ -622,6 +499,22 @@ export function BeverageShowcase() {
                 </article>
               );
             })}
+
+            <div className={styles.slideStageOverlay} aria-hidden="true">
+              <div className={styles.stageCenterSlot}>
+                <TeaStageCanvas
+                  items={teaCollection}
+                  activeIndex={active}
+                  previousIndex={previous}
+                  dir={dir}
+                  transitionToken={token}
+                  reduced={reduced}
+                  running={running}
+                  canvasActive={canvasActive}
+                  onWebglFallback={handleWebglFallback}
+                />
+              </div>
+            </div>
           </div>
 
           <div ref={controlsRef} className={styles.controls} style={chromeStyle}>

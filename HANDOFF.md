@@ -1,50 +1,39 @@
-# M05 Revised Website Completion handoff · 30 November 2026
+# M05 Revised Website Completion + Genuine 3D Rotation Correction handoff · 01 December 2026
 
-**Revised M05 complete for owner verification on `feature/m05-website-completion`.** Emergency handoff recovered from Codex after its usage limit (working tree at handoff was clean on `feature/m03-m04-beverage-experience` `832b79c`). `main` was verified clean, fast-forwarded from `94659f0` to approved M03/M04 baseline `832b79c` and pushed to `origin/main` before branching `feature/m05-website-completion` (`main` remains untouched at `832b79c`). [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
+**M05 Genuine 3D Rotational Correction complete for owner review on `feature/m05-website-completion`.** Prior M05 work (`089d092`) was preserved; this follow-up replaces the central 2D cutaway/directional background wipe in the 7-tea showcase with a genuine Three.js / React Three Fiber Y-axis rotational flavour transformation modeled closely after the reference motion (`Screen Recording 2026-11-30 113919(1).mp4` and `reference_rotation_frames.jpg`). `main` remains untouched at `832b79cd30b38e18a37f3f6893712f3437ae1fd6`. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
 
-## Baseline, recovery and M05 implementation
+## Reference analysis & prototype-first execution
 
-- **Recovery verification:** Confirmed `94659f0` (M02) -> `d313c16` (M03) -> `a21dab1` (M04) -> `832b79c` (M03/M04 handoff) history, zero uncommitted Codex edits at handoff, and clean M01/M02/M03/M04 regression on `http://localhost:3000/`.
-- **7-Tea Carousel & Data Separation (`src/components/showcase/collection.ts`, `BeverageShowcase.tsx`, `showcase.module.css`):** Separated `teaCollection` (7 teas: `classic`, `green`, `masala`, `ginger`, `honey`, `ice`, `special`, indexed `01 / 07` .. `07 / 07`) from `coconutDrink` (`coconut`). Preserved `menuCategories` (`Lemon Tea Collection` + `Coconut Water`) and `fullCatalog` (all 8 preparations).
-- **Reference-Inspired Directional Wipe Choreography (`BeverageShowcase.tsx`):** Replaced crossfades with a GSAP timeline (~780 ms) driving a directional `clipPath` curtain (`inset(0% 0% 0% 100%) -> inset(0% 0% 0% 0%)` forward right-to-left; `inset(0% 100% 0% 0%) -> inset(0% 0% 0% 0%)` reverse left-to-right), coordinated with directional outgoing/incoming vessel slides, floating botanical/ingredient cutouts, oversized background serif typography, and readable ink color transitions (`6000 ms` dwell excludes the `780 ms` wipe duration). Fixed an initial reverse `clip-path` unit mismatch (`0` vs `0%`), rapid multi-click state resets, and mobile header wrapping (`<= 850px`).
-- **Independent Fresh Coconut Water + Reversible Scroll Transformation (`CoconutStage.tsx`, `BeverageShowcase.tsx`):** Added `#beverage-menu` pinned `ScrollTrigger` (`end: "+=1400"`, `scrub: true`) seamlessly transforming whichever of the 7 teas is active via `.slides` exit -> expanding radial sage backdrop (`#d7e4ce` -> `#8fae73`) and sunlit tropical canopy (`/hero/branch.webp`, `/hero/sprig.webp`) -> `#coconut-experience` (`Fresh Coconut Water`, `Fresh from nature.`, **Know your coconut**). Carousel autoplay pauses during active transformation without overwriting explicit user `paused` state and resumes on reverse scroll back to the exact preserved tea. Direct `#coconut-experience` links jump past the pin end anchor (`top: 1400px`); `prefers-reduced-motion` renders the tea showcase and coconut section statically in document flow.
-- **Remaining Website Sections & Navigation (`src/components/sections/`, `OpeningHero.tsx`, `Journey.tsx`):**
-  - Activated hero nav links: `Home` (`#home`), `Menu` (`#digital-menu`), `Our Story` (`#our-story`), `Visit Us` (`#visit-us`).
-  - `DigitalMenu.tsx` (`#digital-menu`): Editorial typography list of all 8 drinks across two categories, specs, and `Showcase →` cross-links (`cafe:select-tea` custom event to focus the chosen tea or scroll to `#coconut-experience`). No invented pricing or e-commerce/cart UI.
-  - `OurStory.tsx` (`#our-story`): Editorial narrative (“Good moments begin with a fresh squeeze.”) layered with existing daytime studio assets (`/hero/cup.webp`, `/hero/citrus.webp`, `/hero/stone-small.webp`).
-  - `CafeExperience.tsx` (`#cafe-experience`): Deep forest-green (`#243D20`) section featuring generated sunlit travertine/timber café art direction (`public/cafe/experience.webp`, `public/cafe/experience-mobile.webp`, generated via Imagen/image-generator and converted cleanly with `sharp`) explicitly captioned as *“Conceptual café interior — art-direction study pending finalised venue photography.”*
-  - `VisitContact.tsx` (`#visit-us`): Four-column pending-confirmation layout for location, hours, direct contact and directions/socials (zero fabricated address/phone/hours/links/forms/franchise copy).
-  - `SiteFooter.tsx`: Matte black (`#0C0C0C`) footer with brand mark (`/hero/brand.webp`), “Health is wealth.” tagline, 7 section links and `Back to top ↑`.
+- Inspected `media_1796063218167_3d85061c.mp4` at 30 fps (`fwd` and `rev`): the reference rotates the central 3D beverage vessel in place around its vertical Y-axis (front face sweeping leftward on forward navigation, opposite direction on reverse), swapping flavors at peak mid-turn velocity while floating ingredients arc around in 3D space and the background & giant serif text follow in a secondary supporting role.
+- Built and verified the **Classic Lemon Tea <-> Green Lemon Tea** prototype first (`review/m05/rotation-correction/proto-*`): resolved first-switch GLSL compilation hitch via a persistently pre-warmed 3D vessel pool (`gl.compile(scene, camera)` on mount), welded `LatheGeometry` vertical seams (`mergeVertices`), tuned Fresnel crystal glass shaders to avoid washed-out white liquid top reflections, and verified real 3D handle/crescent perspective changes across forward and reverse video grids before extending to the other five teas.
 
-## Checks, measurements and verification evidence
+## 3D architecture, glassware & materials
 
-All final checks below ran **after** the final source edits:
+- **Shared WebGL stage (`src/components/showcase/TeaStageCanvas.tsx`):** Single shared `<Canvas>` using Three.js `0.187.0`, `@react-three/fiber` `9.8.2`, `@react-three/drei` `10.7.9`, and GSAP (`1150 ms` timeline: `-dir * 0.96*PI` outgoing -> `0.55s` peak angular-velocity handoff -> `dir * 0.92*PI -> 0` incoming in identical spin direction; subtle `0.08 rad` X-pitch; orbiting 3D botanical detail cutouts from `/beverages/*-detail.webp` preloaded via `getDetailTexture`). `frameloop` switches cleanly to `"demand"` offscreen, when hidden, or during Fresh Coconut Water scroll transformations.
+- **Procedural 3D models & PBR materials (`src/components/showcase/teaModels.tsx`, `teaModelsExtra.tsx`, `teaTextures.ts`):**
+  - `01 — Classic Lemon Tea`: welded double-walled rounded crystal teacup, `TubeGeometry` C-handle, crystal saucer, flush amber liquid + concave meniscus, submerged 3D lemon wheel (`lemonPulp`/`lemonRind` procedural textures), 5-leaf curved mint rosette, soft animated steam wisps.
+  - `02 — Green Lemon Tea`: hammered conical crystal glass bowl (`hammeredBump` normal/bump map), luminous green tea infusion, submerged lemon crescent & steeped leaves, arched 3-leaf green tea shoot over rim.
+  - `03 — Masala Lemon Tea`: 14-flute scalloped vintage chai glass tumbler, spiced amber tea, lemon crescent, rolled Ceylon cinnamon quill (`cinnamonBark`) across rim.
+  - `04 — Ginger Lemon Tea`: insulated double-wall borosilicate mug (distinct suspended inner glass cavity + air gap + outer glass wall + handle), warm golden tea, lemon crescent & 3 layered ginger coins (`gingerFlesh`/`gingerSkin`).
+  - `05 — Honey Lemon Tea`: squat bulbous honey cup with `condensationBump`, golden amber tea, lemon wheel, grooved lathed beechwood honey dipper (`beechWood` + viscous honey drip clearcoat) across rim.
+  - `06 — Ice Lemon Tea`: tall Collins highball crystal glass with thick refractive base & condensation bump, caramel iced tea, 4 stacked beveled clear ice cubes (`ExtrudeGeometry`), rim-notched fresh lemon wheel.
+  - `07 — Special Lemon Tea`: diamond-faceted champagne coupe (`crystalBump`), brushed metallic gold rim (`TorusGeometry`), baluster crystal stem & flared foot, ruby-cognac reserve tea, helical 3D lemon peel twist (`CatmullRomCurve3` + `TubeGeometry`).
+- **WebGL fallback:** Explicit `canCreateWebGL()` + React error boundary + `webglcontextlost` fallback renders the approved photographic WebP assets (`data-render-mode="fallback-2d"`) when WebGL is unavailable rather than misrepresenting 2D images as 3D.
+- **Preserved M00–M05 sections:** M01 hero, M02 12-scene preparation journey, M03 captions, independent `Fresh Coconut Water` stage + scrubbed Tea-to-Coconut transformation, `DigitalMenu`, `OurStory`, `CafeExperience` (labeled conceptual interior), `VisitContact` (pending confirmation), and matte-black `SiteFooter` remain intact and compatible.
 
-- **Static checks:** `npm run lint` (`eslint . --max-warnings=0`), `npm run typecheck` (`next typegen && tsc --noEmit`), and `npm run build` (`next build`, static `/` prerendered) all exited `0`.
-- **Automated Playwright + Chrome verification (fresh production build on `http://localhost:3107`):**
-  - Zero `pageerror` or `console.error` events across desktop and mobile runs. (One transient Chromium range abort `ERR_ABORTED /journey/preparation.mp4` logged during instantaneous test scroll jumps while `video.videoWidth = 1280` remained decoded.)
-  - Zero horizontal overflow (`scrollWidth <= clientWidth`) verified at `1920x1080`, `1440x900`, `1366x768`, `390x844`, and `360x780`.
-  - M01 & M02 forward/reverse regression verified (`Health is wealth.` -> `Juice extraction` -> `Signature reveal` -> `Health is wealth.`, `videoWidth: 1280`).
-  - Hero nav links (`#digital-menu`, `#our-story`, `#visit-us`), offscreen carousel suspension, 7-tea slide count (`01 / 07` .. `07 / 07`), forward & reverse wraparound (`midReverseWipeStyles: "inset(0% 54.4581% 0% 0%)"`), keyboard arrows, rapid multi-click stability, explicit pause persistence across manual clicks, 6s dwell auto-advance (`masala` -> `ginger` verified over 7.1 s), Digital Menu `Showcase →` focus (`green`), direct `#coconut-experience` anchor (`opacity: "1"`), reversible Tea-to-Coconut transform from non-Classic teas (`honey` and `special` preserved on reverse, zero lingering tea slices), `Back to top ↑` (`scrollY: 0`), emulated `prefers-reduced-motion`, and emulated mobile swipe (`classic` -> `green`) all verified.
-  - **Frame timing observations (Intel Core i5-11260H Windows Chromium, production build):**
-    - 1440x900 directional tea transition (`65` rAF samples): `p95Ms: 7.2`, `maxMs: 8.4`.
-    - 390x844 emulated mobile Tea-to-Coconut scroll (`35` samples): `p95Ms: 8.1`, `maxMs: 8.1`.
-    - 1440x900 reverse Coconut-to-Tea 40-step scroll (`40` samples): `p95Ms: 39.8`, `maxMs: 76.3` (CPU software rasterization cost of full-viewport `clip-path: circle(...)` + multiply texture blend during synthetic jumps in headless Chrome — target for M06 GPU compositing optimization).
-- **M05 review artifacts in `review/m05/` (visually verified):**
-  - **Five MP4 recordings (`1280x720`, H.264 `yuv420p`, `30 fps`, captured from Chromium CDP screencast + `ffmpeg`):**
-    1. `01-directional-beverage-switching.mp4` (`12.37s`)
-    2. `02-auto-and-manual-switching.mp4` (`19.27s`)
-    3. `03-forward-tea-to-coconut.mp4` (`9.47s`)
-    4. `04-reverse-coconut-to-tea.mp4` (`8.83s`)
-    5. `05-complete-website-walkthrough.mp4` (`20.97s`)
-  - Desktop & mobile stills including `all-seven-teas.jpg`, `transition-fwd-classic-to-green.jpg`, `transition-rev-classic-to-special.jpg`, `coconut-transform-1440-p20..p100.jpg`, `coconut-from-special-50.jpg`, `coconut-experience-1440.jpg`, `coconut-experience-390.jpg`, `tea-showcase-390-classic.jpg`, `digital-menu-*.jpg`, `our-story-1440.jpg`, `cafe-experience-*.jpg`, `visit-us-1440.jpg`, `footer-*.jpg`, `hero-1440.jpg`.
+## Verification & measurements
 
-## Remaining pending items & M06 notes
+- **Static checks (after final CSS responsive tweak):** `npm run lint` (`eslint . --max-warnings=0`), `npm run typecheck`, and `npm run build` exited `0`.
+- **Browser QA (`http://localhost:3108` production build on Intel Core i5-11260H + NVIDIA GeForce RTX 3050 Laptop GPU D3D11):**
+  - Verified all 7 teas render in `data-render-mode="webgl-3d"` (`653x540` desktop canvas), `wraparound` (`Classic <-> Special`), keyboard arrows, rapid multi-click cancellation, explicit pause persistence across manual clicks, 6 s dwell auto-advance (`classic` -> `green`), Tea-to-Coconut preservation (`masala` restored cleanly on reverse), site nav anchors (`#digital-menu`, `#our-story`, `#visit-us`), M02 initial scene state, `prefers-reduced-motion`, zero runtime/console errors, and `overflowX: false` across desktop (`1920x1080`, `1440x900`, `1366x768`) and mobile (`390x844`, plus `@media (max-width: 400px)` + `overflow-x: clip` fix verified at `360x780`).
+  - Verified WebGL-blocked fallback context cleanly switches to `data-render-mode="fallback-2d"` with photographic product art rendered (`hasFallbackImg: true`).
+  - **Measured frame pacing (Chromium RTX 3050 Laptop GPU):**
+    - `1440x900` 3D rotational transition (`82` rAF samples): `p95Ms: 7.5`, `maxMs: 8.3`.
+    - `390x844` emulated mobile 3D transition (`82` rAF samples): `p95Ms: 9.0`, `maxMs: 27.3`.
+  - **Review evidence in `review/m05/rotation-correction/`:** `proto-classic-to-green.mp4`, `proto-green-to-classic.mp4`, `proto-fwd-video-grid.jpg`, `proto-rev-video-grid.jpg`, `all-seven-3d-teas.jpg`, `01`–`07` individual 3D stills, `intermediate-3d-rotation-sheet.jpg`, `manual-switching-all-seven.mp4` (`23.40s`), `automatic-switching-3d.mp4` (`23.03s`), `tea-to-coconut-compatibility.mp4` (`15.13s`), `mobile-rotational-showcase.mp4` (`6.20s`), desktop/mobile stills, and `fallback-2d-check.jpg`.
 
-- **Client confirmation required later (not invented):** verified café address, opening hours, telephone, email, social handles, map link, finalized beverage prices, confirmed recipe/ingredient quantities, real venue interior photography, and whether franchise information should ever be publicized.
-- **Deferred to M06 / M07:** optimize desktop fullscreen radial reveal (`clip-path: circle` -> lighter GPU mask/transform/opacity compositing to eliminate the `39.8 ms` p95 / `76.3 ms` max reverse scroll spike on 1440p), refine preparation background texture / camera pacing deferred from M04, tighten transition overlap breathing room between Scene B -> C if desired, and test on physical iOS/Android devices and Safari (untested locally on Windows).
+## Known limitations & next action
 
-## Preview & next action
-
-- **Local development preview URL:** `http://localhost:3000/` (dev server active on port `3000`).
-- **Next action:** Review M05 build, desktop/mobile stills and the 5 MP4 clips under `review/m05/` on `feature/m05-website-completion` with the owner; keep `main` at `832b79c` until owner explicitly authorizes merge and starting M06.
+- Mobile checks used Chromium viewport & touch emulation on Windows (`physical iOS/Android hardware` and `Safari/WebKit` remain untested locally).
+- **Local development preview URL:** `http://localhost:3000/` (check dev server on port 3000 before opening).
+- **Next action:** Owner review of `review/m05/rotation-correction/` recordings and live preview on `feature/m05-website-completion` before authorizing merge to `main` and beginning M06.

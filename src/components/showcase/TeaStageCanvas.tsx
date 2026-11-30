@@ -1,0 +1,553 @@
+"use client";
+
+import { Environment, Lightformer } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { gsap } from "gsap";
+import Image from "next/image";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import * as THREE from "three";
+import { productArt, type Beverage } from "./collection";
+import { ClassicTeaModel, GreenTeaModel, type TeaVariantProps } from "./teaModels";
+import {
+  GingerTeaModel,
+  HoneyTeaModel,
+  IceTeaModel,
+  MasalaTeaModel,
+  SpecialTeaModel,
+} from "./teaModelsExtra";
+import { acquireTeaTextures, getDetailTexture, preloadDetailTextures, releaseTeaTextures, type TeaTextureSet } from "./teaTextures";
+import styles from "./showcase.module.css";
+
+type StageProps = {
+  items: readonly Beverage[];
+  activeIndex: number;
+  previousIndex: number | null;
+  dir: 1 | -1;
+  transitionToken: number;
+  reduced: boolean;
+  running: boolean;
+  canvasActive: boolean;
+  onWebglFallback?: (fallback: boolean) => void;
+};
+
+type ErrorBoundaryProps = {
+  onError: () => void;
+  children: ReactNode;
+};
+
+class WebglErrorBoundary extends Component<ErrorBoundaryProps, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
+function canCreateWebGL(): boolean {
+  if (typeof document === "undefined") return true;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function renderTeaModel(id: string, props: TeaVariantProps) {
+  switch (id) {
+    case "green":
+      return <GreenTeaModel {...props} />;
+    case "masala":
+      return <MasalaTeaModel {...props} />;
+    case "ginger":
+      return <GingerTeaModel {...props} />;
+    case "honey":
+      return <HoneyTeaModel {...props} />;
+    case "ice":
+      return <IceTeaModel {...props} />;
+    case "special":
+      return <SpecialTeaModel {...props} />;
+    case "classic":
+    default:
+      return <ClassicTeaModel {...props} />;
+  }
+}
+
+type SatelliteCardProps = {
+  imageSrc: string;
+  position: [number, number, number];
+  scale: number;
+  rotation: [number, number, number];
+  phase: number;
+  running: boolean;
+};
+
+function SatelliteIngredient({
+  imageSrc,
+  position,
+  scale,
+  rotation,
+  phase,
+  running,
+}: SatelliteCardProps) {
+  const groupRef = useRef<THREE.Group>(null);
+  const floatElapsed = useRef(0);
+  const texture = useMemo(() => getDetailTexture(imageSrc), [imageSrc]);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    if (running) floatElapsed.current += Math.min(delta, 0.05);
+    const t = floatElapsed.current + phase;
+    groupRef.current.position.y = Math.sin(t * 1.15) * 0.06;
+    groupRef.current.rotation.z = Math.cos(t * 0.85) * 0.04;
+  });
+
+  return (
+    <group position={position} rotation={rotation}>
+      <group ref={groupRef}>
+        <mesh renderOrder={6}>
+          <planeGeometry args={[scale, scale]} />
+          <meshBasicMaterial
+            map={texture}
+            transparent
+            alphaTest={0.08}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function TeaSceneRig({
+  items,
+  activeIndex,
+  previousIndex,
+  dir,
+  transitionToken,
+  reduced,
+  running,
+  textures,
+}: {
+  items: readonly Beverage[];
+  activeIndex: number;
+  previousIndex: number | null;
+  dir: 1 | -1;
+  transitionToken: number;
+  reduced: boolean;
+  running: boolean;
+  textures: TeaTextureSet;
+}) {
+  const { gl, scene, camera, invalidate, viewport } = useThree();
+  const poolRootRef = useRef<THREE.Group>(null);
+  const prewarmedRef = useRef(false);
+  const transitionTlRef = useRef<gsap.core.Timeline | null>(null);
+
+  const currentDrink = items[activeIndex];
+  const previousDrink = previousIndex !== null ? items[previousIndex] : null;
+  const isNarrow = viewport.width < 3.6;
+  const heroScale = isNarrow ? 0.84 : 1.04;
+  const satOnePos: [number, number, number] = isNarrow ? [-0.92, 0.72, -0.15] : [-1.34, 0.66, -0.2];
+  const satTwoPos: [number, number, number] = isNarrow ? [0.95, -0.68, 0.35] : [1.34, -0.66, 0.38];
+
+  useEffect(() => {
+    const root = poolRootRef.current;
+    if (!root) return;
+
+    const getTriple = (id: string) => ({
+      m: root.getObjectByName(`vessel-${id}`) ?? null,
+      s1: root.getObjectByName(`sat1-${id}`) ?? null,
+      s2: root.getObjectByName(`sat2-${id}`) ?? null,
+    });
+
+    // Pre-compile every GLSL shader & GPU buffer once on mount so transitions never stall mid-rotation
+    if (!prewarmedRef.current) {
+      items.forEach((item) => {
+        const { m, s1, s2 } = getTriple(item.id);
+        if (m) m.visible = true;
+        if (s1) s1.visible = true;
+        if (s2) s2.visible = true;
+      });
+      gl.compile(scene, camera);
+      prewarmedRef.current = true;
+    }
+
+    transitionTlRef.current?.kill();
+    transitionTlRef.current = null;
+
+    const resetAllExceptActive = () => {
+      items.forEach((item) => {
+        const isTarget = item.id === currentDrink.id;
+        const { m, s1, s2 } = getTriple(item.id);
+        if (m) {
+          m.visible = isTarget;
+          m.rotation.set(0, 0, 0);
+          m.scale.setScalar(1);
+        }
+        if (s1) {
+          s1.visible = isTarget;
+          s1.position.set(0, 0, 0);
+          s1.rotation.set(0, 0, 0);
+          s1.scale.setScalar(1);
+        }
+        if (s2) {
+          s2.visible = isTarget;
+          s2.position.set(0, 0, 0);
+          s2.rotation.set(0, 0, 0);
+          s2.scale.setScalar(1);
+        }
+      });
+      invalidate();
+    };
+
+    const outNodes = previousDrink ? getTriple(previousDrink.id) : { m: null, s1: null, s2: null };
+    const inNodes = getTriple(currentDrink.id);
+    const { m: outGrp, s1: outD1, s2: outD2 } = outNodes;
+    const { m: inGrp, s1: inD1, s2: inD2 } = inNodes;
+
+    if (reduced || !previousDrink || previousDrink.id === currentDrink.id || !outGrp || !inGrp) {
+      resetAllExceptActive();
+      return;
+    }
+
+    items.forEach((item) => {
+      if (item.id === currentDrink.id || item.id === previousDrink.id) return;
+      const { m, s1, s2 } = getTriple(item.id);
+      if (m) m.visible = false;
+      if (s1) s1.visible = false;
+      if (s2) s2.visible = false;
+    });
+
+    gsap.set(outGrp, { visible: true });
+    outGrp.rotation.set(0, 0, 0);
+    outGrp.scale.setScalar(1);
+
+    gsap.set(inGrp, { visible: false });
+    inGrp.rotation.set(0.08, dir * Math.PI * 0.92, 0);
+    inGrp.scale.setScalar(0.92);
+
+    if (outD1 && outD2) {
+      gsap.set([outD1, outD2], { visible: true });
+      outD1.position.set(0, 0, 0);
+      outD2.position.set(0, 0, 0);
+      outD1.scale.setScalar(1);
+      outD2.scale.setScalar(1);
+    }
+    if (inD1 && inD2) {
+      gsap.set([inD1, inD2], { visible: false });
+    }
+
+    const tl = gsap.timeline({
+      onUpdate: () => invalidate(),
+      onComplete: () => {
+        resetAllExceptActive();
+        transitionTlRef.current = null;
+      },
+    });
+
+    // Phase B -> Phase C: Continuous readable Y-rotation so side/3-4 perspective & handle orbit smoothly
+    tl.to(
+      outGrp.rotation,
+      {
+        x: 0.08,
+        y: -dir * Math.PI * 0.96,
+        duration: 0.56,
+        ease: "sine.in",
+      },
+      0
+    ).to(
+      outGrp.scale,
+      {
+        x: 0.92,
+        y: 0.92,
+        z: 0.92,
+        duration: 0.16,
+        ease: "power2.in",
+      },
+      0.4
+    );
+
+    if (outD1 && outD2) {
+      tl.to(
+        [outD1.position, outD2.position],
+        {
+          x: (i: number) => (i === 0 ? -0.95 * dir : -0.8 * dir),
+          y: (i: number) => (i === 0 ? 0.55 : -0.45),
+          z: (i: number) => (i === 0 ? -0.6 : 0.7),
+          duration: 0.48,
+          ease: "power2.in",
+        },
+        0
+      ).to(
+        [outD1.scale, outD2.scale],
+        { x: 0.01, y: 0.01, z: 0.01, duration: 0.36, ease: "power2.in" },
+        0.14
+      );
+    }
+
+    // Coordinated midpoint handoff at peak angular velocity (0.55s)
+    tl.call(
+      () => {
+        outGrp.visible = false;
+        inGrp.visible = true;
+        if (outD1) outD1.visible = false;
+        if (outD2) outD2.visible = false;
+        if (inD1) inD1.visible = true;
+        if (inD2) inD2.visible = true;
+      },
+      undefined,
+      0.55
+    );
+
+    // Phase C -> Phase D: Incoming flavour rotates seamlessly in SAME Y direction and settles front-center
+    tl.to(
+      inGrp.rotation,
+      {
+        x: 0,
+        y: 0,
+        duration: 0.6,
+        ease: "power2.out",
+      },
+      0.55
+    ).to(
+      inGrp.scale,
+      {
+        x: 1,
+        y: 1,
+        z: 1,
+        duration: 0.45,
+        ease: "power2.out",
+      },
+      0.55
+    );
+
+    if (inD1 && inD2) {
+      tl.fromTo(
+        inD1.position,
+        { x: 1.08 * dir, y: 0.42, z: 0.92 },
+        { x: 0, y: 0, z: 0, duration: 0.64, ease: "power3.out" },
+        0.55
+      )
+        .fromTo(
+          inD2.position,
+          { x: 0.98 * dir, y: -0.45, z: -0.7 },
+          { x: 0, y: 0, z: 0, duration: 0.64, ease: "power3.out" },
+          0.55
+        )
+        .fromTo(
+          [inD1.scale, inD2.scale],
+          { x: 0.08, y: 0.08, z: 0.08 },
+          { x: 1, y: 1, z: 1, duration: 0.5, ease: "back.out(1.2)" },
+          0.55
+        );
+    }
+
+    transitionTlRef.current = tl;
+    return () => {
+      tl.kill();
+    };
+  }, [gl, scene, camera, activeIndex, previousIndex, dir, transitionToken, reduced, items, currentDrink.id, previousDrink, invalidate]);
+
+  const animateAmbient = running && !reduced;
+
+  return (
+    <>
+      <ambientLight intensity={0.48} color="#fff9ee" />
+      <directionalLight position={[3.6, 5.2, 4.4]} intensity={1.75} color="#fff5e0" />
+      <directionalLight position={[-4.2, 2.1, 3.0]} intensity={0.88} color="#f5f8ff" />
+      <spotLight position={[0.2, 1.4, -4.8]} angle={0.62} penumbra={0.85} intensity={2.4} color="#ffd482" />
+
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={3.4} color="#fff7e2" position={[-6, 1.6, 3.8]} scale={[2.6, 8.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={4.0} color="#ffffff" position={[6, 1.8, 3.4]} scale={[2.2, 8.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.8} color="#fffaf0" position={[3.2, 5.8, -3.2]} scale={[3.2, 2.2, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={3.6} color="#ffe39f" position={[0, 1.8, -6]} scale={[6.5, 5.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[-4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
+      </Environment>
+
+      {/* Studio Ground Contact Shadow */}
+      <mesh position={[0, -0.84 * heroScale, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
+        <planeGeometry args={[2.5 * heroScale, 2.5 * heroScale]} />
+        <meshBasicMaterial map={textures.contactShadow} transparent depthWrite={false} opacity={0.85} />
+      </mesh>
+
+      {/* Pre-mounted Persistent 3D Vessel Pool & Orbital Botanical Satellites */}
+      <group ref={poolRootRef} scale={heroScale} position={[0, 0.02, 0]}>
+        {items.map((item) => (
+          <group
+            key={item.id}
+            name={`vessel-${item.id}`}
+            visible={item.id === currentDrink.id}
+          >
+            {renderTeaModel(item.id, {
+              textures,
+              animateAmbient,
+              darkBg: item.id === "special",
+            })}
+          </group>
+        ))}
+
+        {items.map((item) => (
+          <group key={`${item.id}-sats`}>
+            <group
+              name={`sat1-${item.id}`}
+              visible={item.id === currentDrink.id}
+            >
+              <SatelliteIngredient
+                imageSrc={`/beverages/${item.id}-detail.webp`}
+                position={satOnePos}
+                scale={0.72}
+                rotation={[0, 0, -0.3]}
+                phase={0.5}
+                running={animateAmbient}
+              />
+            </group>
+            <group
+              name={`sat2-${item.id}`}
+              visible={item.id === currentDrink.id}
+            >
+              <SatelliteIngredient
+                imageSrc={`/beverages/${item.second}-detail.webp`}
+                position={satTwoPos}
+                scale={0.56}
+                rotation={[0, 0, 0.38]}
+                phase={2.8}
+                running={animateAmbient}
+              />
+            </group>
+          </group>
+        ))}
+      </group>
+    </>
+  );
+}
+
+export function TeaStageCanvas({
+  items,
+  activeIndex,
+  previousIndex,
+  dir,
+  transitionToken,
+  reduced,
+  running,
+  canvasActive,
+  onWebglFallback,
+}: StageProps) {
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [textures, setTextures] = useState<TeaTextureSet | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mobileQuery = matchMedia("(max-width: 700px)");
+    const syncMobile = () => setIsMobile(mobileQuery.matches);
+    const frameId = requestAnimationFrame(() => {
+      syncMobile();
+      if (!canCreateWebGL()) {
+        setWebglUnavailable(true);
+        onWebglFallback?.(true);
+        return;
+      }
+      const acquired = acquireTeaTextures();
+      preloadDetailTextures(items.map((item) => `/beverages/${item.id}-detail.webp`));
+      setTextures(acquired);
+      onWebglFallback?.(false);
+    });
+    mobileQuery.addEventListener("change", syncMobile);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      mobileQuery.removeEventListener("change", syncMobile);
+      releaseTeaTextures();
+    };
+  }, [items, onWebglFallback]);
+
+  const activeDrink = items[activeIndex];
+
+  if (webglUnavailable || !textures) {
+    return (
+      <div className={styles.stageFallback} data-render-mode="fallback-2d">
+        <Image
+          className={styles.fallbackDetailOne}
+          src={`/beverages/${activeDrink.id}-detail.webp`}
+          width={150}
+          height={150}
+          alt=""
+          unoptimized
+        />
+        <Image
+          className={styles.fallbackDetailTwo}
+          src={`/beverages/${activeDrink.second}-detail.webp`}
+          width={120}
+          height={120}
+          alt=""
+          unoptimized
+        />
+        <div className={styles.vessel}>
+          <Image
+            src={productArt(activeDrink.id, isMobile)}
+            alt={activeDrink.name}
+            width={640}
+            height={640}
+            unoptimized
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.canvasShell} data-render-mode="webgl-3d">
+      <WebglErrorBoundary
+        onError={() => {
+          setWebglUnavailable(true);
+          onWebglFallback?.(true);
+        }}
+      >
+        <Canvas
+          className={styles.r3fCanvas}
+          dpr={isMobile ? [1, 1.5] : [1, 2]}
+          frameloop={canvasActive ? "always" : "demand"}
+          camera={{ position: [0, 0.72, 5.0], fov: 31, near: 0.1, far: 30 }}
+          gl={{
+            alpha: true,
+            antialias: true,
+            powerPreference: "high-performance",
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.08,
+          }}
+          onCreated={({ camera, gl }) => {
+            camera.lookAt(0, -0.05, 0);
+            const canvas = gl.domElement;
+            const handleLost = (e: Event) => {
+              e.preventDefault();
+              setWebglUnavailable(true);
+              onWebglFallback?.(true);
+            };
+            canvas.addEventListener("webglcontextlost", handleLost, false);
+          }}
+        >
+          <TeaSceneRig
+            items={items}
+            activeIndex={activeIndex}
+            previousIndex={previousIndex}
+            dir={dir}
+            transitionToken={transitionToken}
+            reduced={reduced}
+            running={running}
+            textures={textures}
+          />
+        </Canvas>
+      </WebglErrorBoundary>
+    </div>
+  );
+}
