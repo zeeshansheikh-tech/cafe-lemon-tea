@@ -100,6 +100,7 @@ export function OpeningHero() {
           <span data-discover-label>Scroll to discover</span>
         </a>
         <a className={styles.skipFilm} href="#beverage-menu">Skip journey ↓</a>
+        <a className={styles.backTop} href="#home">Back to top ↑</a>
         <label className={styles.motion}>
           <input type="checkbox" aria-label="Pause ambient motion" />
           <span className={styles.motionIcon} aria-hidden="true" />

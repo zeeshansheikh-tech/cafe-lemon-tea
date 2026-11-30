@@ -91,10 +91,12 @@
 }
 .composition {
   position: relative;
+  z-index: 2;
   width: min(100%, 215cqh);
   height: 100%;
   margin-inline: auto;
   container-type: inline-size;
+  pointer-events: none;
 }
 .composition img { display: block; width: 100%; height: auto; user-select: none; }
 .title { position: absolute; inset: 0; font: italic 500 1rem/.82 "Playfair Display", var(--font-editorial); }
@@ -175,8 +177,9 @@
   letter-spacing: 0;
 }
 .motion { position: relative; cursor: pointer; padding-block: 12px; }
-.skipFilm { display: none; font: 500 10px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-[data-travelling] .skipFilm { display: inline-block; }
+.skipFilm, .backTop { display: none; font: 500 10px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+[data-travelling]:not([data-final]) .skipFilm { display: inline-block; }
+[data-final] .backTop { display: inline-block; }
 [data-travelling] .motion { display: none; }
 .motion input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .motion:focus-within { outline: 2px solid currentColor; outline-offset: 4px; }

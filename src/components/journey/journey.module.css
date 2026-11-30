@@ -4,9 +4,16 @@
 .track[data-enhanced] + .reading { display: none; }
 .track[data-travelling] [data-layer] * { animation-play-state: paused; }
 .track[data-travelling] [data-layer="daylight"] { animation-play-state: paused; }
-.preparation { display: none; position: absolute; inset: 0; pointer-events: none; }
+.preparation { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .track[data-enhanced] .preparation { display: block; }
-.night { position: absolute; inset: 0; background: #060605; opacity: 0; }
+.night { position: absolute; inset: 0; background: #040404; opacity: 0; }
+.curtain { position: absolute; inset: -100%; background: #040404; opacity: 0; }
+.studioGlow {
+  position: absolute;
+  inset: -60%;
+  opacity: 0;
+  background: radial-gradient(circle at 52% 55%, color-mix(in srgb, var(--color-golden-amber) 34%, transparent) 0%, color-mix(in srgb, var(--color-golden-amber) 10%, transparent) 24%, transparent 50%);
+}
 .frame {
   position: absolute;
   left: 50%;
@@ -20,17 +27,25 @@
 .tabletop { position: absolute; inset: 0; background: url("/journey/tabletop.webp") center / 100% 100%; opacity: 0; }
 .plate {
   opacity: 0;
-  mask-image: linear-gradient(to right, transparent, black 12%, black 87%, transparent),
-    linear-gradient(to bottom, transparent, black 1.4%, black 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
+    linear-gradient(to bottom, transparent, black 3%, black 96.5%, transparent);
   mask-composite: intersect;
 }
 .plate video, .grade { display: block; width: 100%; height: 100%; object-fit: contain; }
-.grade { position: absolute; inset: 0; opacity: 0; }
-.pot { position: absolute; left: 55.5%; bottom: 98.9%; width: 34%; transform-origin: 2% 97%; opacity: 0; }
+.grade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform-origin: center center;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
+    linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
+  mask-composite: intersect;
+}
+.pot { position: absolute; left: 55.6%; bottom: 95.3%; width: 34%; transform-origin: 2% 97%; opacity: 0; }
 .pot img { width: 100%; height: auto; }
 .caption, .signature {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 44%;
   width: 23%;
   opacity: 0;
@@ -95,6 +110,7 @@
 @media (max-aspect-ratio: 1/1) {
   .frame { width: min(145%, 112cqh); top: 58%; }
   .caption, .signature { width: 84%; left: 8%; right: auto; top: 8%; }
+  .signature { top: 12%; }
   .caption[data-side="right"], .caption[data-side="left"] { left: 8%; right: auto; }
   .caption h2 { font-size: clamp(34px, 10vw, 68px); }
   .caption p { margin-top: 8px; max-width: 33ch; }

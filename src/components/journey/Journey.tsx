@@ -37,11 +37,13 @@ export function Journey({ children }: { children: ReactNode }) {
       activate();
     }
     video.addEventListener("loadeddata", activate);
+    video.addEventListener("canplay", activate);
     video.addEventListener("error", stop);
     preference.addEventListener("change", configure);
     configure();
     return () => {
       video.removeEventListener("loadeddata", activate);
+      video.removeEventListener("canplay", activate);
       video.removeEventListener("error", stop);
       preference.removeEventListener("change", configure);
       stop();
