@@ -5,7 +5,7 @@ These instructions apply equally to OpenAI Codex (primary) and Google Antigravit
 ## Session protocol
 
 1. Read this file, PROJECT_CONTEXT.md and HANDOFF.md. Inspect the actual source, `git status --short --branch`, the latest commit and any pending diffs before editing.
-2. Confirm which milestone the owner has authorized. Resume at the verified handoff point and preserve completed work. M00 ends at the application shell. M01 needs owner approval.
+2. Confirm which milestone the owner has authorized. Resume at the verified handoff point and preserve completed work. M01 ends at the opening hero. Merging the feature branch and starting M02 require owner approval.
 3. Only one agent may edit a given file at a time. Coordinate ownership before switching agents. Preserve another agent’s uncommitted changes and obtain authorization before overwriting them.
 4. Before leaving, update HANDOFF.md with completed work, checks actually run, blockers, Git state and one exact next action. Update PROJECT_CONTEXT.md when the owner changes an approved decision. Keep project continuity in these three files.
 
