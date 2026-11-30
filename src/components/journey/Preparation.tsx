@@ -22,9 +22,10 @@ export function Preparation() {
           </div>
         </div>
       </div>
-      {ingredients.map(({ start, side, title, copy }) => (
+      {ingredients.map(({ start, side, title, heading, copy }) => (
         <div key={start} className={styles.caption} data-caption={start} data-side={side} aria-hidden="true">
-          <h2>{title}</h2>
+          <span className={styles.identifier}>{title}</span>
+          <h2>{heading}</h2>
           <p>{copy}</p>
         </div>
       ))}

@@ -14,10 +14,10 @@ export const scenes = [
 ] as const;
 
 export const ingredients = [
-  { start: 31, end: 41, side: "left", title: "Fresh lemon", copy: "A fresh squeeze releases the juice held in each citrus segment." },
-  { start: 41, end: 53, side: "right", title: "Brewed tea", copy: "Golden tea meets the lemon juice in a warm amber swirl." },
-  { start: 60, end: 68, side: "left", title: "Lemon slices", copy: "Thin wheels of lemon slip beneath the surface." },
-  { start: 68, end: 76, side: "right", title: "Fresh mint", copy: "Tender leaves settle on the tea, releasing their gentle aroma." },
+  { start: 31, end: 41, side: "left", title: "Fresh Lemon", heading: "A burst of freshness.", copy: "A squeeze of ripe lemon brings bright citrus flavour to the cup." },
+  { start: 41, end: 53, side: "right", title: "Brewed Tea", heading: "Rich in flavour.", copy: "Freshly brewed tea carries a deep aroma as it meets the lemon juice." },
+  { start: 60, end: 68, side: "left", title: "Lemon Slices", heading: "A little extra zest.", copy: "Thin wheels of lemon release fragrant oils from the peel." },
+  { start: 68, end: 76, side: "right", title: "Fresh Mint", heading: "Naturally refreshing.", copy: "Tender mint leaves lend a cooling aroma and a crisp botanical finish." },
 ] as const;
 
 export const beverages = [

@@ -54,7 +54,7 @@
 }
 .caption[data-side="left"], .signature { left: 6.6%; }
 .caption[data-side="right"] { right: 5.6%; }
-.caption::before, .signature::before {
+.signature::before {
   content: "";
   display: block;
   width: clamp(30px, 4vw, 68px);
@@ -62,11 +62,11 @@
   background: var(--color-golden-amber);
   margin-bottom: clamp(12px, 1.8vw, 28px);
 }
-.caption h2, .signature h2, .reading h2, .menu summary {
+.caption h2, .signature h2, .reading h2 {
   font: 400 clamp(36px, 4.7vw, 94px)/.98 "Instrument Serif", var(--font-editorial);
   letter-spacing: -.035em;
 }
-.caption p, .reading p, .reading li, .menu li {
+.caption p, .reading p, .reading li {
   margin-top: 1em;
   max-width: 30ch;
   font: 400 clamp(15px, 1.15vw, 21px)/1.55 Georgia, serif;
@@ -97,13 +97,11 @@
 .reading p, .reading li { max-width: 62ch; }
 .reading ol { margin-block: 2rem; }
 .reading strong { display: block; font-weight: 600; }
-.menu { background: var(--color-matte-black); color: var(--color-ivory-white); padding: 36px 7%; border-top: 1px solid #554631; }
-.menu summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: clamp(30px, 3vw, 54px); }
-.menu summary::-webkit-details-marker { display: none; }
-.menu summary span { color: var(--color-golden-amber); font: 24px/1 Arial, sans-serif; }
-.menu details[open] summary span { rotate: 45deg; }
-.menu ul { columns: 2; padding-block: 10px 22px; }
-.menu li { break-inside: avoid; }
+.identifier { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font: 600 12px/1.25 Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.identifier::before { content: ""; width: 32px; height: 1px; background: currentColor; }
+.caption { top: 35%; width: 24%; }
+.caption h2 { font-size: clamp(38px, 4.1vw, 76px); text-wrap: balance; }
+.caption p { font-size: clamp(18px, 1.45vw, 26px); line-height: 1.4; margin-top: .75em; }
 .skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 12px 18px; background: var(--color-ivory-white); transform: translateY(-170%); }
 .skip:focus { transform: none; }
 
@@ -114,6 +112,7 @@
   .caption[data-side="right"], .caption[data-side="left"] { left: 8%; right: auto; }
   .caption h2 { font-size: clamp(34px, 10vw, 68px); }
   .caption p { margin-top: 8px; max-width: 33ch; }
+  .identifier { margin-bottom: 8px; font-size: 11px; }
   .caption::before, .signature::before { margin-bottom: 10px; height: 1px; }
   .signature h2 { font-size: clamp(48px, 12vw, 90px); }
   .signature h2 em { display: inline; }
