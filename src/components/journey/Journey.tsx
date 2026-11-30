@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { mountJourney } from "./timeline";
-import { beverages, ingredients } from "./story";
+import { ingredients } from "./story";
+import { BeverageShowcase } from "../showcase/BeverageShowcase";
 import styles from "./journey.module.css";
 
 export function Journey({ children }: { children: ReactNode }) {
@@ -65,12 +66,7 @@ export function Journey({ children }: { children: ReactNode }) {
         <p>The liquid settles. Steam rises as the glass catches the gold light. <em>Health is wealth.</em></p>
         <a href="#beverage-menu">Explore the beverage menu ↓</a>
       </section>
-      <section id="beverage-menu" className={styles.menu} aria-label="Beverage menu preview">
-        <details>
-          <summary>Beverage menu <span aria-hidden="true">＋</span></summary>
-          <ul>{beverages.map((name) => <li key={name}>{name}</li>)}</ul>
-        </details>
-      </section>
+      <BeverageShowcase />
     </main>
   );
 }

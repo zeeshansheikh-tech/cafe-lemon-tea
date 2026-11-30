@@ -19,8 +19,3 @@ export const ingredients = [
   { start: 60, end: 68, side: "left", title: "Lemon Slices", heading: "A little extra zest.", copy: "Thin wheels of lemon release fragrant oils from the peel." },
   { start: 68, end: 76, side: "right", title: "Fresh Mint", heading: "Naturally refreshing.", copy: "Tender mint leaves lend a cooling aroma and a crisp botanical finish." },
 ] as const;
-
-export const beverages = [
-  "Classic Lemon Tea", "Green Lemon Tea", "Masala Lemon Tea", "Ginger Lemon Tea",
-  "Honey Lemon Tea", "Ice Lemon Tea", "Special Lemon Tea", "Fresh Coconut Water",
-] as const;
