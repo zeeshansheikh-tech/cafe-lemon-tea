@@ -4,6 +4,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { mountJourney } from "./timeline";
 import { ingredients } from "./story";
 import { BeverageShowcase } from "../showcase/BeverageShowcase";
+import { DigitalMenu } from "../sections/DigitalMenu";
+import { OurStory } from "../sections/OurStory";
+import { CafeExperience } from "../sections/CafeExperience";
+import { VisitContact } from "../sections/VisitContact";
+import { SiteFooter } from "../sections/SiteFooter";
 import styles from "./journey.module.css";
 
 export function Journey({ children }: { children: ReactNode }) {
@@ -67,6 +72,11 @@ export function Journey({ children }: { children: ReactNode }) {
         <a href="#beverage-menu">Explore the beverage menu ↓</a>
       </section>
       <BeverageShowcase />
+      <DigitalMenu />
+      <OurStory />
+      <CafeExperience />
+      <VisitContact />
+      <SiteFooter />
     </main>
   );
 }

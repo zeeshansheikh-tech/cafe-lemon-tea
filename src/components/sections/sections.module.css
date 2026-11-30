@@ -1,0 +1,429 @@
+.sectionWrap {
+  --display: "Instrument Serif", Georgia, serif;
+  --edge: clamp(22px, 5vw, 108px);
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font: 600 11px/1.25 Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.eyebrow::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: var(--color-golden-amber);
+}
+
+/* 07. Complete Digital Menu */
+.menuSection {
+  position: relative;
+  background: linear-gradient(180deg, #dce5d3 0%, #eff0e5 4%, var(--color-ivory-white) 9.5%);
+  color: var(--color-forest-green);
+  padding-block: clamp(72px, 10svh, 136px);
+}
+.menuHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px 48px;
+  padding-bottom: clamp(32px, 5svh, 58px);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+}
+.menuHeader h2,
+.storyText h2,
+.cafeIntro h2,
+.visitHeader h2 {
+  font: 400 clamp(44px, 5.2vw, 92px)/.95 var(--display);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.menuNote {
+  max-width: 40ch;
+  font: 400 clamp(14px, 1.08vw, 18px)/1.55 Georgia, serif;
+  opacity: .84;
+}
+.menuCategories {
+  display: grid;
+  gap: clamp(44px, 6.5svh, 86px);
+  margin-top: clamp(36px, 5svh, 64px);
+}
+.categoryHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin-bottom: clamp(14px, 2svh, 24px);
+}
+.categoryHead h3 {
+  font: italic 400 clamp(28px, 2.7vw, 46px)/1.05 var(--display);
+  letter-spacing: -.025em;
+}
+.categoryHead p {
+  font: 600 10.5px/1.4 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .72;
+}
+.menuList {
+  list-style: none;
+}
+.menuRow {
+  display: grid;
+  grid-template-columns: 42px 68px minmax(180px, 1.25fr) minmax(240px, 1.4fr) auto;
+  align-items: center;
+  gap: 16px clamp(16px, 2.6vw, 42px);
+  padding-block: clamp(18px, 2.5svh, 30px);
+  border-top: 1px solid color-mix(in srgb, var(--color-forest-green) 18%, transparent);
+}
+.menuRow:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest-green) 18%, transparent);
+}
+.rowNum {
+  font: 600 11px/1 Arial, sans-serif;
+  letter-spacing: .14em;
+  color: var(--color-golden-amber);
+}
+.rowThumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.rowMain h4 {
+  font: 400 clamp(25px, 2.15vw, 38px)/1.04 var(--display);
+  letter-spacing: -.03em;
+}
+.rowLead {
+  margin-top: 3px;
+  font: italic 400 clamp(16px, 1.3vw, 22px)/1.2 var(--display);
+  color: color-mix(in srgb, var(--color-forest-green) 80%, var(--color-golden-amber));
+}
+.rowCopy {
+  margin-top: 5px;
+  max-width: 44ch;
+  font: 400 clamp(13.5px, .98vw, 16px)/1.45 Georgia, serif;
+  opacity: .84;
+}
+.rowMeta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+.rowMeta dt {
+  margin-bottom: 3px;
+  font: 600 9.5px/1.2 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .68;
+}
+.rowMeta dd {
+  font: 400 clamp(13px, .95vw, 15.5px)/1.38 Georgia, serif;
+}
+.rowAction {
+  justify-self: end;
+  padding: 10px 0;
+  border-bottom: 1px solid currentColor;
+  font: 600 10.5px/1.2 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.rowAction:hover {
+  color: var(--color-golden-amber);
+}
+
+/* 08. Our Story */
+.storySection {
+  background: linear-gradient(180deg, var(--color-ivory-white) 0%, var(--color-warm-cream) 14%);
+  color: var(--color-forest-green);
+  padding-block: clamp(72px, 10svh, 136px);
+}
+.storyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 96px);
+}
+.storyText h2 {
+  max-width: 11ch;
+  margin-bottom: clamp(16px, 2.4svh, 28px);
+}
+.storyLead {
+  margin-bottom: 1.1em;
+  font: italic 400 clamp(22px, 2vw, 34px)/1.18 var(--display);
+}
+.storyText > p:not(.storyLead) {
+  max-width: 48ch;
+  margin-top: 1em;
+  font: 400 clamp(15px, 1.12vw, 19px)/1.65 Georgia, serif;
+}
+.storyPillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+  margin-top: clamp(28px, 4svh, 48px);
+  padding-top: clamp(22px, 3svh, 32px);
+  border-top: 1px solid color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+}
+.storyPillars h3 {
+  font: italic 400 clamp(24px, 1.9vw, 32px)/1.1 var(--display);
+  margin-bottom: 6px;
+}
+.storyPillars p {
+  font: 400 clamp(13.5px, 1vw, 16px)/1.5 Georgia, serif;
+  opacity: .86;
+}
+.storyVisual {
+  position: relative;
+}
+.storyWall {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: var(--color-warm-cream) url("/hero/sunlight.webp") center / cover;
+  border: 1px solid color-mix(in srgb, var(--color-forest-green) 14%, transparent);
+}
+.storyStone {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -5%;
+}
+.storyStone img { width: 100%; height: auto; display: block; }
+.storyCup {
+  position: absolute;
+  width: 58%;
+  right: 8%;
+  bottom: 14%;
+  z-index: 2;
+}
+.storyCup img { width: 100%; height: auto; display: block; }
+.storyCitrus {
+  position: absolute;
+  width: 35%;
+  left: 9%;
+  bottom: 12%;
+  z-index: 3;
+}
+.storyCitrus img { width: 100%; height: auto; display: block; }
+.storyCaption {
+  margin-top: 14px;
+  font: italic 400 clamp(16px, 1.25vw, 20px)/1.35 var(--display);
+  opacity: .84;
+}
+
+/* 09. Café Experience */
+.cafeSection {
+  background: linear-gradient(180deg, #1a2d17 0%, var(--color-forest-green) 16%, #1c2f19 100%);
+  color: var(--color-ivory-white);
+  padding-block: clamp(76px, 11svh, 144px);
+}
+.cafeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 84px);
+}
+.cafeIntro h2 {
+  max-width: 11ch;
+  margin-bottom: 18px;
+}
+.cafeIntro > p {
+  max-width: 42ch;
+  font: 400 clamp(15px, 1.1vw, 19px)/1.6 Georgia, serif;
+  opacity: .9;
+}
+.cafeDetails {
+  margin-top: clamp(24px, 4svh, 40px);
+  display: grid;
+  gap: 16px;
+}
+.cafeDetails li {
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--color-ivory-white) 20%, transparent);
+  display: grid;
+  gap: 4px;
+}
+.cafeDetails strong {
+  font: 600 10.5px/1.3 Arial, sans-serif;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--color-golden-amber);
+}
+.cafeDetails span {
+  font: 400 clamp(14px, 1vw, 17px)/1.45 Georgia, serif;
+  opacity: .9;
+}
+.cafeFrame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.cafeFrame figcaption {
+  margin-top: 12px;
+  font: italic 400 clamp(15px, 1.15vw, 19px)/1.35 var(--display);
+  color: color-mix(in srgb, var(--color-ivory-white) 76%, var(--color-golden-amber));
+}
+
+/* 10. Visit Us & Contact */
+.visitSection {
+  background: var(--color-warm-cream);
+  color: var(--color-forest-green);
+  padding-block: clamp(72px, 10svh, 132px);
+}
+.visitHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px 48px;
+  padding-bottom: clamp(28px, 4.5svh, 52px);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+}
+.visitNotice {
+  max-width: 42ch;
+  font: 400 clamp(14px, 1.05vw, 18px)/1.55 Georgia, serif;
+  opacity: .84;
+}
+.visitGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 44px);
+  margin-top: clamp(28px, 4.5svh, 54px);
+}
+.visitItem {
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+}
+.visitItem dt {
+  font: 600 10.5px/1.3 Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--color-golden-amber);
+  margin-bottom: 10px;
+}
+.visitValue {
+  font: 400 clamp(22px, 1.8vw, 31px)/1.12 var(--display);
+  letter-spacing: -.025em;
+  margin-bottom: 8px;
+}
+.visitSub {
+  font: 400 clamp(13.5px, .98vw, 16px)/1.5 Georgia, serif;
+  opacity: .82;
+}
+
+/* 11. Premium Footer */
+.footer {
+  background: var(--color-matte-black);
+  color: var(--color-ivory-white);
+  padding-block: clamp(56px, 8svh, 96px) clamp(32px, 5svh, 52px);
+  border-top: 1px solid #2e291f;
+}
+.footerTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px 40px;
+  padding-bottom: clamp(32px, 5svh, 56px);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ivory-white) 16%, transparent);
+}
+.footerBrand {
+  display: grid;
+  gap: 10px;
+}
+.footerLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 clamp(26px, 2.2vw, 36px)/1 var(--display);
+  letter-spacing: -.035em;
+}
+.footerLogo img { border-radius: 50%; }
+.footerTagline {
+  font: italic 400 clamp(22px, 1.8vw, 30px)/1 var(--display);
+  color: var(--color-golden-amber);
+}
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(18px, 2.6vw, 38px);
+}
+.footerNav a,
+.backToTop {
+  font: 600 11px/1.3 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding-block: 8px;
+  border-bottom: 1px solid transparent;
+  transition: color .2s ease, border-color .2s ease;
+}
+.footerNav a:hover,
+.backToTop:hover {
+  color: var(--color-golden-amber);
+  border-bottom-color: currentColor;
+}
+.backToTop {
+  border-bottom-color: currentColor;
+}
+.footerBottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-top: 22px;
+  font: 400 13px/1.5 Georgia, serif;
+  opacity: .72;
+}
+
+@media (max-width: 1040px) {
+  .menuRow {
+    grid-template-columns: 36px 56px minmax(180px, 1fr) auto;
+  }
+  .rowMeta {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .storyGrid, .cafeLayout {
+    grid-template-columns: 1fr;
+  }
+  .visitGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .menuRow {
+    grid-template-columns: 34px 52px minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+  .rowThumb { width: 52px; height: 52px; }
+  .rowMeta {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .rowAction {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .storyPillars, .visitGrid {
+    grid-template-columns: 1fr;
+  }
+  .footerTop {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

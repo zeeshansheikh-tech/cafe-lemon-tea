@@ -10,16 +10,17 @@ Approved palette: Warm Cream `#F5E8D2`, Forest Green `#243D20`, Lemon Yellow `#F
 
 Page order:
 
-1. Opening Hero
+1. Opening Hero (`#home`)
 2. Continuous 12-Scene Tea Preparation Journey (the opening hero is scene 01)
-3. Interactive 3D Beverage Showcase
-4. Complete Digital Menu
-5. Our Story and Philosophy
-6. Café Experience
-7. Visit Us and Contact
-8. Footer
+3. Interactive 7-Tea Beverage Showcase (`#beverage-menu`)
+4. Seamless Scroll-Controlled Tea-to-Coconut Transformation & Dedicated Fresh Coconut Water Experience (`#coconut-experience`)
+5. Complete Digital Menu (`#digital-menu`)
+6. Our Story and Philosophy (`#our-story`)
+7. Café Experience (`#cafe-experience`, using generated conceptual art-direction imagery until finalized venue photography is supplied)
+8. Visit Us and Contact (`#visit-us`, clear pending-confirmation states until venue address, hours, phone, email, map and socials are confirmed)
+9. Matte Black Footer (`#0C0C0C`)
 
-The hero uses forest-green and golden-yellow brand lettering, a transparent cup of golden tea on natural stone, fresh lemons and mint, an upper-right branch with a hanging lemon, botanical shadows, subtle steam and environmental movement. Navigation has Home, Menu, Our Story and Visit Us. Include a scroll-to-discover cue.
+The hero uses forest-green and golden-yellow brand lettering, a transparent cup of golden tea on natural stone, fresh lemons and mint, an upper-right branch with a hanging lemon, botanical shadows, subtle steam and environmental movement. Navigation links in the hero header jump directly to Home (`#home`), Menu (`#digital-menu`), Our Story (`#our-story`) and Visit Us (`#visit-us`). Include a scroll-to-discover cue.
 
 ## Preparation storyboard
 
@@ -40,13 +41,17 @@ Drive all twelve scenes from one authoritative, deterministic scroll timeline. S
 
 Synchronize editorial ingredient text to the moment each ingredient enters. Fade text in and out reversibly, alternating sides as specified. On mobile place text above or below the cup and keep the product visible. Write accurate sensory descriptions. Confirm recipes and quantities with the client and avoid unsupported medical claims.
 
-## Beverage showcase
+## Beverage showcase and Fresh Coconut Water
 
-After the signature reveal, create a separate full-screen presentation for Classic Lemon Tea, Green Lemon Tea, Masala Lemon Tea, Ginger Lemon Tea, Honey Lemon Tea, Ice Lemon Tea, Special Lemon Tea and Fresh Coconut Water.
+After the signature reveal, present the **seven lemon tea varieties** in a dedicated full-screen carousel (`01 / 07` to `07 / 07`): Classic Lemon Tea, Green Lemon Tea, Masala Lemon Tea, Ginger Lemon Tea, Honey Lemon Tea, Ice Lemon Tea and Special Lemon Tea. Exclude Fresh Coconut Water from the tea carousel.
 
-Each beverage gets a central product visual, coordinated background colour and lighting, floating ingredients, oversized background typography, a name, description and ingredient information. Display prices once confirmed. Provide a **Know Your Tea** information panel.
+Each tea pairs a central photographic product cutout, beverage-specific background palette and sunlit texture, floating botanical/ingredient cutouts, oversized italic serif background typography, editorial story copy and a **Know Your Tea** specification panel.
 
-Loop indefinitely, initially advancing about every six seconds. Provide a progress indicator, pause/play, previous/next arrows, clickable thumbnails, keyboard navigation and mobile swipe. Pause during interaction and outside the viewport. Respect reduced-motion preferences and allow natural vertical scrolling. Transition product, ingredients, lighting, type and background together.
+Loop continuously (`Special <-> Classic`), advancing about every six seconds (dwell timer excludes the 780 ms transition duration). Provide a progress bar, pause/play toggle, previous/next arrows, seven clickable thumbnails, keyboard arrow navigation and horizontal mobile swipe. Transition directionally with synchronized clip-path background curtains and layered motion: forward navigation sweeps right-to-left and reverse navigation sweeps left-to-right. Pause offscreen, when the tab is hidden, during pointer holds and under `prefers-reduced-motion`; preserve explicit pause states across manual selection and reverse scroll recovery.
+
+Connect the tea showcase seamlessly downward into an independent tropical **Fresh Coconut Water** section (`#coconut-experience`, tagline “Fresh from nature.”, specs under **Know your coconut**) through a pinned, scrubbed vertical scroll transformation starting from whichever of the seven teas is active, suspending carousel auto-advance during the scroll without overwriting user pause state and restoring the exact active tea on reverse scroll. Direct `#coconut-experience` links and reduced motion reveal the Fresh Coconut Water section without trap or dead states.
+
+Follow the showcase with **Complete Digital Menu** (all eight beverages grouped into Lemon Tea Collection and Coconut Water, linking back to `#beverage-menu` or `#coconut-experience` with no invented pricing or ordering UI), **Our Story & Philosophy** (“Good moments begin with a fresh squeeze.”), **Café Experience** (explicitly labeled conceptual interior art direction until real photographs are provided), **Visit Us & Contact** (honest pending-confirmation layout with zero fabricated details) and the matte black footer (`#0C0C0C`) with logo, “Health is wealth.” tagline, navigation and Back to top link. Display prices, opening hours, contact details and confirmed venue photographs once supplied by the client.
 
 ## Engineering and delivery
 

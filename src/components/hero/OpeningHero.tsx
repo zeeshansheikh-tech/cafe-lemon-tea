@@ -59,10 +59,9 @@ export function OpeningHero() {
         </a>
         <nav aria-label="Primary navigation">
           <a href="#home" aria-current="page">Home</a>
-          <a href="#beverage-menu">Menu</a>
-          {["Our Story", "Visit Us"].map((label) => (
-            <span key={label} role="link" aria-disabled="true">{label}</span>
-          ))}
+          <a href="#digital-menu">Menu</a>
+          <a href="#our-story">Our Story</a>
+          <a href="#visit-us">Visit Us</a>
         </nav>
       </header>
 
