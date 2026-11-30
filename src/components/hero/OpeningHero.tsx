@@ -1,5 +1,6 @@
 import Image from "next/image";
 import styles from "./hero.module.css";
+import { Preparation } from "../journey/Preparation";
 
 const assets = {
   branch: [706, 303],
@@ -50,21 +51,22 @@ function Steam() {
 
 export function OpeningHero() {
   return (
-    <main id="home" className={styles.hero}>
-      <header className={styles.header}>
+    <div className={styles.hero} data-viewport>
+      <header className={styles.header} data-chrome>
         <a href="#home" className={styles.brand} aria-label="Cafe Lemon Tea home">
           <Image src="/hero/brand.webp" width={44} height={44} alt="" unoptimized />
           <span>Cafe Lemon Tea</span>
         </a>
         <nav aria-label="Primary navigation">
           <a href="#home" aria-current="page">Home</a>
-          {["Menu", "Our Story", "Visit Us"].map((label) => (
+          <a href="#beverage-menu">Menu</a>
+          {["Our Story", "Visit Us"].map((label) => (
             <span key={label} role="link" aria-disabled="true">{label}</span>
           ))}
         </nav>
       </header>
 
-      <section className={styles.stage} aria-labelledby="hero-title">
+      <section className={styles.stage} aria-label="Cafe Lemon Tea preparation" data-stage>
         <div className={styles.light} data-layer="daylight" aria-hidden="true" />
         <div className={styles.composition}>
           <div className={styles.arc} data-layer="halo" aria-hidden="true" />
@@ -75,7 +77,7 @@ export function OpeningHero() {
           </h1>
           <div className={styles.bough} aria-hidden="true">
             <div className={styles.branch} data-layer="branch"><Cutout asset="branch" /></div>
-            <div className={styles.fruit} data-layer="hanging-lemon"><Cutout asset="lemon" /></div>
+            <div className={styles.fruit} data-fruit-anchor><div data-layer="hanging-lemon"><Cutout asset="lemon" /></div></div>
           </div>
           <picture className={styles.stone} data-layer="stone">
             <source media="(max-width: 660px)" srcSet="/hero/stone-small.webp" />
@@ -88,14 +90,16 @@ export function OpeningHero() {
           <div className={styles.citrus} data-layer="foreground-citrus" aria-hidden="true"><Cutout asset="citrus" /></div>
           <div className={styles.sprig} data-layer="near-leaves" aria-hidden="true"><Cutout asset="sprig" /></div>
         </div>
+        <Preparation />
       </section>
 
-      <div className={styles.rail}>
-        <p className={styles.tagline}>Health is wealth.</p>
-        <div className={styles.discover}>
+      <div className={styles.rail} data-chrome>
+        <p className={styles.tagline} data-scene-title>Health is wealth.</p>
+        <a className={styles.discover} href="#preparation-story" data-discover>
           <span aria-hidden="true" className={styles.arrow}>↓</span>
-          Scroll to discover
-        </div>
+          <span data-discover-label>Scroll to discover</span>
+        </a>
+        <a className={styles.skipFilm} href="#beverage-menu">Skip journey ↓</a>
         <label className={styles.motion}>
           <input type="checkbox" aria-label="Pause ambient motion" />
           <span className={styles.motionIcon} aria-hidden="true" />
@@ -103,6 +107,6 @@ export function OpeningHero() {
           <span className={styles.resume}>Resume motion</span>
         </label>
       </div>
-    </main>
+    </div>
   );
 }

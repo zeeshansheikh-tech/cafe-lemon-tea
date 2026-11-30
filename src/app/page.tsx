@@ -1,5 +1,6 @@
 import { OpeningHero } from "@/components/hero/OpeningHero";
+import { Journey } from "@/components/journey/Journey";
 
 export default function Home() {
-  return <OpeningHero />;
+  return <Journey><OpeningHero /></Journey>;
 }

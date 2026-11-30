@@ -1,0 +1,105 @@
+.track { position: relative; overflow-anchor: none; }
+.track[data-enhanced] { height: calc(100svh + 6500px); }
+.track[data-enhanced] [data-viewport] { position: sticky; top: 0; min-height: 0; }
+.track[data-enhanced] + .reading { display: none; }
+.track[data-travelling] [data-layer] * { animation-play-state: paused; }
+.track[data-travelling] [data-layer="daylight"] { animation-play-state: paused; }
+.preparation { display: none; position: absolute; inset: 0; pointer-events: none; }
+.track[data-enhanced] .preparation { display: block; }
+.night { position: absolute; inset: 0; background: #060605; opacity: 0; }
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  translate: -50% -50%;
+  width: min(82%, 153cqh);
+  aspect-ratio: 16 / 9;
+}
+.camera, .plate { position: absolute; inset: 0; }
+.surround { position: absolute; inset: -100%; background: url("/journey/daylight.webp") center / 100% 100%; opacity: 0; }
+.tabletop { position: absolute; inset: 0; background: url("/journey/tabletop.webp") center / 100% 100%; opacity: 0; }
+.plate {
+  opacity: 0;
+  mask-image: linear-gradient(to right, transparent, black 12%, black 87%, transparent),
+    linear-gradient(to bottom, transparent, black 1.4%, black 96%, transparent);
+  mask-composite: intersect;
+}
+.plate video, .grade { display: block; width: 100%; height: 100%; object-fit: contain; }
+.grade { position: absolute; inset: 0; opacity: 0; }
+.pot { position: absolute; left: 55.5%; bottom: 98.9%; width: 34%; transform-origin: 2% 97%; opacity: 0; }
+.pot img { width: 100%; height: auto; }
+.caption, .signature {
+  position: absolute;
+  z-index: 1;
+  top: 44%;
+  width: 23%;
+  opacity: 0;
+  visibility: hidden;
+  color: var(--color-forest-green);
+}
+.caption[data-side="left"], .signature { left: 6.6%; }
+.caption[data-side="right"] { right: 5.6%; }
+.caption::before, .signature::before {
+  content: "";
+  display: block;
+  width: clamp(30px, 4vw, 68px);
+  height: 2px;
+  background: var(--color-golden-amber);
+  margin-bottom: clamp(12px, 1.8vw, 28px);
+}
+.caption h2, .signature h2, .reading h2, .menu summary {
+  font: 400 clamp(36px, 4.7vw, 94px)/.98 "Instrument Serif", var(--font-editorial);
+  letter-spacing: -.035em;
+}
+.caption p, .reading p, .reading li, .menu li {
+  margin-top: 1em;
+  max-width: 30ch;
+  font: 400 clamp(15px, 1.15vw, 21px)/1.55 Georgia, serif;
+}
+.signature { top: 34%; width: 34%; color: var(--color-ivory-white); }
+.signature h2 { font-size: clamp(56px, 7.7vw, 150px); }
+.signature h2 em { display: block; color: var(--color-golden-amber); }
+.signature a, .reading a {
+  display: inline-block;
+  margin-top: 2rem;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: .35em;
+  font: 500 12px/1.4 Arial, sans-serif;
+  letter-spacing: .065em;
+  pointer-events: auto;
+}
+.signature a span { padding-left: 8px; }
+.track[data-enhanced] [data-viewport] > div:last-child::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--color-golden-amber);
+  transform-origin: left;
+  transform: scaleX(var(--journey-progress, 0));
+}
+.reading { background: var(--color-ivory-white); padding: clamp(48px, 8vw, 120px) 8%; }
+.reading p, .reading li { max-width: 62ch; }
+.reading ol { margin-block: 2rem; }
+.reading strong { display: block; font-weight: 600; }
+.menu { background: var(--color-matte-black); color: var(--color-ivory-white); padding: 36px 7%; border-top: 1px solid #554631; }
+.menu summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: clamp(30px, 3vw, 54px); }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary span { color: var(--color-golden-amber); font: 24px/1 Arial, sans-serif; }
+.menu details[open] summary span { rotate: 45deg; }
+.menu ul { columns: 2; padding-block: 10px 22px; }
+.menu li { break-inside: avoid; }
+.skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 12px 18px; background: var(--color-ivory-white); transform: translateY(-170%); }
+.skip:focus { transform: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  .frame { width: min(145%, 112cqh); top: 58%; }
+  .caption, .signature { width: 84%; left: 8%; right: auto; top: 8%; }
+  .caption[data-side="right"], .caption[data-side="left"] { left: 8%; right: auto; }
+  .caption h2 { font-size: clamp(34px, 10vw, 68px); }
+  .caption p { margin-top: 8px; max-width: 33ch; }
+  .caption::before, .signature::before { margin-bottom: 10px; height: 1px; }
+  .signature h2 { font-size: clamp(48px, 12vw, 90px); }
+  .signature h2 em { display: inline; }
+  .signature a { margin-top: 1rem; }
+}

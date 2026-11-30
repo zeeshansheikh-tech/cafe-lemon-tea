@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { mountJourney } from "./timeline";
+import { beverages, ingredients } from "./story";
+import styles from "./journey.module.css";
+
+export function Journey({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!root.current) return;
+    const track = root.current;
+    const video = track.querySelector<HTMLVideoElement>("[data-film]")!;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    let dispose: (() => void) | undefined;
+
+    function stop() {
+      dispose?.();
+      dispose = undefined;
+      delete track.dataset.enhanced;
+    }
+    function activate() {
+      if (preference.matches || dispose || video.readyState < 2) return;
+      track.dataset.enhanced = "true";
+      dispose = mountJourney(track, video);
+    }
+    function configure() {
+      stop();
+      if (preference.matches || !video.canPlayType("video/mp4")) return;
+      const small = matchMedia("(max-width: 700px)").matches;
+      const file = small ? "/journey/preparation-small.mp4" : "/journey/preparation.mp4";
+      if (video.getAttribute("src") !== file) {
+        video.preload = "auto";
+        video.src = file;
+      }
+      activate();
+    }
+    video.addEventListener("loadeddata", activate);
+    video.addEventListener("error", stop);
+    preference.addEventListener("change", configure);
+    configure();
+    return () => {
+      video.removeEventListener("loadeddata", activate);
+      video.removeEventListener("error", stop);
+      preference.removeEventListener("change", configure);
+      stop();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, []);
+
+  return (
+    <main id="home">
+      <a className={styles.skip} href="#beverage-menu">Skip to beverage menu</a>
+      <section ref={root} className={styles.track} aria-label="The preparation journey">
+        {children}
+      </section>
+      <section id="preparation-story" className={styles.reading} aria-labelledby="story-title">
+        <h2 id="story-title">Preparing lemon tea</h2>
+        <p>A ripe lemon falls from its branch and opens to reveal its bright pulp.</p>
+        <ol>{ingredients.map((item) => <li key={item.start}><strong>{item.title}</strong> {item.copy}</li>)}</ol>
+        <p>The liquid settles. Steam rises as the glass catches the gold light. <em>Health is wealth.</em></p>
+        <a href="#beverage-menu">Explore the beverage menu ↓</a>
+      </section>
+      <section id="beverage-menu" className={styles.menu} aria-label="Beverage menu preview">
+        <details>
+          <summary>Beverage menu <span aria-hidden="true">＋</span></summary>
+          <ul>{beverages.map((name) => <li key={name}>{name}</li>)}</ul>
+        </details>
+      </section>
+    </main>
+  );
+}

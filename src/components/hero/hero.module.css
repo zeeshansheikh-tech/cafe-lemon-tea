@@ -67,15 +67,15 @@
   letter-spacing: .045em;
   white-space: nowrap;
 }
-.header nav [aria-disabled] { color: color-mix(in srgb, var(--color-forest-green) 78%, var(--color-warm-cream)); }
-.header nav a::after {
+.header nav [aria-disabled] { color: inherit; opacity: .78; }
+.header nav a[aria-current]::after {
   content: "";
   position: absolute;
   height: 1px;
   inset: auto 0 6px;
   background: currentColor;
 }
-.header a:hover { color: var(--color-matte-black); }
+.header a:hover { text-decoration: underline; text-underline-offset: .25em; }
 
 .stage {
   position: relative;
@@ -175,6 +175,9 @@
   letter-spacing: 0;
 }
 .motion { position: relative; cursor: pointer; padding-block: 12px; }
+.skipFilm { display: none; font: 500 10px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+[data-travelling] .skipFilm { display: inline-block; }
+[data-travelling] .motion { display: none; }
 .motion input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .motion:focus-within { outline: 2px solid currentColor; outline-offset: 4px; }
 .motionIcon { height: 9px; width: 6px; border-inline: 2px solid currentColor; }
