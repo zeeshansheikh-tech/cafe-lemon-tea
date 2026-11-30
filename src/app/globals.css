@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-warm-cream: #f5e8d2;
+  --color-forest-green: #243d20;
+  --color-lemon-yellow: #ffd500;
+  --color-matte-black: #0c0c0c;
+  --color-golden-amber: #d99120;
+  --color-ivory-white: #fff9ef;
+  --font-editorial: "Baskervville", Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-warm-cream);
+    color: var(--color-forest-green);
+    font-family: var(--font-editorial);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: var(--color-lemon-yellow);
+    color: var(--color-matte-black);
+  }
+}
