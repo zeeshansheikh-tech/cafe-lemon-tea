@@ -1,3 +1,7 @@
+# Unified final creative refinement ? recovery
+
+Fetched and verified local and remote M06 at `8447852`, with twelve modified M05 browser captures left by the interrupted recording run. Preserved those captures as a separate recovery checkpoint. The approved reference pack is local only and excluded from Git and Vercel uploads. The unified brief authorizes further M05/M06 work on this branch.
+
 # M06 Expansion & Optimization Handoff · 01 December 2026
 
 **M06 Special Yearly Offer (`#offers`), Franchise Opportunity (`#franchise`, Option 06), navigation integration, and Coconut transformation optimization complete for owner review on `feature/m06-expansion-optimization`.** Branched cleanly from the verified M05 checkpoint `9a69cb9fe6e60e80834248f60d9ecc99a1cf2482` while preserving `feature/m05-website-completion` (`9a69cb9`) and `main` (`832b79cd30b38e18a37f3f6893712f3437ae1fd6`). Do not merge into `main` without owner authorization. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
