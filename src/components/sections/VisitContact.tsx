@@ -34,7 +34,7 @@ export function VisitContact() {
   return (
     <section id="visit-us" className={styles.visitSection} aria-labelledby="visit-us-title">
       <div className={styles.sectionWrap}>
-        <div className={styles.visitHeader}>
+        <div className={styles.visitHeader} data-film-layer="visit-heading">
           <div>
             <span className={styles.eyebrow}>Visit Us & Contact</span>
             <h2 id="visit-us-title">Find the café.</h2>
@@ -45,7 +45,7 @@ export function VisitContact() {
           </p>
         </div>
 
-        <dl className={styles.visitGrid}>
+        <dl className={styles.visitGrid} data-film-layer="visit-grid">
           {venueDetails.map((item) => (
             <div key={item.label} className={styles.visitItem}>
               <dt>{item.label}</dt>

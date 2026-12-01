@@ -1,5 +1,5 @@
 .track { position: relative; overflow-anchor: none; }
-.track[data-enhanced] { height: calc(100svh + 6500px); }
+.track[data-enhanced] { height: calc(100svh + 4700px); }
 .track[data-enhanced] [data-viewport] { position: sticky; top: 0; min-height: 0; }
 .track[data-enhanced] + .reading { display: none; }
 .track[data-travelling] [data-layer] * { animation-play-state: paused; }
@@ -74,15 +74,6 @@
   pointer-events: auto;
 }
 .signature a span { padding-left: 8px; }
-.track[data-enhanced] [data-viewport] > div:last-child::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: var(--color-golden-amber);
-  transform-origin: left;
-  transform: scaleX(var(--journey-progress, 0));
-}
 .reading { background: var(--color-ivory-white); padding: clamp(48px, 8vw, 120px) 8%; }
 .reading p, .reading li { max-width: 62ch; }
 .reading ol { margin-block: 2rem; }
@@ -108,3 +99,5 @@
   .signature h2 em { display: inline; }
   .signature a { margin-top: 1rem; }
 }
+
+@media(max-aspect-ratio:1/1){.caption,.signature{top:max(72px,12%);}}

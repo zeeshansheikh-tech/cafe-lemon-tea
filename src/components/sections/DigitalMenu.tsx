@@ -17,7 +17,7 @@ export function DigitalMenu() {
   return (
     <section id="digital-menu" className={styles.menuSection} aria-labelledby="digital-menu-title">
       <div className={styles.sectionWrap}>
-        <header className={styles.menuHeader}>
+        <header className={styles.menuHeader} data-film-layer="menu-heading">
           <div>
             <span className={styles.eyebrow}>Complete Digital Menu</span>
             <h2 id="digital-menu-title">Eight house preparations.</h2>
@@ -28,7 +28,7 @@ export function DigitalMenu() {
           </p>
         </header>
 
-        <div className={styles.menuCategories}>
+        <div className={styles.menuCategories} data-film-layer="menu-list">
           {menuCategories.map((category) => (
             <div key={category.id} className={styles.categoryBlock}>
               <div className={styles.categoryHead}>

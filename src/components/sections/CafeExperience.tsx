@@ -1,38 +1,11 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import styles from "./sections.module.css";
 
 export function CafeExperience() {
   const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el.querySelectorAll("[data-reveal]"),
-        { y: 24, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 78%",
-            once: true,
-          },
-        }
-      );
-    }, el);
-    return () => ctx.revert();
-  }, []);
 
   return (
     <section
@@ -42,8 +15,8 @@ export function CafeExperience() {
       aria-labelledby="cafe-experience-title"
     >
       <div className={styles.sectionWrap}>
-        <div className={styles.cafeLayout}>
-          <div className={styles.cafeIntro} data-reveal>
+        <div className={styles.cafeLayout} data-film-layer="cafe-room">
+          <div className={styles.cafeIntro} data-film-layer="cafe-intro">
             <span className={styles.eyebrow}>Café Experience</span>
             <h2 id="cafe-experience-title">Sunlit stone, warm timber, quiet citrus calm.</h2>
             <p>
@@ -67,7 +40,7 @@ export function CafeExperience() {
             </ul>
           </div>
 
-          <figure className={styles.cafeFrame} data-reveal>
+          <figure className={styles.cafeFrame} data-film-layer="cafe-photo">
             <picture>
               <source media="(max-width: 700px)" srcSet="/cafe/experience-mobile.webp" />
               <Image

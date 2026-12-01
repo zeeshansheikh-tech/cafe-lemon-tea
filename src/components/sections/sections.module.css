@@ -427,3 +427,6 @@
     flex-direction: column;
   }
 }
+
+.footer {position:relative;overflow:clip}
+.footerLeaf {pointer-events:none;position:absolute;bottom:-8%;right:-5%;width:clamp(140px,23vw,400px);aspect-ratio:2;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.26}

@@ -49,18 +49,7 @@ export function CoconutStage({
         </div>
       </div>
 
-      <div className={styles.coconutInner}>
-        <header className={styles.coconutMast}>
-          <a href="#home" aria-label="Cafe Lemon Tea home">
-            <Image src="/hero/brand.webp" width={33} height={33} alt="" unoptimized />
-            Cafe Lemon Tea
-          </a>
-          <div className={styles.coconutMastLinks}>
-            <a href="#beverage-menu" aria-label="Return to Lemon tea collection">← Tea collection</a>
-            <a href="#offers">Offers ↓</a>
-            <a href="#digital-menu">Full menu ↓</a>
-          </div>
-        </header>
+      <div className={styles.coconutInner} data-film-layer="coconut-exit">
 
         <div className={styles.coconutStage}>
           <div ref={ghostRef} className={styles.coconutGhost} aria-hidden="true">

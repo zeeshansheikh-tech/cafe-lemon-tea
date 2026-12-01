@@ -2,7 +2,6 @@
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from "react";
 import { teaCollection } from "./collection";
 import { CoconutStage } from "./CoconutStage";
@@ -10,10 +9,9 @@ import { TeaStageCanvas } from "./TeaStageCanvas";
 import styles from "./showcase.module.css";
 
 const count = teaCollection.length;
-const dwell = 6000;
-const transitionMs = 1150;
+const dwell = 3500;
+const transitionMs = 800;
 const wrap = (index: number) => (index + count) % count;
-const pad = (index: number) => String(index + 1).padStart(2, "0");
 
 type Selection = {
   active: number;
@@ -50,15 +48,13 @@ function changeTea(state: Selection, action: Action): Selection {
   };
 }
 
-export function BeverageShowcase() {
+export function BeverageShowcase({ paused }: { paused: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const teaSectionRef = useRef<HTMLElement>(null);
   const wipeBgRef = useRef<HTMLDivElement>(null);
   const slidesWrapRef = useRef<HTMLDivElement>(null);
-  const mastRef = useRef<HTMLElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
-  const meterRef = useRef<HTMLSpanElement>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const transitionTl = useRef<gsap.core.Timeline | null>(null);
   const coconutProgress = useRef(0);
@@ -87,7 +83,6 @@ export function BeverageShowcase() {
   const [visible, setVisible] = useState(false);
   const [tabVisible, setTabVisible] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [holding, setHolding] = useState(false);
   const [transforming, setTransforming] = useState(false);
   const [webglFallback, setWebglFallback] = useState(false);
@@ -105,14 +100,8 @@ export function BeverageShowcase() {
 
   function resetClock() {
     elapsed.current = -transitionMs;
-    if (meterRef.current) meterRef.current.style.transform = "scaleX(0)";
   }
 
-  function select(index: number) {
-    if (wrap(index) === active) return;
-    resetClock();
-    dispatch({ type: "select", index });
-  }
 
   function step(delta: number) {
     resetClock();
@@ -137,7 +126,6 @@ export function BeverageShowcase() {
       const idx = teaCollection.findIndex((t) => t.id === id);
       if (idx !== -1) {
         elapsed.current = -transitionMs;
-        if (meterRef.current) meterRef.current.style.transform = "scaleX(0)";
         dispatch({ type: "select", index: idx });
       }
     };
@@ -220,9 +208,6 @@ export function BeverageShowcase() {
         elapsed.current = -transitionMs;
         dispatch({ type: "step", delta: 1 });
       }
-      if (meterRef.current) {
-        meterRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, elapsed.current / dwell))})`;
-      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -280,7 +265,7 @@ export function BeverageShowcase() {
 
     // Restrained studio backdrop transition + legible chrome color blend supporting the 3D turn
     tl.fromTo(wipeBg, { opacity: 0 }, { opacity: 1, duration: 0.62, ease: "power2.inOut" }, 0.3)
-      .to([mastRef.current, controlsRef.current], { color: current.ink, duration: 0.48, ease: "power2.inOut" }, 0.38);
+      .to(controlsRef.current, { color: current.ink, duration: 0.48, ease: "power2.inOut" }, 0.38);
 
     if (outSlide) {
       const outText = pick(qOut("story"), qOut("notes"));
@@ -302,6 +287,7 @@ export function BeverageShowcase() {
       tl.fromTo(inText, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, 0.56);
     }
 
+    tl.duration(transitionMs / 1000);
     transitionTl.current = tl;
     return () => {
       tl.kill();
@@ -322,15 +308,15 @@ export function BeverageShowcase() {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
 
       // Stage A -> Stage B: Suspend carousel chrome and recede active tea smoothly with continuous overlap
-      tl.to([mastRef.current, controlsRef.current], { y: 18, autoAlpha: 0, duration: 0.28 }, 0)
+      tl.to(controlsRef.current, { y: 18, autoAlpha: 0, duration: 0.28 }, 0)
         .to(slidesWrapRef.current, { y: -22, scale: 0.94, autoAlpha: 0, duration: 0.42 }, 0.06);
 
       // Stage B -> Stage C: GPU compositor-only circular bloom (replaces expensive fullscreen clip-path)
       tl.fromTo(cocoLayer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.04)
         .fromTo(
           cocoBgRef.current,
-          { opacity: 0, scale: 0.42, force3D: true },
-          { opacity: 1, scale: 3.6, duration: 0.56, ease: "power2.inOut", force3D: true },
+          { opacity: 0 },
+          { opacity: 1, duration: 0.52, ease: "power2.inOut" },
           0.04
         )
         .fromTo(cocoLeftCanopyRef.current, { xPercent: -16, yPercent: 10, rotation: -6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.88, duration: 0.52 }, 0.18)
@@ -345,12 +331,13 @@ export function BeverageShowcase() {
       // Final short settle buffer (0.98..1.0) so resting at #coconut-experience feels rock-steady
       tl.to({}, { duration: 0.04 }, 0.98);
 
+      tl.progress(1).progress(0);
       let wasTransforming = false;
 
       ScrollTrigger.create({
         trigger: wrapEl,
         pin: pinEl,
-        start: "top top",
+        start: () => "top+=" + Math.max(0,pinEl.offsetHeight - innerHeight) + " top",
         end: "+=1400",
         scrub: true,
         pinSpacing: true,
@@ -366,7 +353,8 @@ export function BeverageShowcase() {
           if (nowTransforming && transitionTl.current?.isActive()) {
             transitionTl.current.progress(1);
           }
-          if (cocoLayer) {
+          if (cocoLayer.getAttribute("aria-hidden") !== String(self.progress < 0.7)) {
+            cocoLayer.inert = self.progress < 0.7;
             cocoLayer.style.pointerEvents = self.progress >= 0.7 ? "auto" : "none";
             cocoLayer.setAttribute("aria-hidden", String(self.progress < 0.7));
           }
@@ -375,6 +363,8 @@ export function BeverageShowcase() {
     }, wrapRef);
 
     return () => {
+      cocoLayer.inert = false;
+      cocoLayer.removeAttribute("aria-hidden");
       ctx.revert();
       coconutProgress.current = 0;
     };
@@ -410,28 +400,20 @@ export function BeverageShowcase() {
               step(event.key === "ArrowRight" ? 1 : -1);
             }
           }}
-          onPointerDown={() => {
-            if (!activeTransform) setHolding(true);
+          onPointerDown={e => {
+            if (activeTransform || !e.isPrimary || e.button !== 0 || (e.target as Element).closest("button,a")) return;
+            touch.current = {x:e.clientX, y:e.clientY};
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setHolding(true);
           }}
-          onTouchStart={(event) => {
-            if (activeTransform) return;
-            const point = event.touches[0];
-            touch.current =
-              event.touches.length === 1
-                ? { x: point.clientX, y: point.clientY }
-                : null;
-          }}
-          onTouchCancel={() => {
+          onPointerCancel={() => { touch.current = null; setHolding(false); }}
+          onPointerUp={e => {
+            const start = touch.current;
             touch.current = null;
-          }}
-          onTouchEnd={(event) => {
-            if (!touch.current || activeTransform) return;
-            const dx = event.changedTouches[0].clientX - touch.current.x;
-            const dy = event.changedTouches[0].clientY - touch.current.y;
-            touch.current = null;
-            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-              step(dx < 0 ? 1 : -1);
-            }
+            setHolding(false);
+            if (!start || activeTransform || !e.isPrimary) return;
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)*1.5) step(dx < 0 ? 1 : -1);
           }}
         >
           <div className={styles.teaBgBase} aria-hidden="true" />
@@ -442,27 +424,6 @@ export function BeverageShowcase() {
             aria-hidden="true"
           />
 
-          <header ref={mastRef} className={styles.mast} style={chromeStyle}>
-            <a href="#home" aria-label="Cafe Lemon Tea home">
-              <Image src="/hero/brand.webp" width={33} height={33} alt="" unoptimized />
-              Cafe Lemon Tea
-            </a>
-            <div className={styles.mastMeta}>
-              <h2>The lemon tea collection</h2>
-              <a href="#offers" className={styles.mastLink}>
-                Offers ↓
-              </a>
-              <a href="#franchise" className={styles.mastLink}>
-                Franchise ↓
-              </a>
-              <a href="#coconut-experience" className={styles.mastLink}>
-                Coconut ↓
-              </a>
-              <a href="#digital-menu" className={styles.mastLink}>
-                Menu ↓
-              </a>
-            </div>
-          </header>
 
           <div ref={slidesWrapRef} className={styles.slides} aria-live="off">
             {teaCollection.map((drink, index) => {
@@ -480,15 +441,9 @@ export function BeverageShowcase() {
                   aria-roledescription="slide"
                   aria-label={`${index + 1} of ${count}: ${drink.name}`}
                 >
-                  <div className={styles.ghost} data-part="ghost" aria-hidden="true">
-                    {drink.word}
-                  </div>
 
                   <div className={styles.story} data-part="story">
-                    <span className={styles.index}>
-                      {pad(index)} <i>/</i> {pad(count - 1)}
-                    </span>
-                    <h3>{drink.name}</h3>
+                    <h3><span>{drink.word}</span> <span>Lemon Tea</span></h3>
                     <p className={styles.lead}>{drink.lead}</p>
                     <p className={styles.copy}>{drink.copy}</p>
                   </div>
@@ -499,7 +454,7 @@ export function BeverageShowcase() {
                     <h4>Know your tea</h4>
                     <dl>
                       <div>
-                        <dt>Proposed ingredients</dt>
+                        <dt>Ingredients</dt>
                         <dd>{drink.ingredients}</dd>
                       </div>
                       <div>
@@ -516,7 +471,7 @@ export function BeverageShowcase() {
               );
             })}
 
-            <div className={styles.slideStageOverlay} aria-hidden="true">
+            <div className={styles.slideStageOverlay} data-film-layer="tea-arrival" aria-hidden="true">
               <div className={styles.stageCenterSlot}>
                 <TeaStageCanvas
                   items={teaCollection}
@@ -531,64 +486,9 @@ export function BeverageShowcase() {
                 />
               </div>
             </div>
-          </div>
-
-          <div ref={controlsRef} className={styles.controls} style={chromeStyle}>
-            <div className={styles.arrows}>
-              <button
-                type="button"
-                aria-label="Previous beverage"
-                onClick={() => step(-1)}
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                aria-label="Next beverage"
-                onClick={() => step(1)}
-              >
-                →
-              </button>
-            </div>
-            <div className={styles.thumbnails} role="group" aria-label="Choose a tea">
-              {teaCollection.map((item, index) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-label={item.name}
-                  aria-pressed={active === index}
-                  onClick={() => select(index)}
-                >
-                  <Image
-                    src={`/beverages/${item.id}-thumb.webp`}
-                    width={54}
-                    height={54}
-                    alt=""
-                    unoptimized
-                  />
-                  <span>{item.word}</span>
-                </button>
-              ))}
-            </div>
-            <div className={styles.playback}>
-              <div className={styles.progress} aria-hidden="true">
-                <span ref={meterRef} />
-              </div>
-              <button
-                type="button"
-                aria-pressed={paused || reduced}
-                disabled={reduced}
-                aria-label={
-                  reduced
-                    ? "Reduced motion enabled"
-                    : paused
-                      ? "Play automatic switching"
-                      : "Pause automatic switching"
-                }
-                onClick={() => setPaused((value) => !value)}
-              >
-                {reduced ? "Manual" : paused ? "Play" : "Pause"}
-              </button>
+            <div ref={controlsRef} className={styles.sideControls} style={chromeStyle}>
+              <button type="button" aria-label="Previous beverage" onClick={() => step(-1)}>&larr;</button>
+              <button type="button" aria-label="Next beverage" onClick={() => step(1)}>&rarr;</button>
             </div>
           </div>
 

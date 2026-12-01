@@ -18,13 +18,10 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
   const frame = shot("frame");
   const fruitAnchor = find("[data-fruit-anchor]");
   const caption = (start: number) => find(`[data-caption="${start}"]`);
-  const title = find("[data-scene-title]");
-  const discover = find<HTMLAnchorElement>("[data-discover]");
-  const discoverLabel = find("[data-discover-label]");
   const clock = { frame: 103 };
   let wantedTime = 0;
   let sceneIndex = -1;
-  let trigger: ScrollTrigger;
+
 
   // Keep one native seek in flight. A fast reversal supersedes the queued destination.
   const seek = () => {
@@ -103,9 +100,6 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
 
     // The daylight extension contains the last film frame at exactly the same scale and origin.
     tl.to(shot("glow"), { opacity: 1, duration: 8 }, 83)
-      .to(track.querySelectorAll("[data-chrome]"), {
-        backgroundColor: "#fff9ef", color: "#243d20", borderColor: "#d9b36a", duration: 8,
-      }, 83)
       .fromTo(shot("signature"), { autoAlpha: 0, y: 12 },
         { autoAlpha: 1, y: 0, duration: 3.5 }, 92);
 
@@ -113,23 +107,21 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
       const progress = tl.time();
       wantedTime = (Math.round(clock.frame) - 103) / 24;
       seek();
-      track.style.setProperty("--journey-progress", String(progress / 100));
       let current = scenes.length - 1;
       while (current > 0 && progress < scenes[current].start) current--;
       if (current === sceneIndex) return;
       sceneIndex = current;
+      track.dataset.scene = String(current + 1);
       const final = current === scenes.length - 1;
       if (current > 0) track.dataset.travelling = "true";
       else delete track.dataset.travelling;
       if (final) track.dataset.final = "true";
       else delete track.dataset.final;
-      title.textContent = current === 0 ? "Health is wealth." : scenes[current].title;
-      discoverLabel.textContent = current === 0 ? "Scroll to discover" : final ? "Beverage menu" : "Next scene";
       for (const item of ingredients) caption(item.start).setAttribute("aria-hidden", String(scenes[current].start !== item.start));
       shot("signature").setAttribute("aria-hidden", String(!final));
     }
     tl.eventCallback("onUpdate", render);
-    trigger = ScrollTrigger.create({
+    ScrollTrigger.create({
       trigger: track, start: "top top",
       end: () => "+=" + (track.offsetHeight - find("[data-viewport]").offsetHeight),
       animation: tl, scrub: true, invalidateOnRefresh: true,
@@ -142,25 +134,12 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
     if (!cancelled) ScrollTrigger.refresh();
   });
 
-  function advance(event: MouseEvent) {
-    event.preventDefault();
-    if (sceneIndex === scenes.length - 1) {
-      document.getElementById("beverage-menu")?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    const next = scenes[Math.max(0, sceneIndex + 1)].start + 1.8;
-    window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * next / 100, behavior: "smooth" });
-  }
-  discover.addEventListener("click", advance);
   return () => {
     cancelled = true;
-    discover.removeEventListener("click", advance);
+    delete track.dataset.scene;
     film.removeEventListener("seeked", seek);
     ctx.revert();
     delete track.dataset.travelling;
     delete track.dataset.final;
-    track.style.removeProperty("--journey-progress");
-    title.textContent = "Health is wealth.";
-    discoverLabel.textContent = "Scroll to discover";
   };
 }

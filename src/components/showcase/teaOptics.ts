@@ -53,7 +53,8 @@ export function createCrystalGlassMaterial(lightMap: THREE.Texture, {
     shader.fragmentShader = "uniform sampler2D glassLight; uniform float glassIor; uniform float solidity; uniform vec3 glassTint; uniform float innerWarmth;\n" + studioLighting + shader.fragmentShader.replace("#include <opaque_fragment>", `
       float cosine = clamp(dot(normal,normalize(vViewPosition)),0.,1.);
       vec3 ray = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-      float fresnel = .04 + .96 * pow(1.-cosine,5.);
+      float f0 = pow((glassIor-1.)/(glassIor+1.),2.);
+      float fresnel = f0 + (1.-f0) * pow(1.-cosine,5.);
       float light = min(1.,whiteCards(ray));
       float flag = min(1.,flags(ray));
       vec3 warmCaustic = vec3(1.18, .79, .33) * innerWarmth * (.28 + .72 * fresnel + .45 * light);
@@ -64,8 +65,8 @@ export function createCrystalGlassMaterial(lightMap: THREE.Texture, {
       vec3 bent = inverseTransformDirection(refract(-normalize(vViewPosition),normal,1./glassIor),viewMatrix);
       vec2 uv = vec2(.5 + .46*ray.x, .5 + .44*ray.y + .045*bent.x);
       vec3 crystal = texture2D(glassLight,uv).rgb * glassTint * (.86 + 1.18*light) + warmCaustic * .6;
-      float edge = smoothstep(.70,.99,1.-cosine);
-      outgoingLight = mix(outgoingLight,crystal,clamp(solidity + edge*.72,0.,1.));
+      float edge = smoothstep(.48,.96,1.-cosine);
+      outgoingLight = mix(outgoingLight,crystal,clamp(solidity + edge*.92,0.,1.));
       diffuseColor.a = mix(diffuseColor.a,.65+.28*fresnel,solidity);
       #include <opaque_fragment>
     `);
@@ -101,7 +102,13 @@ export function makeTeaLiquidMaterials({deepColor, glazeColor, meniscusColor, li
         // Continuous directional sweep across the calibrated swatch avoids bilateral mirror seams.
         float across = clamp(0.5 + 0.43 * (reflected.x + 0.14 * reflected.y), 0.04, 0.96);
         vec3 plate = texture2D(lightMap, vec2((swatch+across)/7.,clamp(level,.005,.995))).rgb;
-        outgoingLight = plate * (.8 + .35*window) + .12 * transmission * (.72 + window*1.32 + bounce*1.12)
+        // Backlight converges into a narrow caustic at the curved heel of the glass.
+        float heel = exp(-32. * pow(level-.095-.052*reflected.x, 2.));
+        float focus = heel * pow(max(0.,.5-.5*reflected.x),2.);
+        float skin = smoothstep(.93,.995,level);
+        outgoingLight = plate * (.62 + .47*window + .38*bounce + .65*focus)
+          * mix(vec3(1.),pow(max(absorption,vec3(.006)),vec3(.12)),chord)
+          + transmission * (.11 + .5*focus + .15*skin)
           + diffuseColor.rgb * (.016 + .075 * whiteCards(reflected));
         diffuseColor.a = .96;
         #include <opaque_fragment>
@@ -109,7 +116,7 @@ export function makeTeaLiquidMaterials({deepColor, glazeColor, meniscusColor, li
   };
   const glazeTeaMat = new THREE.MeshPhysicalMaterial({
     color: glazeColor, roughness: .055, ior: 1.333, transparent: true,
-    opacity: .19, depthWrite: false, envMapIntensity: .8,
+    opacity: .13, depthWrite: false, envMapIntensity: .8,
   });
   const meniscusMat = new THREE.MeshBasicMaterial({
     color: meniscusColor, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false,

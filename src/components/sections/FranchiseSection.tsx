@@ -1,9 +1,7 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { EnquiryDialog } from "./EnquiryDialog";
 import styles from "./franchise.module.css";
 
@@ -103,27 +101,6 @@ export function FranchiseSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogKey, setDialogKey] = useState(0);
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const animTargets = el.querySelectorAll<HTMLElement>("[data-fran-anim]");
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top 88%",
-      once: true,
-      onEnter: () => {
-        gsap.fromTo(
-          animTargets,
-          { y: 14 },
-          { y: 0, duration: 0.55, stagger: 0.055, ease: "power3.out", clearProps: "transform" }
-        );
-      },
-    });
-    return () => st.kill();
-  }, []);
-
   function openEnquiry() {
     setDialogKey((k) => k + 1);
     setDialogOpen(true);
@@ -137,7 +114,7 @@ export function FranchiseSection() {
       aria-labelledby="franchise-heading"
     >
       {/* Desktop full-bleed architectural sunlit courtyard visualization */}
-      <div className={styles.desktopBackdrop} aria-hidden="true">
+      <div className={styles.desktopBackdrop} data-film-layer="storefront" aria-hidden="true">
         <Image
           src="/franchise/storefront-concept.webp"
           alt=""
@@ -152,12 +129,12 @@ export function FranchiseSection() {
       </div>
 
       {/* Subtle foreground culinary lemon tea accent matching Option 06 bottom-left composition */}
-      <div className={styles.foregroundCupAccent} aria-hidden="true">
+      <div className={styles.foregroundCupAccent} data-film-layer="franchise-foreground" aria-hidden="true">
         <Image src="/hero/cup.webp" alt="" width={616} height={327} loading="lazy" unoptimized />
       </div>
 
       <div className={styles.franchiseInner}>
-        <div className={styles.heroBand} data-fran-anim>
+        <div className={styles.heroBand} data-film-layer="franchise-title" data-fran-anim>
           <div className={styles.textColumn}>
             <span className={styles.partnerKicker}>
               <span aria-hidden="true" />
@@ -166,7 +143,7 @@ export function FranchiseSection() {
             </span>
 
             <h2 id="franchise-heading" className={styles.headline}>
-              Your City. Your Cafe.{" "}
+              <span>Your City.</span> <span>Your Cafe.</span>{" "}
               <em className={styles.futureHighlight}>
                 Your Future.
                 <svg className={styles.yellowStroke} viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true">
@@ -193,7 +170,7 @@ export function FranchiseSection() {
         </div>
 
         {/* Mobile responsive architectural facade card */}
-        <figure className={styles.mobileStorefrontCard}>
+        <figure className={styles.mobileStorefrontCard} data-film-layer="storefront">
           <Image
             src="/franchise/storefront-mobile.webp"
             alt="Architectural concept of a sunny boutique Cafe Lemon Tea storefront with striped green awning and outdoor bistro tables"
@@ -208,7 +185,7 @@ export function FranchiseSection() {
         </figure>
 
         {/* Six Proposed Positioning Pillars (Desktop 6-across row / Mobile 2x3 grid) */}
-        <ul className={styles.pillarGrid} aria-label="Franchise partnership support pillars">
+        <ul className={styles.pillarGrid} data-film-layer="franchise-benefits" aria-label="Franchise partnership support pillars">
           {franchisePillars.map((pillar) => (
             <li key={pillar.id} className={styles.pillarCard} data-fran-anim>
               <span className={styles.pillarIcon}>

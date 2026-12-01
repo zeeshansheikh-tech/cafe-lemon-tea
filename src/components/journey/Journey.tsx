@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { mountSectionTransitions } from "./sectionTransitions";
+import { SiteNavigation } from "./SiteNavigation";
 import { mountJourney } from "./timeline";
 import { ingredients } from "./story";
 import { BeverageShowcase } from "../showcase/BeverageShowcase";
@@ -14,7 +16,11 @@ import { SiteFooter } from "../sections/SiteFooter";
 import styles from "./journey.module.css";
 
 export function Journey({ children }: { children: ReactNode }) {
+  const [paused, setPaused] = useState(false);
+  const [ambient, setAmbient] = useState(false);
   const root = useRef<HTMLElement>(null);
+
+  useEffect(() => mountSectionTransitions(), []);
 
   useEffect(() => {
     if (!root.current) return;
@@ -61,7 +67,8 @@ export function Journey({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <main id="home">
+    <main id="home" data-ambient-paused={ambient}>
+      <SiteNavigation paused={paused} togglePause={() => setPaused(v => !v)} ambient={ambient} toggleAmbient={() => setAmbient(v => !v)} />
       <a className={styles.skip} href="#beverage-menu">Skip to beverage menu</a>
       <section ref={root} className={styles.track} aria-label="The preparation journey">
         {children}
@@ -73,7 +80,7 @@ export function Journey({ children }: { children: ReactNode }) {
         <p>The liquid settles. Steam rises as the glass catches the gold light. <em>Health is wealth.</em></p>
         <a href="#beverage-menu">Explore the beverage menu ↓</a>
       </section>
-      <BeverageShowcase />
+      <BeverageShowcase paused={paused} />
       <DigitalMenu />
       <OfferSection />
       <FranchiseSection />

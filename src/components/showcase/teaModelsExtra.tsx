@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { SurfaceBeads } from "./SurfaceBeads";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { createCrystalGlassMaterial, makeTeaLiquidMaterials } from "./teaOptics";
 import {
@@ -89,14 +90,6 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
     );
 
     const glassMat = createCrystalGlassMaterial(textures.glassLight, { roughness: 0.045 });
-    const glassInnerMat = new THREE.MeshPhysicalMaterial({
-      color: "#ebd2ba",
-      roughness: 0.1,
-      transparent: true,
-      opacity: 0.08,
-      depthWrite: false,
-      side: THREE.BackSide,
-    });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 2,
       deepColor: "#9c3906",
@@ -124,7 +117,6 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
       glassGeom,
       liquidGlazeGeom,
       glassMat,
-      glassInnerMat,
       ...liquid,
       cinnamonMat,
       cinnamonCapMat,
@@ -136,7 +128,6 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
       assets.glassGeom.dispose();
       assets.liquidGlazeGeom.dispose();
       assets.glassMat.dispose();
-      assets.glassInnerMat.dispose();
       assets.deepTeaMat.dispose();
       assets.glazeTeaMat.dispose();
       assets.meniscusMat.dispose();
@@ -148,7 +139,6 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
   return (
     <group>
       <GlassLip light={textures.glassLight} radius={0.73} height={0.56} />
-      <mesh geometry={assets.glassGeom} material={assets.glassInnerMat} renderOrder={0} />
       <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 
       {/* Submerged Half-Moon Lemon Slice */}
@@ -380,14 +370,6 @@ export function HoneyTeaModel({ textures }: TeaVariantProps) {
       bumpScale: 0.01,
       roughness: 0.055,
     });
-    const glassInnerMat = new THREE.MeshPhysicalMaterial({
-      color: "#efddc4",
-      roughness: 0.12,
-      transparent: true,
-      opacity: 0.07,
-      depthWrite: false,
-      side: THREE.BackSide,
-    });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 4,
       deepColor: "#b85c04",
@@ -418,7 +400,6 @@ export function HoneyTeaModel({ textures }: TeaVariantProps) {
       dipperGeom,
       liquidGlazeGeom,
       glassMat,
-      glassInnerMat,
       ...liquid,
       dipperMat,
       honeyDripMat,
@@ -431,7 +412,6 @@ export function HoneyTeaModel({ textures }: TeaVariantProps) {
       assets.dipperGeom.dispose();
       assets.liquidGlazeGeom.dispose();
       assets.glassMat.dispose();
-      assets.glassInnerMat.dispose();
       assets.deepTeaMat.dispose();
       assets.glazeTeaMat.dispose();
       assets.meniscusMat.dispose();
@@ -442,8 +422,8 @@ export function HoneyTeaModel({ textures }: TeaVariantProps) {
 
   return (
     <group>
+      <SurfaceBeads profile="honey" />
       <GlassLip light={textures.glassLight} radius={0.66} height={0.51} />
-      <mesh geometry={assets.jarGeom} material={assets.glassInnerMat} renderOrder={0} />
       <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 
       <group position={[0.2, -0.09, 0.36]} rotation={[0.25, 0.32, -0.18]}>
@@ -500,14 +480,6 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
       bumpScale: 0.013,
       roughness: 0.05,
     });
-    const glassInnerMat = new THREE.MeshPhysicalMaterial({
-      color: "#d9ecee",
-      roughness: 0.1,
-      transparent: true,
-      opacity: 0.07,
-      depthWrite: false,
-      side: THREE.BackSide,
-    });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 5,
       deepColor: "#b85506",
@@ -521,16 +493,15 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
       roughness: 0.045,
       bumpMap: textures.condensationBump,
       bumpScale: 0.016,
-      solidity: 0.24,
+      solidity: 0.35,
       tint: "#fffdf6",
-      innerWarmth: 0.24,
+      innerWarmth: 0.12,
     });
 
     return {
       glassGeom,
       liquidGlazeGeom,
       glassMat,
-      glassInnerMat,
       ...liquid,
       iceGeom,
       iceMat,
@@ -543,7 +514,6 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
       assets.liquidGlazeGeom.dispose();
       assets.iceGeom.dispose();
       assets.glassMat.dispose();
-      assets.glassInnerMat.dispose();
       assets.deepTeaMat.dispose();
       assets.glazeTeaMat.dispose();
       assets.meniscusMat.dispose();
@@ -554,9 +524,12 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
   return (
     <group>
       <GlassLip light={textures.glassLight} radius={0.5} height={0.8} />
-      <mesh geometry={assets.glassGeom} material={assets.glassInnerMat} renderOrder={0} />
       <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 
+      <SurfaceBeads profile="ice" />
+      <group position={[-.07, .01, .245]} rotation={[.09, -.36, -.37]}>
+        <LemonWheelMesh textures={textures} radius={.30} thickness={.039} />
+      </group>
       {/* Stacked Beveled Ice Cubes Rotating Inside Tall Glass */}
       {[
         [-0.12, -0.30, 0.12, 0.25, 0.4, 0.18],
@@ -693,7 +666,7 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
       solidity: .14,
       roughness: 0.03,
       tint: "#fff3d6",
-      innerWarmth: 0.24,
+      innerWarmth: 0.12,
     });
     const stemGlassMat = createCrystalGlassMaterial(textures.glassLight, {
       bumpMap: textures.crystalBump,
@@ -702,14 +675,6 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
       solidity: 0.25,
       tint: "#ffecc4",
       innerWarmth: 0.48,
-    });
-    const glassInnerMat = new THREE.MeshPhysicalMaterial({
-      color: "#d49a4c",
-      roughness: 0.08,
-      transparent: true,
-      opacity: 0.08,
-      depthWrite: false,
-      side: THREE.BackSide,
     });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 6,
@@ -753,7 +718,6 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
       peelGeom,
       glassMat,
       stemGlassMat,
-      glassInnerMat,
       ...liquid,
       goldRimMat,
       peelMat,
@@ -769,7 +733,6 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
       assets.peelGeom.dispose();
       assets.glassMat.dispose();
       assets.stemGlassMat.dispose();
-      assets.glassInnerMat.dispose();
       assets.deepTeaMat.dispose();
       assets.glazeTeaMat.dispose();
       assets.meniscusMat.dispose();
@@ -780,7 +743,6 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
 
   return (
     <group scale={[.92, 1.13, .92]} position={[0,.08,0]}>
-      <mesh geometry={assets.bowlGeom} material={assets.glassInnerMat} renderOrder={0} />
       <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 
       <mesh geometry={assets.liquidGlazeGeom} material={assets.glazeTeaMat} renderOrder={2} />

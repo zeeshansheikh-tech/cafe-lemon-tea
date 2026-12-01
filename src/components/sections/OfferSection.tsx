@@ -1,7 +1,5 @@
 "use client";
 
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { EnquiryDialog } from "./EnquiryDialog";
@@ -72,28 +70,6 @@ export function OfferSection() {
     return () => obs.disconnect();
   }, []);
 
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const animTargets = el.querySelectorAll<HTMLElement>("[data-offer-anim]");
-    const st = ScrollTrigger.create({
-      trigger: el,
-      start: "top 88%",
-      once: true,
-      onEnter: () => {
-        setEntered(true);
-        gsap.fromTo(
-          animTargets,
-          { y: 14 },
-          { y: 0, duration: 0.55, stagger: 0.06, ease: "power3.out", clearProps: "transform" }
-        );
-      },
-    });
-    gsap.registerPlugin(ScrollTrigger);
-    return () => st.kill();
-  }, []);
-
   function openEnquiry() {
     setDialogKey((k) => k + 1);
     setDialogOpen(true);
@@ -109,7 +85,8 @@ export function OfferSection() {
       aria-labelledby="offer-heading"
     >
       {/* Desktop full-bleed photorealistic studio backdrop with text-free right teacup composition */}
-      <div className={styles.desktopBackdrop} aria-hidden="true">
+      <div className={styles.offerStage}>
+      <div className={styles.desktopBackdrop} data-film-layer="offer-light" aria-hidden="true">
         <Image
           src="/offers/tea-tabletop.webp"
           alt=""
@@ -127,7 +104,7 @@ export function OfferSection() {
         <div className={styles.stageGrid}>
           {/* Left Promotional Tower (Ribbon -> ₹10 Emblem + Approx + Per Day -> 365 Headline -> Annual Plan Pill) */}
           <div className={styles.promoColumn}>
-            <div className={styles.ribbonWrap} data-offer-anim>
+            <div className={styles.ribbonWrap} data-film-layer="offer-ribbon" data-offer-anim>
               <svg className={styles.burstRays} viewBox="0 0 380 80" fill="none" aria-hidden="true">
                 <path d="M24 38L8 25M20 55L4 56M356 38L372 25M360 55L376 56" stroke="#EE8E1C" strokeWidth="3.2" strokeLinecap="round" />
               </svg>
@@ -137,11 +114,11 @@ export function OfferSection() {
             </div>
 
             {/* Mobile-ordered seal sits cleanly below Special Yearly Offer & above ₹10 emblem */}
-            <div className={styles.sealMobileSlot} data-offer-anim aria-label="1 Year Lemon Tea Pass seal">
+            <div className={styles.sealMobileSlot} data-film-layer="offer-seal" data-offer-anim aria-label="1 Year Lemon Tea Pass seal">
               <PassSealSvg />
             </div>
 
-            <div className={styles.emblemAssembly} data-offer-anim>
+            <div className={styles.emblemAssembly} data-film-layer="offer-emblem" data-offer-anim>
               <div className={styles.greenShield}>
                 <svg className={styles.shieldBgSvg} viewBox="0 0 420 260" fill="none" aria-hidden="true">
                   <path
@@ -218,7 +195,7 @@ export function OfferSection() {
 
           {/* Desktop upper-right 1 Year Lemon Tea Pass Seal */}
           <div className={styles.desktopRightColumn}>
-            <div className={styles.sealDesktopSlot} data-offer-anim aria-label="1 Year Lemon Tea Pass seal">
+            <div className={styles.sealDesktopSlot} data-film-layer="offer-seal" data-offer-anim aria-label="1 Year Lemon Tea Pass seal">
               <PassSealSvg />
             </div>
           </div>
@@ -226,13 +203,14 @@ export function OfferSection() {
       </div>
 
       {/* Sweeping Forest-Green Wave Footer Strip */}
+      </div>
       <div className={styles.benefitBand}>
         <svg className={styles.waveDivider} viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 32C280 58 620 44 960 20C1190 4 1340 2 1440 8V72H0V32Z" fill="#113615" />
           <path d="M0 32C280 58 620 44 960 20C1190 4 1340 2 1440 8" stroke="#E5B83B" strokeOpacity="0.45" strokeWidth="2.5" fill="none" />
         </svg>
 
-        <div className={styles.benefitWrap}>
+        <div className={styles.benefitWrap} data-film-layer="offer-out">
           <ul className={styles.benefitGrid} aria-label="Yearly Lemon Tea Pass highlights">
             {offerBenefits.map((item) => (
               <li key={item.id} className={styles.benefitItem} data-offer-anim>

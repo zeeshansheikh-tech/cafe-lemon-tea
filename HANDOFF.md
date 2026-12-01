@@ -1,3 +1,7 @@
+## Unified implementation checkpoint
+
+Recovered the owner reference priorities and the previous twelve M05 captures in `389c3cf`. Removed the preparation rail and duplicated mastheads, added the transparent navigation and moved playback controls into it. The carousel uses shared responsive grid tracks, side arrows, unified pointer gestures, 3500 ms dwell and 800 ms turns. Added eight scrubbable section boundaries alongside the existing two. Refined glass, liquid, condensation, annual-offer artwork and franchise layout. Production browser verification and final evidence are in progress.
+
 # Unified final creative refinement ? recovery
 
 Fetched and verified local and remote M06 at `8447852`, with twelve modified M05 browser captures left by the interrupted recording run. Preserved those captures as a separate recovery checkpoint. The approved reference pack is local only and excluded from Git and Vercel uploads. The unified brief authorizes further M05/M06 work on this branch.

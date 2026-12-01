@@ -28,54 +28,11 @@
   --edge: clamp(20px, 4.5vw, 96px);
   --rule: color-mix(in srgb, var(--color-forest-green) 24%, transparent);
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr;
   height: 100svh;
   min-height: 480px;
   background: var(--color-warm-cream);
 }
-
-.header, .rail {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: var(--edge);
-  background: color-mix(in srgb, var(--color-ivory-white) 49%, var(--color-warm-cream));
-}
-
-.header {
-  min-height: clamp(62px, 7.6svh, 86px);
-  border-bottom: 1px solid var(--rule);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  font: 400 clamp(24px, 1.9vw, 33px)/1 var(--display);
-  letter-spacing: -.035em;
-  white-space: nowrap;
-}
-
-.brand img { width: clamp(34px, 2.65vw, 46px); height: auto; border-radius: 50%; }
-.header nav { display: flex; align-items: center; gap: clamp(24px, 3vw, 58px); }
-.header nav > * {
-  position: relative;
-  padding: 12px 0;
-  font: 500 12px/1 var(--sans);
-  letter-spacing: .045em;
-  white-space: nowrap;
-}
-.header nav [aria-disabled] { color: inherit; opacity: .78; }
-.header nav a[aria-current]::after {
-  content: "";
-  position: absolute;
-  height: 1px;
-  inset: auto 0 6px;
-  background: currentColor;
-}
-.header a:hover { text-decoration: underline; text-underline-offset: .25em; }
 
 .stage {
   position: relative;
@@ -152,43 +109,6 @@
 .sprig { width: 31%; right: -13%; bottom: -.6cqw; filter: blur(.35cqw); transform: rotate(-28deg); }
 .sprig img { transform-origin: 90% 80%; animation: leaves 9s ease-in-out infinite alternate-reverse; }
 
-.rail {
-  min-height: clamp(58px, 7.5svh, 82px);
-  border-top: 1px solid var(--rule);
-}
-.tagline { font: italic 400 clamp(24px, 2.1vw, 38px)/1 var(--display); letter-spacing: -.025em; }
-.discover, .motion {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 500 10px/1 var(--sans);
-  text-transform: uppercase;
-  letter-spacing: .14em;
-}
-.discover { position: absolute; left: 50%; transform: translateX(-50%); }
-.arrow {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  font: 16px/1 var(--sans);
-  letter-spacing: 0;
-}
-.motion { position: relative; cursor: pointer; padding-block: 12px; }
-.skipFilm, .backTop { display: none; font: 500 10px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-[data-travelling]:not([data-final]) .skipFilm { display: inline-block; }
-[data-final] .backTop { display: inline-block; }
-[data-travelling] .motion { display: none; }
-.motion input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.motion:focus-within { outline: 2px solid currentColor; outline-offset: 4px; }
-.motionIcon { height: 9px; width: 6px; border-inline: 2px solid currentColor; }
-.resume, .motion:has(:checked) .pause { display: none; }
-.motion:has(:checked) .resume { display: inline; }
-.motion:has(:checked) .motionIcon { border: solid transparent; border-width: 5px 0 5px 7px; border-left-color: currentColor; }
-.hero:has(.motion input:checked) .stage * { animation-play-state: paused; }
-
 @keyframes steam {
   from { transform: translate(-2%, 1%) skewX(-5deg) scaleY(.95); opacity: .62; }
   to { transform: translate(4%, -4%) skewX(4deg) scaleY(1.07); opacity: .94; }
@@ -211,21 +131,8 @@
   .sprig { width: 55%; right: -29%; bottom: 2cqw; }
 }
 
-@media (max-width: 660px) {
-  .header { align-content: center; flex-wrap: wrap; row-gap: 2px; min-height: 88px; padding-top: 6px; }
-  .brand { font-size: 23px; gap: 7px; }
-  .brand img { width: 28px; }
-  .header nav { width: 100%; gap: 0 8px; justify-content: space-between; flex-wrap: wrap; }
-  .header nav > * { font-size: 10.5px; letter-spacing: .02em; padding-block: 8px; }
-  .rail { min-height: 80px; align-content: center; flex-wrap: wrap; row-gap: 5px; }
-  .tagline { width: 100%; font-size: 25px; }
-  .discover { position: static; transform: none; }
-  .motion, .discover { font-size: 9px; gap: 7px; letter-spacing: .1em; }
-  .motion { padding-block: 8px; }
-  .arrow { width: 20px; height: 20px; font-size: 13px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stage * { animation: none !important; }
-  .motion { visibility: hidden; }
 }
+
+[data-ambient-paused="true"] .stage * { animation-play-state: paused; }

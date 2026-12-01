@@ -52,20 +52,6 @@ function Steam() {
 export function OpeningHero() {
   return (
     <div className={styles.hero} data-viewport>
-      <header className={styles.header} data-chrome>
-        <a href="#home" className={styles.brand} aria-label="Cafe Lemon Tea home">
-          <Image src="/hero/brand.webp" width={44} height={44} alt="" unoptimized />
-          <span>Cafe Lemon Tea</span>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="#home" aria-current="page">Home</a>
-          <a href="#digital-menu">Menu</a>
-          <a href="#offers">Offers</a>
-          <a href="#franchise">Franchise</a>
-          <a href="#our-story">Our Story</a>
-          <a href="#visit-us">Visit Us</a>
-        </nav>
-      </header>
 
       <section className={styles.stage} aria-label="Cafe Lemon Tea preparation" data-stage>
         <div className={styles.light} data-layer="daylight" aria-hidden="true" />
@@ -94,21 +80,6 @@ export function OpeningHero() {
         <Preparation />
       </section>
 
-      <div className={styles.rail} data-chrome>
-        <p className={styles.tagline} data-scene-title>Health is wealth.</p>
-        <a className={styles.discover} href="#preparation-story" data-discover>
-          <span aria-hidden="true" className={styles.arrow}>↓</span>
-          <span data-discover-label>Scroll to discover</span>
-        </a>
-        <a className={styles.skipFilm} href="#beverage-menu">Skip journey ↓</a>
-        <a className={styles.backTop} href="#home">Back to top ↑</a>
-        <label className={styles.motion}>
-          <input type="checkbox" aria-label="Pause ambient motion" />
-          <span className={styles.motionIcon} aria-hidden="true" />
-          <span className={styles.pause}>Pause motion</span>
-          <span className={styles.resume}>Resume motion</span>
-        </label>
-      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ export function OurStory() {
     <section id="our-story" className={styles.storySection} aria-labelledby="our-story-title">
       <div className={styles.sectionWrap}>
         <div className={styles.storyGrid}>
-          <div className={styles.storyText}>
+          <div className={styles.storyText} data-film-layer="story-type">
             <span className={styles.eyebrow}>Our Story & Philosophy</span>
             <h2 id="our-story-title">Good moments begin with a fresh squeeze.</h2>
             <p className={styles.storyLead}>
@@ -35,11 +35,11 @@ export function OurStory() {
           </div>
 
           <div className={styles.storyVisual} aria-hidden="true">
-            <div className={styles.storyWall}>
-              <div className={styles.storyCup}>
+            <div className={styles.storyWall} data-film-layer="story-out">
+              <div className={styles.storyCup} data-film-layer="story-cup">
                 <Image src="/hero/cup.webp" width={616} height={327} alt="" unoptimized />
               </div>
-              <div className={styles.storyCitrus}>
+              <div className={styles.storyCitrus} data-film-layer="story-citrus">
                 <Image src="/hero/citrus.webp" width={499} height={337} alt="" unoptimized />
               </div>
               <div className={styles.storyStone}>

@@ -15,9 +15,10 @@ const footerLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className={styles.footer} aria-label="Site footer">
+    <footer id="site-footer" className={styles.footer} aria-label="Site footer">
+      <span data-film-layer="footer-leaf" className={styles.footerLeaf} aria-hidden="true" />
       <div className={styles.sectionWrap}>
-        <div className={styles.footerTop}>
+        <div className={styles.footerTop} data-film-layer="footer-type">
           <div className={styles.footerBrand}>
             <a href="#home" className={styles.footerLogo} aria-label="Cafe Lemon Tea home">
               <Image src="/hero/brand.webp" width={48} height={48} alt="" unoptimized />

@@ -333,3 +333,9 @@
     transition: none;
   }
 }
+
+.headline span {display:block}
+.franchiseInner {padding-top:clamp(80px,10vh,120px)}
+.heroBand {min-height:clamp(330px,46vh,560px);align-items:center}
+.pillarCard {border-radius:8px;background:#fffcf3f5;box-shadow:0 5px 16px #3f411419}
+@media(max-width:850px){.heroBand{min-height:0}.franchiseInner{padding-top:74px}.headline span{display:inline}.pillarGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}

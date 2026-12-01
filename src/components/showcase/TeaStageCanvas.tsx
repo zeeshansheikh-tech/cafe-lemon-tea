@@ -154,10 +154,12 @@ function TeaSceneRig({
 
   const currentDrink = items[activeIndex];
   const previousDrink = previousIndex !== null ? items[previousIndex] : null;
-  const isNarrow = viewport.width < 3.6;
-  const heroScale = Math.min(1.13, viewport.width / 3.08);
-  const satOnePos: [number, number, number] = isNarrow ? [-1.04, 0.78, -0.15] : [-1.52, 0.72, -0.2];
-  const satTwoPos: [number, number, number] = isNarrow ? [1.04, -0.7, 0.35] : [1.48, -0.66, 0.38];
+  // Reserve room for the radius of each cutout and its drift at the nearest orbit depth.
+  const heroScale = Math.min(1.38, viewport.width / 2.94);
+  const horizontal = Math.min(1.29, viewport.width / (2 * heroScale) * .88 - .35);
+  const vertical = Math.min(.82, viewport.height / (2 * heroScale) - .42);
+  const satOnePos: [number, number, number] = [-horizontal, vertical, -.18];
+  const satTwoPos: [number, number, number] = [horizontal, -vertical*.83, .12];
 
   useEffect(() => {
     const root = poolRootRef.current;
@@ -280,9 +282,9 @@ function TeaSceneRig({
       tl.to(
         [outD1.position, outD2.position],
         {
-          x: (i: number) => (i === 0 ? -0.95 * dir : -0.8 * dir),
-          y: (i: number) => (i === 0 ? 0.55 : -0.45),
-          z: (i: number) => (i === 0 ? -0.6 : 0.7),
+          x: (i: number) => (i === 0 ? 0.38 * dir : -0.34 * dir),
+          y: (i: number) => (i === 0 ? -0.14 : 0.15),
+          z: (i: number) => (i === 0 ? -0.38 : 0.28),
           duration: 0.48,
           ease: "power2.in",
         },
@@ -333,13 +335,13 @@ function TeaSceneRig({
     if (inD1 && inD2) {
       tl.fromTo(
         inD1.position,
-        { x: 1.08 * dir, y: 0.42, z: 0.92 },
+        { x: .32 * dir, y: -.1, z: .25 },
         { x: 0, y: 0, z: 0, duration: 0.64, ease: "power3.out" },
         0.55
       )
         .fromTo(
           inD2.position,
-          { x: 0.98 * dir, y: -0.45, z: -0.7 },
+          { x: -.32 * dir, y: .12, z: -.28 },
           { x: 0, y: 0, z: 0, duration: 0.64, ease: "power3.out" },
           0.55
         )
@@ -351,6 +353,7 @@ function TeaSceneRig({
         );
     }
 
+    tl.duration(.8);
     transitionTlRef.current = tl;
     return () => {
       tl.kill();
@@ -358,6 +361,8 @@ function TeaSceneRig({
   }, [gl, scene, camera, activeIndex, previousIndex, dir, transitionToken, reduced, items, currentDrink.id, previousDrink, invalidate]);
 
   const animateAmbient = running && !reduced;
+  useEffect(() => { invalidate(); }, [animateAmbient, invalidate]);
+  useFrame(() => { if (animateAmbient) invalidate(); });
 
   return (
     <>
@@ -389,10 +394,12 @@ function TeaSceneRig({
             name={`vessel-${item.id}`}
             visible={item.id === currentDrink.id}
           >
+            <group scale={item.id === "ice" ? 1.21 : item.id === "masala" ? 1.09 : 1}>
             {renderTeaModel(item.id, {
               textures,
               animateAmbient,
             })}
+            </group>
           </group>
         ))}
 
@@ -404,8 +411,8 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.id}-detail.webp`}
-                position={item.id === "special" ? (isNarrow ? [1.06, .84, -.25] : [1.48, .78, -.25]) : satOnePos}
-                scale={item.id === "special" ? 0.56 : 0.72}
+                position={item.id === "special" ? [horizontal, vertical, -.2] : satOnePos}
+                scale={item.id === "special" ? .46 : .53}
                 rotation={[0, 0, -0.3]}
                 phase={0.5}
                 running={animateAmbient}
@@ -417,8 +424,8 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.second}-detail.webp`}
-                position={item.id === "special" ? (isNarrow ? [-1.06, -.66, .20] : [-1.42, -.64, .20]) : satTwoPos}
-                scale={0.56}
+                position={item.id === "special" ? [-horizontal, -vertical*.83, .12] : satTwoPos}
+                scale={.43}
                 rotation={[0, 0, 0.38]}
                 phase={2.8}
                 running={animateAmbient}
@@ -515,7 +522,7 @@ export function TeaStageCanvas({
         <Canvas
           className={styles.r3fCanvas}
           dpr={isMobile ? [1, 1.5] : [1, 2]}
-          frameloop={canvasActive && running && !reduced ? "always" : "demand"}
+          frameloop="demand"
           camera={{ position: [0, 1.13, 5.0], fov: 31, near: 0.1, far: 30 }}
           gl={{
             alpha: true,
@@ -542,7 +549,7 @@ export function TeaStageCanvas({
             dir={dir}
             transitionToken={transitionToken}
             reduced={reduced}
-            running={running}
+            running={running && canvasActive}
             textures={textures}
           />
         </Canvas>
