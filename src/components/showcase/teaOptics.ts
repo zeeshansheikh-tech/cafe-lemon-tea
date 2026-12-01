@@ -24,29 +24,46 @@ const studioLighting = `
 `;
 
 export function createCrystalGlassMaterial(lightMap: THREE.Texture, {
-  bumpMap, bumpScale = .012, roughness = .035, ior = 1.52, solidity = 0,
-}: { bumpMap?: THREE.Texture; bumpScale?: number; roughness?: number; ior?: number; solidity?: number } = {}) {
+  bumpMap,
+  bumpScale = .012,
+  roughness = .035,
+  ior = 1.52,
+  solidity = 0,
+  tint = "#ffffff",
+  innerWarmth = 0,
+}: {
+  bumpMap?: THREE.Texture;
+  bumpScale?: number;
+  roughness?: number;
+  ior?: number;
+  solidity?: number;
+  tint?: string;
+  innerWarmth?: number;
+} = {}) {
   const mat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, roughness, ior, transparent: true, depthWrite: false,
-    bumpMap: bumpMap ?? null, bumpScale, envMapIntensity: 1.1,
+    bumpMap: bumpMap ?? null, bumpScale, envMapIntensity: 1.15,
   });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.glassLight = {value: lightMap};
     shader.uniforms.glassIor = {value: ior};
     shader.uniforms.solidity = { value: solidity };
-    shader.fragmentShader = "uniform sampler2D glassLight; uniform float glassIor; uniform float solidity;\n" + studioLighting + shader.fragmentShader.replace("#include <opaque_fragment>", `
+    shader.uniforms.glassTint = { value: new THREE.Color(tint) };
+    shader.uniforms.innerWarmth = { value: innerWarmth };
+    shader.fragmentShader = "uniform sampler2D glassLight; uniform float glassIor; uniform float solidity; uniform vec3 glassTint; uniform float innerWarmth;\n" + studioLighting + shader.fragmentShader.replace("#include <opaque_fragment>", `
       float cosine = clamp(dot(normal,normalize(vViewPosition)),0.,1.);
       vec3 ray = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
       float fresnel = .04 + .96 * pow(1.-cosine,5.);
       float light = min(1.,whiteCards(ray));
       float flag = min(1.,flags(ray));
-      outgoingLight = mix(vec3(.045,.038,.03),vec3(2.6,2.48,2.27),light)
-        + reflectedLight.indirectSpecular * .8;
-      diffuseColor.a = clamp(.016 + fresnel*.78 + light*(.145+.69*fresnel) + flag*.18,0.,.96);
+      vec3 warmCaustic = vec3(1.18, .79, .33) * innerWarmth * (.28 + .72 * fresnel + .45 * light);
+      outgoingLight = mix(vec3(.045,.038,.03),vec3(2.6,2.48,2.27),light) * glassTint
+        + reflectedLight.indirectSpecular * .88 * glassTint + warmCaustic;
+      diffuseColor.a = clamp(.018 + fresnel*.78 + light*(.15+.69*fresnel) + flag*.16 + innerWarmth*.14,0.,.96);
       // Thick pressed glass refracts the studio horizon into fine light/dark bands.
       vec3 bent = inverseTransformDirection(refract(-normalize(vViewPosition),normal,1./glassIor),viewMatrix);
-      vec2 uv = vec2(.5 + .47*ray.x, .5 + .45*ray.y + .045*bent.x);
-      vec3 crystal = texture2D(glassLight,uv).rgb * (.84 + 1.15*light);
+      vec2 uv = vec2(.5 + .46*ray.x, .5 + .44*ray.y + .045*bent.x);
+      vec3 crystal = texture2D(glassLight,uv).rgb * glassTint * (.86 + 1.18*light) + warmCaustic * .6;
       float edge = smoothstep(.70,.99,1.-cosine);
       outgoingLight = mix(outgoingLight,crystal,clamp(solidity + edge*.72,0.,1.));
       diffuseColor.a = mix(diffuseColor.a,.65+.28*fresnel,solidity);
@@ -81,8 +98,8 @@ export function makeTeaLiquidMaterials({deepColor, glazeColor, meniscusColor, li
         vec3 transmission = pow(max(absorption,vec3(.002)),vec3(through));
         float window = smoothstep(-.6,.5,ray.x-ray.y*.6);
         float bounce = smoothstep(.22,.85,-reflected.y);
-        // Angle and wall height address a calibrated strip of backlit tea, never a product silhouette.
-        float across = clamp(.10 + .82 * abs(reflected.x + .13*reflected.y), .012, .988);
+        // Continuous directional sweep across the calibrated swatch avoids bilateral mirror seams.
+        float across = clamp(0.5 + 0.43 * (reflected.x + 0.14 * reflected.y), 0.04, 0.96);
         vec3 plate = texture2D(lightMap, vec2((swatch+across)/7.,clamp(level,.005,.995))).rgb;
         outgoingLight = plate * (.8 + .35*window) + .12 * transmission * (.72 + window*1.32 + bounce*1.12)
           + diffuseColor.rgb * (.016 + .075 * whiteCards(reflected));

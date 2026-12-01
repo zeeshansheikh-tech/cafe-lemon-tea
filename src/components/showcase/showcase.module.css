@@ -142,7 +142,7 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  height: clamp(320px, 60svh, 710px);
+  height: clamp(340px, 64svh, 740px);
   pointer-events: none;
 }
 .canvasShell, .r3fCanvas {

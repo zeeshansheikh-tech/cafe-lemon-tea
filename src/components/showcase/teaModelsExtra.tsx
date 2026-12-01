@@ -106,8 +106,18 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
 
     const cinnamonMat = new THREE.MeshStandardMaterial({
       map: textures.cinnamonBark,
-      roughness: 0.78,
+      bumpMap: textures.barkBump,
+      bumpScale: 0.036,
+      roughness: 0.68,
       metalness: 0.02,
+      side: THREE.DoubleSide,
+    });
+    const cinnamonCapMat = new THREE.MeshStandardMaterial({
+      color: "#8b4b1e",
+      bumpMap: textures.barkBump,
+      bumpScale: 0.02,
+      roughness: 0.72,
+      side: THREE.DoubleSide,
     });
 
     return {
@@ -117,8 +127,9 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
       glassInnerMat,
       ...liquid,
       cinnamonMat,
+      cinnamonCapMat,
     };
-  }, [textures.glassLight, textures.transmittedLight, textures.cinnamonBark]);
+  }, [textures.glassLight, textures.transmittedLight, textures.cinnamonBark, textures.barkBump]);
 
   useEffect(() => {
     return () => {
@@ -130,6 +141,7 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
       assets.glazeTeaMat.dispose();
       assets.meniscusMat.dispose();
       assets.cinnamonMat.dispose();
+      assets.cinnamonCapMat.dispose();
     };
   }, [assets]);
 
@@ -152,11 +164,16 @@ export function MasalaTeaModel({ textures }: TeaVariantProps) {
       {/* Rolled Ceylon Cinnamon Quill Resting Across Rim */}
       <group position={[0.02, 0.61, 0.08]} rotation={[0.18, 0.16, -1.42]} renderOrder={4}>
         <mesh material={assets.cinnamonMat}>
-          <cylinderGeometry args={[0.085, 0.092, 1.08, 22, 1, true]} />
+          <cylinderGeometry args={[0.085, 0.092, 1.08, 28, 1, true]} />
         </mesh>
-        <mesh material={assets.cinnamonMat} position={[0.02, 0, -0.015]}>
-          <cylinderGeometry args={[0.056, 0.06, 1.04, 16, 1, true]} />
+        <mesh material={assets.cinnamonMat} position={[0.018, 0, -0.014]}>
+          <cylinderGeometry args={[0.054, 0.058, 1.05, 20, 1, true]} />
         </mesh>
+        {[-0.535, 0.535].map((yEnd, i) => (
+          <mesh key={i} position={[0, yEnd, 0]} rotation={[Math.PI / 2, 0, 0]} material={assets.cinnamonCapMat}>
+            <ringGeometry args={[0.052, 0.088, 24]} />
+          </mesh>
+        ))}
       </group>
 
       <mesh geometry={assets.glassGeom} material={assets.glassMat} renderOrder={5} />
@@ -211,8 +228,8 @@ export function GingerTeaModel({ textures }: TeaVariantProps) {
       50
     );
 
-    const glassMat = createCrystalGlassMaterial(textures.glassLight, { roughness: 0.035 });
-    const handleMat = createCrystalGlassMaterial(textures.glassLight, {solidity: .95});
+    const glassMat = createCrystalGlassMaterial(textures.glassLight, { roughness: 0.035, tint: "#fffdf8" });
+    const handleMat = createCrystalGlassMaterial(textures.glassLight, { solidity: 0.56, tint: "#fffdf6" });
     const innerGlassMat = createCrystalGlassMaterial(textures.glassLight, { roughness: 0.05 });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 3,
@@ -221,13 +238,20 @@ export function GingerTeaModel({ textures }: TeaVariantProps) {
       meniscusColor: "#ffdf8c",
     });
 
-    const gingerSideMat = new THREE.MeshStandardMaterial({ map: textures.gingerSkin, roughness: 0.72 });
+    const gingerSideMat = new THREE.MeshStandardMaterial({
+      color: "#d9a74c",
+      map: textures.gingerSkin,
+      roughness: 0.62,
+      emissive: new THREE.Color("#b47616"),
+      emissiveIntensity: 0.22,
+    });
     const gingerFaceMat = new THREE.MeshPhysicalMaterial({
+      color: "#ffebaf",
       map: textures.gingerFlesh,
-      roughness: 0.35,
-      clearcoat: 0.35,
-      emissive: new THREE.Color("#e8b820"),
-      emissiveIntensity: 0.14,
+      roughness: 0.25,
+      clearcoat: 0.45,
+      emissive: new THREE.Color("#f0bc2e"),
+      emissiveIntensity: 0.44,
     });
     const gingerMats = [gingerSideMat, gingerFaceMat, gingerFaceMat];
 
@@ -373,18 +397,20 @@ export function HoneyTeaModel({ textures }: TeaVariantProps) {
 
     const dipperMat = new THREE.MeshPhysicalMaterial({
       map: textures.beechWood,
-      roughness: 0.24,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
+      bumpMap: textures.barkBump,
+      bumpScale: 0.01,
+      roughness: 0.22,
+      clearcoat: 0.94,
+      clearcoatRoughness: 0.07,
     });
     const honeyDripMat = new THREE.MeshPhysicalMaterial({
-      color: "#eba014",
-      emissive: new THREE.Color("#9e4e02"),
-      emissiveIntensity: 0.35,
-      roughness: 0.08,
+      color: "#f2ae1c",
+      emissive: new THREE.Color("#ba6204"),
+      emissiveIntensity: 0.42,
+      roughness: 0.06,
       clearcoat: 1.0,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
     });
 
     return {
@@ -397,7 +423,7 @@ export function HoneyTeaModel({ textures }: TeaVariantProps) {
       dipperMat,
       honeyDripMat,
     };
-  }, [textures.glassLight, textures.transmittedLight, textures.beechWood, textures.condensationBump]);
+  }, [textures.glassLight, textures.transmittedLight, textures.beechWood, textures.barkBump, textures.condensationBump]);
 
   useEffect(() => {
     return () => {
@@ -491,7 +517,13 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
 
     const iceGeom = buildIceCubeGeometry(0.3, 0.048);
     const iceMat = createCrystalGlassMaterial(textures.glassLight, {
-      ior: 1.31, roughness: .075, bumpMap: textures.condensationBump, bumpScale: .014, solidity: .64,
+      ior: 1.31,
+      roughness: 0.045,
+      bumpMap: textures.condensationBump,
+      bumpScale: 0.016,
+      solidity: 0.24,
+      tint: "#fffdf6",
+      innerWarmth: 0.24,
     });
 
     return {
@@ -612,14 +644,36 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
       [.14,.02], [.34,.045], [.52,.08], [.70,.15], [.82,.24],
       [.89,.33], [.93,.42], [.947,.50], [.95,.58],
     ];
-    const stemFoot: [number, number][] = [
-      [0,-.91], [.48,-.91], [.54,-.885], [.51,-.856], [.29,-.82],
+    const stemProfile: [number, number][] = [
+      [.48,-.91], [.54,-.885], [.51,-.856], [.29,-.82],
       [.13,-.75], [.079,-.66], [.062,-.36], [.069,-.27], [.115,-.20],
-      [.134,-.14], [.105,-.08], [.074,-.045], [.14,.021], [0,.021],
+      [.134,-.14], [.105,-.08], [.074,-.045], [.14,.021],
     ];
     const bowlGeom = cutCrystalBowl(bowlOuter);
-    const stemGeom = new THREE.LatheGeometry(stemFoot.map(([r,y]) => new THREE.Vector2(r,y)), 64);
-    const goldRimGeom = new THREE.TorusGeometry(.942, .013, 12, 96);
+    const stemCurve = new THREE.SplineCurve(stemProfile.map(([r, y]) => new THREE.Vector2(r, y)));
+    const stemPoints = [
+      new THREE.Vector2(0, -0.91),
+      ...stemCurve.getPoints(54),
+      new THREE.Vector2(0, 0.021),
+    ];
+    const stemGeom = new THREE.LatheGeometry(stemPoints, 96);
+    // Subtle radial crystal fluting on flared base foot and baluster knop
+    const stemPos = stemGeom.getAttribute("position");
+    for (let i = 0; i < stemPos.count; i++) {
+      const x = stemPos.getX(i), y = stemPos.getY(i), z = stemPos.getZ(i);
+      const r = Math.hypot(x, z);
+      if (r > 0.03) {
+        const theta = Math.atan2(z, x);
+        const footWeight = y < -0.74 ? THREE.MathUtils.smoothstep(y, -0.905, -0.84) * (1 - THREE.MathUtils.smoothstep(y, -0.81, -0.73)) : 0;
+        const knopWeight = y > -0.25 && y < -0.07 ? Math.sin(((y + 0.25) / 0.18) * Math.PI) : 0;
+        const rib = (footWeight * 0.012 + knopWeight * 0.008) * Math.cos(theta * 14);
+        const s = (r + rib) / r;
+        stemPos.setX(i, x * s);
+        stemPos.setZ(i, z * s);
+      }
+    }
+    stemGeom.computeVertexNormals();
+    const goldRimGeom = new THREE.TorusGeometry(.942, .014, 14, 96);
 
     const liquidGlazeGeom = buildLiquidGeometry(
       [
@@ -635,12 +689,19 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
 
     const glassMat = createCrystalGlassMaterial(textures.glassLight, {
       bumpMap: textures.crystalBump,
-      bumpScale: .015,
-      solidity: .115,
-      roughness: 0.035,
+      bumpScale: .016,
+      solidity: .14,
+      roughness: 0.03,
+      tint: "#fff3d6",
+      innerWarmth: 0.24,
     });
     const stemGlassMat = createCrystalGlassMaterial(textures.glassLight, {
-      roughness: 0.03, solidity: 1,
+      bumpMap: textures.crystalBump,
+      bumpScale: 0.012,
+      roughness: 0.025,
+      solidity: 0.25,
+      tint: "#ffecc4",
+      innerWarmth: 0.48,
     });
     const glassInnerMat = new THREE.MeshPhysicalMaterial({
       color: "#d49a4c",
@@ -652,15 +713,17 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
     });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 6,
-      deepColor: "#7c1f03",
-      glazeColor: "#a83307",
-      meniscusColor: "#f8c068",
+      deepColor: "#8a2303",
+      glazeColor: "#bd3e07",
+      meniscusColor: "#ffd074",
     });
 
     const goldRimMat = new THREE.MeshStandardMaterial({
-      color: "#dfb04c",
-      metalness: 0.92,
-      roughness: 0.18,
+      color: "#f2cb65",
+      emissive: new THREE.Color("#6e4906"),
+      emissiveIntensity: 0.26,
+      metalness: 0.9,
+      roughness: 0.14,
     });
 
     const peelCurve = new THREE.CatmullRomCurve3([
@@ -716,7 +779,7 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
   }, [assets]);
 
   return (
-    <group scale={[.94, 1.19, .94]} position={[0,.12,0]}>
+    <group scale={[.92, 1.13, .92]} position={[0,.08,0]}>
       <mesh geometry={assets.bowlGeom} material={assets.glassInnerMat} renderOrder={0} />
       <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 

@@ -4,9 +4,9 @@ Build a premium interactive beverage brand demo for client presentation. The app
 
 ## Art direction and structure
 
-Combine cinematic beverage photography with oversized editorial serif typography. Use natural light, realistic glass, liquid and citrus, controlled negative space and continuous transitions. Open on warm cream, reveal the signature tea in black and gold, then vary the showcase colours by beverage. Use approved references when provided. Create original compositions and use assets with clear usage rights.
+Combine cinematic beverage photography with oversized editorial serif typography. Use natural light, realistic glass, liquid and citrus, controlled negative space and continuous transitions. Open on warm cream, reveal the signature tea in warm golden-hour sunlight and cream/ivory with “Health is wealth.”, then vary the showcase colours by beverage with a light Champagne Gold palette (`#F1E2C4`, `#FFF9EF`, `#D9B36A`, `#243D20`, `#D99120`) for Special Lemon Tea. Use approved references when provided. Create original compositions and use assets with clear usage rights.
 
-Approved palette: Warm Cream `#F5E8D2`, Forest Green `#243D20`, Lemon Yellow `#FFD500`, Matte Black `#0C0C0C`, Golden Amber `#D99120`, Ivory White `#FFF9EF`.
+Approved palette: Warm Cream `#F5E8D2`, Champagne Gold `#F1E2C4`, Forest Green `#243D20`, Lemon Yellow `#FFD500`, Matte Black `#0C0C0C`, Golden Amber `#D99120`, Burnished Gold Accent `#D9B36A`, Ivory White `#FFF9EF`.
 
 Page order:
 
@@ -34,8 +34,8 @@ The hero uses forest-green and golden-yellow brand lettering, a transparent cup 
 08. **Lemon Slices.** Drop slices into the cup, with subtle splashes, ripples and information on the left.
 09. **Fresh Mint.** Rotate mint leaves as they descend into the cup. Show information on the right.
 10. **Finishing Touch.** Settle the liquid, raise steam and smoothly pull the camera back.
-11. **Cinematic Transformation.** Carry the same cup and environment from cream daylight into matte black with golden studio lighting.
-12. **Signature Reveal.** Present the finished tea in black and gold with “Health is wealth.” Flow directly into the showcase. End the journey here without a thirteenth scene or replay of the opening composition.
+11. **Cinematic Transformation.** Carry the same cup seamlessly from preparation daylight into a warm cream & golden-hour sunlight studio setting, shifting progress chrome smoothly into ivory (`#FFF9EF`), forest green (`#243D20`) and gold (`#D9B36A`).
+12. **Signature Reveal.** Present the finished tea bathed in warm golden-hour sunlight on travertine stone with crisp forest-green & amber-gold “Health is wealth.” typography. Flow directly into the showcase. End the journey here without a thirteenth scene or replay of the opening composition.
 
 Drive all twelve scenes from one authoritative, deterministic scroll timeline. Scrolling down advances and scrolling up reverses. At rest the timeline settles. Slow input allows precise control. Fast input must preserve continuity without blank frames, noticeable freezes, cuts or page jumps. Keep the journey under user control throughout.
 

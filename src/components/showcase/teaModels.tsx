@@ -295,8 +295,9 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       52
     );
 
-    const glassMat = createCrystalGlassMaterial(textures.glassLight);
-    const pressedGlass = createCrystalGlassMaterial(textures.glassLight, {solidity: .95});
+    const glassMat = createCrystalGlassMaterial(textures.glassLight, { tint: "#fffdf8" });
+    const pressedGlass = createCrystalGlassMaterial(textures.glassLight, { solidity: 0.56, tint: "#fffdf6" });
+    const saucerGlass = createCrystalGlassMaterial(textures.glassLight, { solidity: 0.34, tint: "#fffaf0", roughness: 0.03 });
     const glassInnerMat = new THREE.MeshPhysicalMaterial({
       color: "#ede0c8",
       roughness: 0.08,
@@ -310,12 +311,14 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
     const { deepTeaMat, glazeTeaMat, meniscusMat } = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 0, deepColor: "#d96c04", glazeColor: "#ee980b", meniscusColor: "#ffc664",
     });
-    const leafGeom = buildCurvedLeafGeometry(0.205, 0.34, 0.05, 0.032);
+    const leafGeom = buildCurvedLeafGeometry(0.195, 0.34, 0.055, 0.032);
     const mintMat = new THREE.MeshPhysicalMaterial({
       map: textures.mintLeaf,
-      alphaTest: 0.35,
-      roughness: 0.42,
-      clearcoat: 0.36,
+      transparent: true,
+      alphaTest: 0.06,
+      roughness: 0.38,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.16,
       side: THREE.DoubleSide,
     });
     const stemMat = new THREE.MeshStandardMaterial({ color: "#3d6e22", roughness: 0.55 });
@@ -330,6 +333,7 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
     return {
       cupGeom,
       pressedGlass,
+      saucerGlass,
       saucerGeom,
       handleGeom,
       liquidGlazeGeom,
@@ -355,6 +359,7 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       assets.leafGeom.dispose();
       assets.glassMat.dispose();
       assets.glassInnerMat.dispose();
+      assets.saucerGlass.dispose();
       assets.deepTeaMat.dispose();
       assets.glazeTeaMat.dispose();
       assets.meniscusMat.dispose();
@@ -400,23 +405,23 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
         <ringGeometry args={[0.736, 0.742, 48]} />
       </mesh>
 
-      {/* Compact Fresh 5-Leaf Mint Rosette Resting Right on the Tea Surface */}
-      <group position={[0.14, 0.244, 0.01]} rotation={[0.08, -0.18, 0.08]} renderOrder={4}>
-        <mesh material={assets.stemMat} position={[0, 0.03, 0]}>
-          <cylinderGeometry args={[0.012, 0.014, 0.08, 8]} />
+      {/* Compact Fresh 5-Leaf Mint Rosette Resting Gently Across the Tea Surface */}
+      <group position={[0.14, 0.258, 0.02]} rotation={[0.24, -0.18, 0.14]} renderOrder={4}>
+        <mesh material={assets.stemMat} position={[0, 0.02, 0]}>
+          <cylinderGeometry args={[0.011, 0.014, 0.06, 8]} />
         </mesh>
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.05, 0]} rotation={[-0.98, 0.28, -1.39]} scale={0.92} />
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.06, 0]} rotation={[-0.78, -0.3, 1.25]} scale={0.94} />
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.07, 0.01]} rotation={[-0.55, 0.32, -0.35]} scale={0.86} />
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.075, -0.01]} rotation={[-0.32, -0.2, 0.24]} scale={0.82} />
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.08, 0.02]} rotation={[-0.95, 0.0, 0.06]} scale={0.76} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.036, 0]} rotation={[-1.24, 0.32, -1.42]} scale={0.88} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.042, 0]} rotation={[-1.08, -0.34, 1.28]} scale={0.90} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.048, 0.01]} rotation={[-0.92, 0.36, -0.42]} scale={0.84} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.052, -0.01]} rotation={[-0.78, -0.22, 0.32]} scale={0.80} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.056, 0.02]} rotation={[-1.12, 0.04, 0.06]} scale={0.74} />
       </group>
 
       <GlassLip light={textures.glassLight} radius={0.75} height={0.48} />
       {/* Outer Crystal Teacup, 3D Curved C-Handle & Glass Saucer */}
       <mesh geometry={assets.cupGeom} material={assets.glassMat} renderOrder={5} />
       <mesh geometry={assets.handleGeom} material={assets.pressedGlass} renderOrder={5} />
-      <mesh geometry={assets.saucerGeom} material={assets.pressedGlass} renderOrder={-1} />
+      <mesh geometry={assets.saucerGeom} material={assets.saucerGlass} renderOrder={-1} />
 
       {/* Gentle Steam Plumes */}
       <group ref={steamGroupRef}>
@@ -478,9 +483,11 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
     const leafGeom = buildCurvedLeafGeometry(0.18, 0.44, 0.095, 0.028);
     const leafMat = new THREE.MeshPhysicalMaterial({
       map: textures.greenLeaf,
-      alphaTest: 0.35,
-      roughness: 0.4,
-      clearcoat: 0.42,
+      transparent: true,
+      alphaTest: 0.06,
+      roughness: 0.34,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.14,
       side: THREE.DoubleSide,
     });
     const stemMat = new THREE.MeshStandardMaterial({ color: "#4d8225", roughness: 0.5 });

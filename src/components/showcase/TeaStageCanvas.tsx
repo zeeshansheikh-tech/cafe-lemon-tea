@@ -155,9 +155,9 @@ function TeaSceneRig({
   const currentDrink = items[activeIndex];
   const previousDrink = previousIndex !== null ? items[previousIndex] : null;
   const isNarrow = viewport.width < 3.6;
-  const heroScale = Math.min(1.17, viewport.width / 3.02);
-  const satOnePos: [number, number, number] = isNarrow ? [-0.92, 0.72, -0.15] : [-1.34, 0.66, -0.2];
-  const satTwoPos: [number, number, number] = isNarrow ? [0.95, -0.68, 0.35] : [1.34, -0.66, 0.38];
+  const heroScale = Math.min(1.13, viewport.width / 3.08);
+  const satOnePos: [number, number, number] = isNarrow ? [-1.04, 0.78, -0.15] : [-1.52, 0.72, -0.2];
+  const satTwoPos: [number, number, number] = isNarrow ? [1.04, -0.7, 0.35] : [1.48, -0.66, 0.38];
 
   useEffect(() => {
     const root = poolRootRef.current;
@@ -376,13 +376,13 @@ function TeaSceneRig({
       </Environment>
 
       {/* Studio Ground Contact Shadow */}
-      <mesh position={[0, -0.84 * heroScale, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
-        <planeGeometry args={[2.5 * heroScale, 2.5 * heroScale]} />
-        <meshBasicMaterial map={textures.contactShadow} transparent depthWrite={false} opacity={0.85} />
+      <mesh position={[0, -0.80 * heroScale, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
+        <planeGeometry args={[2.3 * heroScale, 2.3 * heroScale]} />
+        <meshBasicMaterial map={textures.contactShadow} transparent depthWrite={false} opacity={0.82} />
       </mesh>
 
       {/* Pre-mounted Persistent 3D Vessel Pool & Orbital Botanical Satellites */}
-      <group ref={poolRootRef} scale={heroScale} position={[0, 0.02, 0]}>
+      <group ref={poolRootRef} scale={heroScale} position={[0, 0.08, 0]}>
         {items.map((item) => (
           <group
             key={item.id}
@@ -404,8 +404,8 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.id}-detail.webp`}
-                position={item.id === "special" ? [1.08, .82, -.25] : satOnePos}
-                scale={0.72}
+                position={item.id === "special" ? (isNarrow ? [1.06, .84, -.25] : [1.48, .78, -.25]) : satOnePos}
+                scale={item.id === "special" ? 0.56 : 0.72}
                 rotation={[0, 0, -0.3]}
                 phase={0.5}
                 running={animateAmbient}
@@ -417,7 +417,7 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.second}-detail.webp`}
-                position={item.id === "special" ? [-1.18, -.62, .20] : satTwoPos}
+                position={item.id === "special" ? (isNarrow ? [-1.06, -.66, .20] : [-1.42, -.64, .20]) : satTwoPos}
                 scale={0.56}
                 rotation={[0, 0, 0.38]}
                 phase={2.8}
