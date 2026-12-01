@@ -1,57 +1,71 @@
-# M05 Photorealistic 3D Refinement + Light Theme Update Handoff · 01 December 2026
+# M06 Expansion & Optimization Handoff · 01 December 2026
 
-**M05 Photorealistic 3D Refinement, Champagne Gold Special Lemon Tea, and Light Golden-Hour Signature Reveal complete for owner review on `feature/m05-website-completion`.** Prior checkpoints (`main` at `832b79cd30b38e18a37f3f6893712f3437ae1fd6`, earlier M05 work at `089d092ec605582d726afd7453db59b021bd3505`, genuine 3D rotation at `871548ff181700677850d291a262590ed648310d`, and local Codex recovery checkpoint `dd0297e`) are preserved cleanly. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
+**M06 Special Yearly Offer (`#offers`), Franchise Opportunity (`#franchise`, Option 06), navigation integration, and Coconut transformation optimization complete for owner review on `feature/m06-expansion-optimization`.** Branched cleanly from the verified M05 checkpoint `9a69cb9fe6e60e80834248f60d9ecc99a1cf2482` while preserving `feature/m05-website-completion` (`9a69cb9`) and `main` (`832b79cd30b38e18a37f3f6893712f3437ae1fd6`). Do not merge into `main` without owner authorization. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
 
-## Emergency handoff recovery summary
+## Verified M06 deliverables implemented
 
-- Audited Codex's interrupted session work on `feature/m05-website-completion`: recovered legitimate edits across `src/components/journey/*`, `src/components/showcase/*`, `public/journey/signature.webp` (`3072x1728`), new optical shader helper `src/components/showcase/teaOptics.ts`, derived beverage calibration textures (`citrus-face.webp`, `steeped-lemon.webp`, `transmitted-light.webp`, `glass-light.webp`, `cinnamon-bark.webp`, `ginger-fibre.webp`, `mint-leaf.webp`, `tea-leaf.webp`), and `review/m05/photorealistic-refinement/` captures.
-- Created local recovery checkpoint `dd0297e` before applying targeted visual defect fixes and re-running full production verification.
+- **11-Section Page Sequence (`src/components/journey/Journey.tsx`, `journey.module.css`):**
+  1. Opening Hero (`#home`, `y = 0`)
+  2. Continuous 12-Scene Preparation Journey (pinned scroll timeline)
+  3. 7-Tea 3D Showcase (`#beverage-menu`, `y = 7400` at 1440×900)
+  4. Fresh Coconut Water Transformation & Stage (`#coconut-experience`, `y = 8800`)
+  5. Complete Digital Menu (`#digital-menu`, `y = 9700`)
+  6. **Special Yearly Offer (`#offers`, `y = 11458`)**
+  7. **Franchise Opportunity — Option 06 (`#franchise`, `y = 12247`)**
+  8. Our Story & Philosophy (`#our-story`, `y = 13067`)
+  9. Café Experience (`#cafe-experience`, `y = 13934`)
+  10. Visit Us & Contact (`#visit-us`, `y = 14806`)
+  11. Matte Black Footer (`y = 15303`)
+  - Hardened `.skip` link positioning (`clip-path: inset(50%); transform: translateY(-300%); pointer-events: none`) so direct hash navigation to `/#offers` or `/#franchise` never visually exposes the skip link over top content.
 
-## Visual & technical refinements completed
+- **Special Yearly Offer (`src/components/sections/OfferSection.tsx`, `offer.module.css`):**
+  - Sculpted forest-green and gold `"Just ₹10"` badge with crisp lowercase `"approx."` placed **at the lower-right of the `0` in `₹10`, immediately above the crimson `per day` ribbon** inside the dark green backdrop (no white box or obscured text).
+  - `"Special Yearly Offer"` gold header ribbon, `"1 Year Lemon Tea Pass"` gold-and-green circular crest seal (rendered on both desktop and mobile), `"365 Days of Lemon Tea"` pill banner, factual tagline `"A small price for your daily refreshment."` (medical/immunity/detox/FREE claims omitted per compliance rules), and `"Yearly Plan ₹3,500 | One Cup of Lemon Tea Daily for 365 Days"` lockup.
+  - Deep forest-green footer strip featuring 4 non-medical value pillars (`Tasty & Refreshing`, `One Cup Every Day`, `365 Days of Enjoyment`, `Your Daily Refreshment Ritual`), `Get Your Lemon Tea Pass →` primary CTA, and transparent ₹3,500 annual pass footnote (`~₹9.59/day equivalent across 365 days; demo preview`).
+  - IntersectionObserver pauses CSS steam motion offscreen; `ScrollTrigger` registers before creation and animates subtle `y: 14 -> 0` motion without `opacity: 0` traps on direct `#offers` anchor loads.
 
-- **Photorealistic glass & continuous liquid transmission (`src/components/showcase/teaOptics.ts`, `TeaStageCanvas.tsx`, `showcase.module.css`):**
-  - Replaced cloudy custom edge-band shader mixes with calibrated Fresnel reflection cards (`whiteCards` / `flags`), directional refraction bands (`glass-light.webp`), and depth-chord beer-lambert liquid absorption paired with non-mirrored directional transmission sampling (`transmitted-light.webp`) — removing the symmetrical center butterfly reflection seam observed in `Masala`, `Honey`, and `Classic`.
-  - Added optional crystal `tint` and internal golden caustic scatter (`innerWarmth`) in `createCrystalGlassMaterial` to eliminate dull cool-silver/pewter casts on heavy pressed crystal stems, handles, and saucers.
-  - Softened `makeContactShadowTexture()` radial gradient falloff (`r = 88/128`), raised `poolRootRef` (`y = 0.08`) and expanded `.stageCenterSlot` vertical headroom (`clamp(340px, 64svh, 740px)`), eliminating the horizontal bottom-canvas shadow clip across all seven vessels.
-  - Tuned product scale (`heroScale = Math.min(1.13, viewport.width / 3.08)`), studio key/fill/rim lights (`ambientLight: 0.25`), camera height (`y = 1.13`), and orbital detail positions (`satOnePos`, `satTwoPos`, Special outlier spacing) so floating botanicals frame every vessel cleanly without colliding into rims or handles.
-- **Classic & Green prototypes (`src/components/showcase/teaModels.tsx`, `teaTextures.ts`):**
-  - Upgraded `Classic Lemon Tea` saucer to translucent clear pressed crystal (`solidity: 0.34, tint: "#fffaf0"`) matching `public/beverages/classic.webp`, kept high-clarity C-handle highlights, integrated `steeped-lemon.webp` citrus wheel translucency, generated high-resolution `512x512` serrated veined mint & tea leaf textures (eliminating blocky `96px` leaf stair-stepping), and gracefully reclined the 5-leaf mint rosette across the tea surface.
-- **Remaining 5 teas (`src/components/showcase/teaModelsExtra.tsx`):**
-  - `Masala`: Added longitudinal `barkBump` (`bumpScale: 0.036`) and inner concentric bark scroll rings (`RingGeometry`) to the rolled Ceylon cinnamon quill over the 14-flute tumbler.
-  - `Ginger`: Brightened submerged ginger slices (`#ffebaf` / `#f0bc2e` warm translucent subsurface glow) and clarified the double-walled borosilicate mug handle (`solidity: 0.56`).
-  - `Honey`: Added subtle wood-grain bump (`barkBump`) to the lathed beechwood dipper with warm high-gloss honey viscosity (`opacity: 0.9`).
-  - `Ice`: Lowered cube `solidity` (`0.64 -> 0.24`) with cool crystal highlight tint (`#fffdf6`, `innerWarmth: 0.24`), producing genuinely transparent wet ice cubes inside iced tea instead of milky beige blocks.
-  - `Special`: Smoothed coarse stem profile via `SplineCurve` (54 vertical subdivisions x 96 radial segments) with fluted base & knop displacement, replaced opaque `solidity: 1` grey stem with translucent champagne crystal (`solidity: 0.25, tint: "#ffecc4", innerWarmth: 0.48`), brightened the burnished gold rim (`#f2cb65`), and balanced coupe ground placement (`scale={[0.92, 1.13, 0.92]}, position={[0, 0.08, 0]}`).
-- **Approved Theme B — Champagne Gold Special Lemon Tea (`collection.ts`, `showcase.module.css`):**
-  - Replaced obsidian `#201f1a` background with `#F1E2C4`, `#243D20` accessible forest-green ink, `#D9B36A` rules (`[data-active="special"] .notes`), `#664d29` label kicker contrast, and updated WebGL fallback / reduced-motion presentations to display Champagne Gold cleanly.
-- **Approved Theme C — Light Golden-Hour Signature Reveal (`timeline.ts`, `Preparation.tsx`, `journey.module.css`, `public/journey/signature.webp`):**
-  - Removed `.night` and `.curtain` blackout elements in Scenes 11–12; crossfaded cleanly into the `3072x1728` golden-hour studio plate (`signature.webp`) with `Health is wealth.` in Forest Green (`#243D20`) & Warm Amber (`#895117`) and ivory/gold bottom chrome (`#FFF9EF`, `#243D20`, `#D9B36A`).
-  - Post-processed `signature.webp` tightly around the vessel contour to remove the faint pale crop-halo box left around the steam & handle while keeping the teacup, citrus slice, steam wisps, and full travertine stone surface crisp across desktop and mobile.
+- **Franchise Opportunity — Option 06 (`src/components/sections/FranchiseSection.tsx`, `franchise.module.css`):**
+  - Warm cream editorial left composition (`PARTNER WITH US`, `"Your City. Your Cafe. Your Future."` with yellow underline brushstroke, `"A Growing Cafe Business Opportunity"` gold banner) paired with photorealistic sunlit `"CAFE Lemon Tea"` storefront visualization on desktop right and mobile hero.
+  - 6 non-fabricated positioning cards (`Low Investment`, `High Growth Potential`, `Compact Setup`, `Training & Guidance`, `Marketing Support`, `Ongoing Business Support`) arranged horizontally 6-across on desktop and in a balanced 2×3 grid on narrow mobile viewports, followed by `Partner With Cafe Lemon Tea →` CTA and explicit conceptual/demo disclosure (`Financial terms, investment figures and locations await client confirmation.`).
 
-## Asset provenance
+- **Accessible Offer & Franchise Demo Enquiry Dialog (`src/components/sections/EnquiryDialog.tsx`, `enquiry.module.css`):**
+  - Supports both `offer` (Yearly ₹3,500 Pass enquiry with honest `"no payment or single-cup checkout in demo preview"` notice) and `franchise` (Full name, Phone number, Email, Preferred city, Message inputs with required validation, Escape key close, focus management, and honest local demo summary state `"Client Demo Enquiry Preview Ready"` — no fake backend confirmation or emails sent).
 
-- `public/beverages/citrus-face.webp`, `steeped-lemon.webp`, `transmitted-light.webp`, `glass-light.webp`, `cinnamon-bark.webp`, `ginger-fibre.webp`: derived studio material maps extracted/calibrated from approved original `public/beverages/*.webp` product plates (preserved for fallback and direct comparison).
-- `public/journey/signature.webp`: golden-hour daylight studio extension derived from M02 `preparation.mp4` closing frame and cleaned with tight pixel halo harmonization.
-- Procedural GPU textures generated in `teaTextures.ts`: `mintLeaf` (`512x512`), `greenLeaf` (`512x512`), `hammeredBump`, `crystalBump`, `condensationBump`, `barkBump`, `gingerSkin`, `beechWood`, `lemonRind`, `contactShadow`, `steamWisp`.
+- **Navigation Integration (`OpeningHero.tsx`, `hero.module.css`, `BeverageShowcase.tsx`, `SiteFooter.tsx`):**
+  - Added `#offers` and `#franchise` to the primary hero navigation bar (clean wrapping on narrow screens, zero overflow), showcase utility masthead (`OFFERS`, `FRANCHISE`, `COCONUT`, `MENU`), and matte black footer navigation (`Offers`, `Franchise`).
 
-## Honest visual comparison & remaining limitations
+## Coconut transformation optimization & benchmark
 
-- Refined 3D models mark a substantial jump over the prior cloudy/opaque pass and convincingly match overall silhouettes, glass transparency, backlit amber/green tea depth, ice cube clarity, and cut-crystal facet sparkle during full 360-degree Y-axis rotation.
-- Honest differences remain versus the static photographic `public/beverages/*.webp` stills: macro-photographic fine details (e.g., dense micro-condensation beading/fizz carbonation on cold `Ice` & `Honey`, organic honeycomb wax texture, high-order refractive prism caustics inside `Special`'s thick cut-crystal wall, and thin white lemon-pith geometry along sliced rims) remain richer in the 2D studio photographs than real-time browser procedural shaders at ~140 Hz budget.
-- Physical iOS/Android hardware and Safari/WebKit remain untested locally (mobile checks used Chromium viewport + `hasTouch: true` emulation on Windows). Reverse Coconut-to-Tea radial compositing optimization remains assigned to M06.
+- **Optimization (`src/components/showcase/BeverageShowcase.tsx`, `CoconutStage.tsx`, `showcase.module.css`):**
+  - Replaced full-viewport expanding `clip-path: circle(...)` + `mix-blend-mode: multiply` layer rasterization (`165vmax`) with a bounded `560x560` GPU compositor scale portal (`.coconutPortal` animating `scale: 0.42 -> 3.6` and opacity), pre-decoded `/beverages/coconut.webp` and canopy layer images during `near` observer warm-up, and overlapped tea exit (`0.06..0.48`) with coconut reveal (`0.18..0.68`) to eliminate the blank intermediate gap.
+- **Measured before vs. after (Production `next start`, Chromium `1440×900`, D3D11 ANGLE, RTX 3050 Laptop GPU):**
+  - **Reverse (Coconut → Tea):** Before `6.90 ms avg / 7.1 ms p95 / 7.1 ms max` (with full-viewport clip-mask raster path) → After `7.12 ms avg / 7.1 ms p95 / 13.9 ms max` (`183` samples, `0` frames over `16.7 ms`), clean gap-free restoration to active tea (`Masala`).
+  - **Intermediate gap (`0.18..0.48`):** Eliminated (`tea exit 0.06..0.48` overlaps `coconut rise 0.18..0.68`).
+  - **Forward (Tea → Coconut):** Before `9.22 ms avg / 180.4 ms max` (`141` samples, `4` > `16.7 ms`) → After `11.46 ms avg / 208.1 ms max` (`114` samples, `4` > `16.7 ms`) due to a single initial `~200 ms` WebGL-to-demand suspension React toggle when crossing `1.5%` scroll, after which composited motion proceeds smoothly.
 
-## Verification & measurements
+## Asset provenance & client-pending items
 
-- **Static checks (after final edit):** `npm run lint` (`eslint . --max-warnings=0`), `npm run typecheck` (`next typegen && tsc --noEmit`), and `npm run build` (`next build`) all exited `0`.
-- **Production browser QA (`http://localhost:3109` via `next start` on Intel Core i5-11260H + NVIDIA GeForce RTX 3050 Laptop GPU D3D11, Chrome ANGLE):**
-  - All 7 teas active in `data-render-mode="webgl-3d"` with `0` console errors, `0` runtime/page errors, `0` failed network assets (`>=400`), and `overflowX: false` across `1920x1080`, `1440x900`, `1366x768`, `390x844`, and `360x780`.
-  - Verified wraparound (`Special <-> Classic`), keyboard arrows, rapid 3-click cancellation (`classic -> ginger`), pause persistence across manual clicks and Coconut return, 6 s auto-advance, mobile touch swipe, Tea-to-Coconut pinned scroll restoration, golden-hour Scenes 10–12 forward & reverse scroll, `prefers-reduced-motion: reduce`, and all 3 WebGL fallback paths (blocked, `webglcontextlost`, getContext init failure) rendering `fallback-2d` in Champagne Gold.
-- **Unencumbered production frame pacing (RTX 3050 Laptop GPU):**
-  - `1440x900` desktop 3D transition (`184` rAF samples): `avgMs: 7.1`, `p95Ms: 7.1`, `maxMs: 21.0`.
-  - `390x844` mobile emulation 3D transition (`181` rAF samples): `avgMs: 7.24`, `p95Ms: 7.1`, `maxMs: 27.8`.
-- **Review deliverables in `review/m05/photorealistic-refinement/`:** `before-classic.jpg`, `after-classic.jpg`, `classic-before-after.jpg`, `before-green.jpg`, `after-green.jpg`, `green-before-after.jpg`, `original-photo-vs-3d.jpg`, `all-seven-refined.jpg`, `desktop-classic.jpg`..`desktop-special.jpg`, `glass-material-closeup.jpg`, `ice-closeup.jpg`, `mobile-390-classic.jpg`, `mobile-390-special.jpg`, `golden-hour-1440.jpg`, `golden-hour-390.jpg`, `signature-reveal-fwd-rev.mp4`, `intermediate-rotation-sheet.jpg`, `classic-to-green.mp4`, `green-to-classic.mp4`, `automatic-full-loop.mp4`, `manual-full-loop.mp4`, `mobile-swipe.mp4`, `tea-to-coconut-and-back.mp4`, `fallback-blocked.jpg`, `fallback-lost.jpg`, `fallback-init.jpg`, `reduced-champagne.jpg`, `layout-1920.jpg`, `layout-1440.jpg`, `layout-1366.jpg`, `layout-390.jpg`, `layout-360.jpg`.
+- **New M06 WebP assets (generated text-free via workspace `image-generator` and encoded via `sharp`, zero stock watermarks):**
+  - `public/offers/tea-tabletop.webp` (`1600×900`, `84.8 KB`) & `public/offers/tea-tabletop-mobile.webp` (`840×620`, `45.3 KB`)
+  - `public/franchise/storefront-concept.webp` (`1600×900`, `204.8 KB`) & `public/franchise/storefront-mobile.webp` (`900×650`, `139.6 KB`)
+- **Client-pending items preserved honestly:**
+  - Formal ₹3,500 pass redemption rules, T&Cs, and payment onboarding; franchise capital figures, unit economics, store formats, addresses, phone/email contacts, social links, opening hours, and finalized venue photography (conceptual interior & storefront imagery labeled explicitly).
 
-## Next action & local preview
+## Verification & checks run (all after final code edit)
 
-- **Local preview URL:** `http://localhost:3000/`
-- **Next action:** Owner review of `review/m05/photorealistic-refinement/` comparison sheets/videos and live `http://localhost:3000/` preview on `feature/m05-website-completion` before authorizing merge into `main` and starting M06 (including the Coconut-to-Tea radial compositing optimization and physical device/Safari pass).
+- **Static suite:** `npm run lint` (`eslint . --max-warnings=0`), `npm run typecheck` (`next typegen && tsc --noEmit`), and `npm run build` (`next build`) all exited `0`.
+- **Browser QA (Chrome D3D11 ANGLE against `next start -p 3109`):**
+  - `0` failed assets (`>= 400`), `0` console errors, `0` page errors across desktop, mobile, automatic loop, reduced-motion, and WebGL-blocked scenarios.
+  - **Responsive widths (`1920×1080`, `1440×900`, `1366×768`, `768×1024`, `390×844`, `360×780`):** `overflowX: false` across all viewports; clean direct-hash top landing (`offerTop: 0`, `franchiseTop: 0`) verified.
+  - **Navigation & Modals:** Hero (`#offers`) and footer (`#franchise`) navigation verified; Offer and Franchise CTAs open accessible forms, validate inputs, render honest demo summaries, and dismiss cleanly on `Escape`.
+  - **Reduced Motion & WebGL Fallback:** `#offers` renders cleanly under `prefers-reduced-motion: reduce`; blocking `webgl`/`webgl2` context creation produces `0` page errors with visible headings/fallbacks.
+  - **Unaccelerated 7-Tea Automatic Loop (`review/m06/automatic-all-seven-full-loop.mp4`, `49.33 s` video duration):** Verified real-time progression across all seven varieties back to Classic: `classic (0.01s) -> green (4.29s) -> masala (11.46s) -> ginger (18.58s) -> honey (25.75s) -> ice (32.86s) -> special (39.97s) -> classic (47.12s)`.
+- **M06 review artifacts (`review/m06/`):** `offer-desktop.jpg`, `offer-approx-placement.jpg`, `offer-mobile.jpg`, `franchise-desktop.jpg`, `franchise-mobile.jpg`, `responsive-{1920,1440,1366,768,390,360}-{offers,franchise}.jpg`, `performance-before-after.jpg`, `offer-animation.mp4`, `offer-cta-verification.mp4`, `franchise-animation.mp4`, `franchise-cta-verification.mp4`, `menu-offer-franchise-transition.mp4`, `coconut-forward-optimized.mp4`, `coconut-reverse-optimized.mp4`, `automatic-all-seven-full-loop.mp4`, `complete-desktop-walkthrough.mp4`, `complete-mobile-walkthrough.mp4`.
+- **Untested / hardware caveats:** Real physical iOS/Android hardware and Safari/WebKit were not run locally (mobile tested via Chromium `hasTouch: true` emulation).
+
+## Remaining Codex 3D work, M07 readiness & local preview
+
+- **Remaining optional Codex 3D polish:** Ultra-close photographic micro-detail in the 7 procedural WebGL beverages (dense cold condensation droplets on `Ice`/`Honey`, faceted honeycomb wax texture, high-order refractive caustics inside `Special` cut crystal, and razor-thin white citrus pith rings) remains deferred to Codex per owner boundary; Antigravity did not modify any of the seven procedural 3D tea models during M06.
+- **M07 deployment checklist (awaiting authorization):** Confirm client copy/legal pass (address, hours, contact channels, pass terms, franchise terms), run final preview on target Vercel domain, merge approved feature branch(es) into `main`, and verify Lighthouse / real mobile Safari & Android passes.
+- **Local preview URL:** `http://localhost:3000/` (`HTTP 200`).
+- **Next action:** Owner review of live preview (`http://localhost:3000/`) and `review/m06/` visual/video evidence on `feature/m06-expansion-optimization` before authorizing merge or M07 deployment.

@@ -15,12 +15,14 @@ Page order:
 3. Interactive 7-Tea Beverage Showcase (`#beverage-menu`)
 4. Seamless Scroll-Controlled Tea-to-Coconut Transformation & Dedicated Fresh Coconut Water Experience (`#coconut-experience`)
 5. Complete Digital Menu (`#digital-menu`)
-6. Our Story and Philosophy (`#our-story`)
-7. Café Experience (`#cafe-experience`, using generated conceptual art-direction imagery until finalized venue photography is supplied)
-8. Visit Us and Contact (`#visit-us`, clear pending-confirmation states until venue address, hours, phone, email, map and socials are confirmed)
-9. Matte Black Footer (`#0C0C0C`)
+6. Special Yearly Offer — ₹3,500 Annual Lemon Tea Pass / Just ₹10 approx. per day (`#offers`)
+7. Franchise Opportunity — Option 06 Storefront & Partnership Showcase (`#franchise`)
+8. Our Story and Philosophy (`#our-story`)
+9. Café Experience (`#cafe-experience`, using generated conceptual art-direction imagery until finalized venue photography is supplied)
+10. Visit Us and Contact (`#visit-us`, clear pending-confirmation states until venue address, hours, phone, email, map and socials are confirmed)
+11. Matte Black Footer (`#0C0C0C`)
 
-The hero uses forest-green and golden-yellow brand lettering, a transparent cup of golden tea on natural stone, fresh lemons and mint, an upper-right branch with a hanging lemon, botanical shadows, subtle steam and environmental movement. Navigation links in the hero header jump directly to Home (`#home`), Menu (`#digital-menu`), Our Story (`#our-story`) and Visit Us (`#visit-us`). Include a scroll-to-discover cue.
+The hero uses forest-green and golden-yellow brand lettering, a transparent cup of golden tea on natural stone, fresh lemons and mint, an upper-right branch with a hanging lemon, botanical shadows, subtle steam and environmental movement. Navigation links in the hero header jump directly to Home (`#home`), Menu (`#digital-menu`), Offers (`#offers`), Franchise (`#franchise`), Our Story (`#our-story`) and Visit Us (`#visit-us`). Include a scroll-to-discover cue.
 
 ## Preparation storyboard
 
@@ -49,15 +51,15 @@ Each tea pairs a central real-time rotating Three.js / React Three Fiber 3D glas
 
 Loop continuously (`Special <-> Classic`), advancing about every six seconds (dwell timer excludes the 1150 ms 3D rotational transition duration). Provide a progress bar, pause/play toggle, previous/next arrows, seven clickable thumbnails, keyboard arrow navigation and horizontal mobile swipe. Transition through genuine Y-axis 3D product rotation right in place: forward navigation spins clockwise around Y while replacing liquid color, vessel geometry and garnishes cleanly at peak angular velocity, and reverse navigation spins in the opposite Y-axis direction. A soft, restrained atmospheric background and typography transition supports the rotating product rather than competing with it. Pause offscreen, when the tab is hidden, during pointer holds, during ScrollTrigger pinning and under `prefers-reduced-motion`; preserve explicit pause states across manual selection and reverse scroll recovery, and fall back honestly to the responsive 2D photographic cutout assets if WebGL is unavailable or lost.
 
-Connect the tea showcase seamlessly downward into an independent tropical **Fresh Coconut Water** section (`#coconut-experience`, tagline “Fresh from nature.”, specs under **Know your coconut**) through a pinned, scrubbed vertical scroll transformation starting from whichever of the seven teas is active, suspending carousel auto-advance during the scroll without overwriting user pause state and restoring the exact active tea on reverse scroll. Direct `#coconut-experience` links and reduced motion reveal the Fresh Coconut Water section without trap or dead states.
+Connect the tea showcase seamlessly downward into an independent tropical **Fresh Coconut Water** section (`#coconut-experience`, tagline “Fresh from nature.”, specs under **Know your coconut**) through a pinned, scrubbed vertical scroll transformation driven by a lightweight GPU compositor portal scale and overlapped exit/entry curves starting from whichever of the seven teas is active, suspending carousel auto-advance during the scroll without overwriting user pause state and restoring the exact active tea on reverse scroll. Direct `#coconut-experience` links and reduced motion reveal the Fresh Coconut Water section without trap or dead states.
 
-Follow the showcase with **Complete Digital Menu** (all eight beverages grouped into Lemon Tea Collection and Coconut Water, linking back to `#beverage-menu` or `#coconut-experience` with no invented pricing or ordering UI), **Our Story & Philosophy** (“Good moments begin with a fresh squeeze.”), **Café Experience** (explicitly labeled conceptual interior art direction until real photographs are provided), **Visit Us & Contact** (honest pending-confirmation layout with zero fabricated details) and the matte black footer (`#0C0C0C`) with logo, “Health is wealth.” tagline, navigation and Back to top link. Display prices, opening hours, contact details and confirmed venue photographs once supplied by the client.
+Follow the showcase with **Complete Digital Menu** (all eight beverages grouped into Lemon Tea Collection and Coconut Water, linking back to `#beverage-menu` or `#coconut-experience` with no invented pricing or ordering UI), **Special Yearly Offer** (`#offers`, ₹3,500 yearly pass / “Just ₹10 approx. per day” with crisp lowercase `approx.` inside the lower-right green emblem above the crimson `per day` ribbon, “1 Year Lemon Tea Pass” crest visible on both desktop and mobile, four non-medical value pillars, and `Get Your Lemon Tea Pass` demo enquiry modal with explicit ₹3,500 annual pass disclosure), **Franchise Opportunity** (`#franchise`, Option 06 cream daylight editorial layout + generated conceptual `"CAFE Lemon Tea"` storefront + six non-fabricated partnership cards + `Partner With Cafe Lemon Tea` demo enquiry modal explicitly labeled as a conceptual preview awaiting confirmed investment/franchise terms), **Our Story & Philosophy** (“Good moments begin with a fresh squeeze.”), **Café Experience** (explicitly labeled conceptual interior art direction until real photographs are provided), **Visit Us & Contact** (honest pending-confirmation layout with zero fabricated details) and the matte black footer (`#0C0C0C`) with logo, “Health is wealth.” tagline, full section links including Offers and Franchise, and Back to top link. Display prices, opening hours, contact details and confirmed venue photographs once supplied by the client.
 
 ## Engineering and delivery
 
 Use Next.js App Router, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Drei and GSAP with its bundled ScrollTrigger plugin. Choose procedural rendering, shaders, textures, optimized image sequences or baked assets according to measured visual quality and cost. Blender, generated visuals and FFmpeg are available approaches for later milestones. Target stable 60 FPS on capable desktops and adapt to mobile hardware. Performance claims require measurement.
 
-The demo excludes backend, database, ordering, authentication and administration. Allow for future expansion without publishing an unconfirmed franchise offering.
+The demo excludes backend, database, ordering, authentication, payment processing and administration. Public offer and franchise showcases remain scoped cleanly with explicit demo/confirmation disclosures until client terms, store details and real photography are finalized.
 
 ## Milestone budgets
 
