@@ -6,13 +6,12 @@
 .track[data-travelling] [data-layer="daylight"] { animation-play-state: paused; }
 .preparation { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .track[data-enhanced] .preparation { display: block; }
-.night { position: absolute; inset: 0; background: #040404; opacity: 0; }
-.curtain { position: absolute; inset: -100%; background: #040404; opacity: 0; }
 .studioGlow {
   position: absolute;
-  inset: -60%;
+  inset: -100%;
+  pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 52% 55%, color-mix(in srgb, var(--color-golden-amber) 34%, transparent) 0%, color-mix(in srgb, var(--color-golden-amber) 10%, transparent) 24%, transparent 50%);
+  background: url("/journey/signature.webp") center / 100% 100%;
 }
 .frame {
   position: absolute;
@@ -31,16 +30,7 @@
     linear-gradient(to bottom, transparent, black 3%, black 96.5%, transparent);
   mask-composite: intersect;
 }
-.plate video, .grade { display: block; width: 100%; height: 100%; object-fit: contain; }
-.grade {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform-origin: center center;
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
-    linear-gradient(to bottom, transparent, black 4%, black 96%, transparent);
-  mask-composite: intersect;
-}
+.plate video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pot { position: absolute; left: 55.6%; bottom: 95.3%; width: 34%; transform-origin: 2% 97%; opacity: 0; }
 .pot img { width: 100%; height: auto; }
 .caption, .signature {
@@ -71,9 +61,9 @@
   max-width: 30ch;
   font: 400 clamp(15px, 1.15vw, 21px)/1.55 Georgia, serif;
 }
-.signature { top: 34%; width: 34%; color: var(--color-ivory-white); }
+.signature { top: 34%; width: 34%; color: var(--color-forest-green); }
 .signature h2 { font-size: clamp(56px, 7.7vw, 150px); }
-.signature h2 em { display: block; color: var(--color-golden-amber); }
+.signature h2 em { display: block; color: #895117; }
 .signature a, .reading a {
   display: inline-block;
   margin-top: 2rem;

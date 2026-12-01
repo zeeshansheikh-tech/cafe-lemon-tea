@@ -101,16 +101,11 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
         .to(caption(item.start), { autoAlpha: 0, y: -8, duration: 1.25 }, item.end - 1.25);
     }
 
-    // Scene 11 & 12: Cream daylight -> obsidian matte black with warm golden studio backlight
-    tl.to(shot("night"), { opacity: 1, duration: 2.5 }, 81.8)
-      .to(shot("curtain"), { opacity: 1, duration: 6.2, ease: "power2.inOut" }, 83)
-      .to(shot("glow"), { opacity: .85, duration: 4.2 }, 83.2)
-      .to(shot("glow"), { opacity: .35, duration: 4 }, 88.2)
+    // The daylight extension contains the last film frame at exactly the same scale and origin.
+    tl.to(shot("glow"), { opacity: 1, duration: 8 }, 83)
       .to(track.querySelectorAll("[data-chrome]"), {
-        backgroundColor: "#0e0d0b", color: "#fff9ef", borderColor: "#423929", duration: 6.2, ease: "power2.inOut",
+        backgroundColor: "#fff9ef", color: "#243d20", borderColor: "#d9b36a", duration: 8,
       }, 83)
-      .fromTo(shot("grade"), { opacity: 0, scale: .92, xPercent: -1.8, yPercent: -.6 },
-        { opacity: 1, scale: 1, xPercent: 0, yPercent: 0, duration: 6.5, ease: "power1.inOut" }, 84.5)
       .fromTo(shot("signature"), { autoAlpha: 0, y: 12 },
         { autoAlpha: 1, y: 0, duration: 3.5 }, 92);
 

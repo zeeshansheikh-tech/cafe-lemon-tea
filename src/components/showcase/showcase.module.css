@@ -439,3 +439,7 @@
     pointer-events: auto !important;
   }
 }
+
+
+[data-active="special"] .notes { border-color: #d9b36a; }
+[data-active="special"] .notes dt { color: #664d29; }

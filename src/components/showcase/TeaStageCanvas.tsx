@@ -155,7 +155,7 @@ function TeaSceneRig({
   const currentDrink = items[activeIndex];
   const previousDrink = previousIndex !== null ? items[previousIndex] : null;
   const isNarrow = viewport.width < 3.6;
-  const heroScale = isNarrow ? 0.84 : 1.04;
+  const heroScale = Math.min(1.17, viewport.width / 3.02);
   const satOnePos: [number, number, number] = isNarrow ? [-0.92, 0.72, -0.15] : [-1.34, 0.66, -0.2];
   const satTwoPos: [number, number, number] = isNarrow ? [0.95, -0.68, 0.35] : [1.34, -0.66, 0.38];
 
@@ -361,14 +361,14 @@ function TeaSceneRig({
 
   return (
     <>
-      <ambientLight intensity={0.48} color="#fff9ee" />
+      <ambientLight intensity={0.25} color="#fff9ee" />
       <directionalLight position={[3.6, 5.2, 4.4]} intensity={1.75} color="#fff5e0" />
-      <directionalLight position={[-4.2, 2.1, 3.0]} intensity={0.88} color="#f5f8ff" />
+      <directionalLight position={[-4.2, 2.1, 3.0]} intensity={0.54} color="#f5f8ff" />
       <spotLight position={[0.2, 1.4, -4.8]} angle={0.62} penumbra={0.85} intensity={2.4} color="#ffd482" />
 
       <Environment resolution={256} frames={1}>
         <Lightformer form="rect" intensity={3.4} color="#fff7e2" position={[-6, 1.6, 3.8]} scale={[2.6, 8.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={4.0} color="#ffffff" position={[6, 1.8, 3.4]} scale={[2.2, 8.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={4.0} color="#ffffff" position={[6, 1.8, 3.4]} scale={[1.15, 8.5, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.8} color="#fffaf0" position={[3.2, 5.8, -3.2]} scale={[3.2, 2.2, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={3.6} color="#ffe39f" position={[0, 1.8, -6]} scale={[6.5, 5.5, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[-4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
@@ -392,7 +392,6 @@ function TeaSceneRig({
             {renderTeaModel(item.id, {
               textures,
               animateAmbient,
-              darkBg: item.id === "special",
             })}
           </group>
         ))}
@@ -405,7 +404,7 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.id}-detail.webp`}
-                position={satOnePos}
+                position={item.id === "special" ? [1.08, .82, -.25] : satOnePos}
                 scale={0.72}
                 rotation={[0, 0, -0.3]}
                 phase={0.5}
@@ -418,7 +417,7 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.second}-detail.webp`}
-                position={satTwoPos}
+                position={item.id === "special" ? [-1.18, -.62, .20] : satTwoPos}
                 scale={0.56}
                 rotation={[0, 0, 0.38]}
                 phase={2.8}
@@ -516,14 +515,14 @@ export function TeaStageCanvas({
         <Canvas
           className={styles.r3fCanvas}
           dpr={isMobile ? [1, 1.5] : [1, 2]}
-          frameloop={canvasActive ? "always" : "demand"}
-          camera={{ position: [0, 0.72, 5.0], fov: 31, near: 0.1, far: 30 }}
+          frameloop={canvasActive && running && !reduced ? "always" : "demand"}
+          camera={{ position: [0, 1.13, 5.0], fov: 31, near: 0.1, far: 30 }}
           gl={{
             alpha: true,
             antialias: true,
             powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.08,
+            toneMappingExposure: 1.0,
           }}
           onCreated={({ camera, gl }) => {
             camera.lookAt(0, -0.05, 0);

@@ -4,12 +4,12 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { createCrystalGlassMaterial, makeTeaLiquidMaterials } from "./teaOptics";
 import { type TeaTextureSet } from "./teaTextures";
 
 export type TeaVariantProps = {
   textures: TeaTextureSet;
   animateAmbient: boolean;
-  darkBg?: boolean;
 };
 
 /**
@@ -81,6 +81,13 @@ export function buildLiquidGeometry(
   const welded = mergeVertices(rawGeom, 1e-4);
   rawGeom.dispose();
   welded.computeVertexNormals();
+  const position = welded.getAttribute("position");
+  const height = topY - profile[0][1];
+  const levels = new Float32Array(position.count);
+  for (let i = 0; i < levels.length; i++) {
+    levels[i] = (position.getY(i) - profile[0][1]) / height;
+  }
+  welded.setAttribute("fillHeight", new THREE.BufferAttribute(levels, 1));
   return welded;
 }
 
@@ -141,137 +148,28 @@ export function buildCurvedLeafGeometry(
   return geom;
 }
 
-export function createCrystalGlassMaterial(
-  options: {
-    bumpMap?: THREE.Texture;
-    bumpScale?: number;
-    roughness?: number;
-    baseAlpha?: number;
-    tint?: string;
-    fresnelBright?: string;
-    darkEdgeColor?: string;
-  } = {}
-): THREE.MeshPhysicalMaterial {
-  const {
-    bumpMap,
-    bumpScale = 0.012,
-    roughness = 0.038,
-    baseAlpha = 0.035,
-    tint = "#ffffff",
-    fresnelBright = "#ffffff",
-    darkEdgeColor = "#3d2c14",
-  } = options;
-
-  const mat = new THREE.MeshPhysicalMaterial({
-    color: tint,
-    roughness,
-    metalness: 0.02,
-    ior: 1.54,
-    reflectivity: 0.98,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.028,
-    envMapIntensity: 2.25,
-    transparent: true,
-    opacity: baseAlpha,
-    depthWrite: false,
-    side: THREE.FrontSide,
-    bumpMap: bumpMap ?? null,
-    bumpScale: bumpMap ? bumpScale : 0,
-  });
-
-  const brightColor = new THREE.Color(fresnelBright);
-  const edgeTint = new THREE.Color(darkEdgeColor);
-  mat.customProgramCacheKey = () => "crystal-fresnel-v2";
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uFresnelBright = { value: brightColor };
-    shader.uniforms.uEdgeTint = { value: edgeTint };
-    shader.fragmentShader =
-      "uniform vec3 uFresnelBright;\nuniform vec3 uEdgeTint;\n" +
-      shader.fragmentShader.replace(
-        "#include <dithering_fragment>",
-        `
-          float viewDot = abs(dot(normalize(vNormal), normalize(vViewPosition)));
-          float fresnel = pow(1.0 - clamp(viewDot, 0.0, 1.0), 2.8);
-          float refractBand = smoothstep(0.16, 0.36, viewDot) * (1.0 - smoothstep(0.36, 0.62, viewDot));
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uEdgeTint, refractBand * 0.68);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uFresnelBright, fresnel * 0.72);
-          gl_FragColor.a = clamp(gl_FragColor.a + fresnel * 0.62 + refractBand * 0.24, 0.025, 0.88);
-          #include <dithering_fragment>
-        `
-      );
-  };
-  return mat;
-}
-
-export function makeTeaLiquidMaterials(options: {
-  deepColor: string;
-  deepEmissive: string;
-  glazeColor: string;
-  glazeEmissive: string;
-  meniscusColor: string;
-  specularColor?: string;
-  deepOpacity?: number;
-  glazeOpacity?: number;
-}) {
-  const {
-    deepColor,
-    deepEmissive,
-    glazeColor,
-    glazeEmissive,
-    meniscusColor,
-    specularColor = "#ffdf98",
-    deepOpacity = 0.72,
-    glazeOpacity = 0.24,
-  } = options;
-
-  const deepTeaMat = new THREE.MeshPhysicalMaterial({
-    color: deepColor,
-    emissive: new THREE.Color(deepEmissive),
-    emissiveIntensity: 0.62,
-    roughness: 0.34,
-    clearcoat: 0.14,
-    clearcoatRoughness: 0.24,
-    specularIntensity: 0.26,
-    specularColor: new THREE.Color(specularColor),
-    envMapIntensity: 0.38,
-    transparent: true,
-    opacity: deepOpacity,
-    depthWrite: false,
-  });
-  const glazeTeaMat = new THREE.MeshPhysicalMaterial({
-    color: glazeColor,
-    emissive: new THREE.Color(glazeEmissive),
-    emissiveIntensity: 0.26,
-    roughness: 0.28,
-    clearcoat: 0.16,
-    clearcoatRoughness: 0.2,
-    specularIntensity: 0.3,
-    specularColor: new THREE.Color(specularColor),
-    envMapIntensity: 0.4,
-    transparent: true,
-    opacity: glazeOpacity,
-    depthWrite: false,
-  });
-  const meniscusMat = new THREE.MeshBasicMaterial({
-    color: meniscusColor,
-    transparent: true,
-    opacity: 0.48,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-
-  return { deepTeaMat, glazeTeaMat, meniscusMat };
+export function GlassLip({radius, height, light}: {radius: number; height: number; light: THREE.Texture}) {
+  const material = useMemo(() => createCrystalGlassMaterial(light, {solidity: .96}), [light]);
+  useEffect(() => () => material.dispose(), [material]);
+  return (
+    <mesh position={[0, height, 0]} rotation={[Math.PI / 2, 0, 0]} material={material} renderOrder={5}>
+      <torusGeometry args={[radius, .011, 10, 96]} />
+    </mesh>
+  );
 }
 
 export function LemonWheelMesh({
   textures,
   radius = 0.36,
   thickness = 0.052,
+  steeped = true,
 }: {
   textures: TeaTextureSet;
   radius?: number;
   thickness?: number;
+  steeped?: boolean;
 }) {
+  const pulp = steeped ? textures.steepedLemon : textures.lemonPulp;
   const materials = useMemo(() => {
     const rindMat = new THREE.MeshStandardMaterial({
       map: textures.lemonRind,
@@ -281,15 +179,16 @@ export function LemonWheelMesh({
       emissiveIntensity: 0.16,
     });
     const faceMat = new THREE.MeshPhysicalMaterial({
-      map: textures.lemonPulp,
+      map: pulp,
+      emissiveMap: pulp,
       roughness: 0.22,
       clearcoat: 0.6,
       clearcoatRoughness: 0.14,
       emissive: new THREE.Color("#f5b812"),
-      emissiveIntensity: 0.26,
+      emissiveIntensity: 0.48,
     });
     return [rindMat, faceMat, faceMat];
-  }, [textures.lemonPulp, textures.lemonRind]);
+  }, [pulp, textures.lemonRind]);
 
   useEffect(() => {
     return () => {
@@ -322,10 +221,11 @@ export function LemonCrescentMesh({
     });
     const faceMat = new THREE.MeshPhysicalMaterial({
       map: textures.lemonPulp,
+      emissiveMap: textures.lemonPulp,
       roughness: 0.25,
       clearcoat: 0.65,
       emissive: new THREE.Color("#e8a80c"),
-      emissiveIntensity: 0.15,
+      emissiveIntensity: 0.44,
       side: THREE.DoubleSide,
     });
     return { geom: half, mats: [rindMat, faceMat, faceMat] };
@@ -353,13 +253,16 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
     const cupOuter: [number, number][] = [
       [0.34, -0.58],
       [0.54, -0.54],
+      [0.65, -0.47],
       [0.72, -0.4],
+      [0.79, -0.27],
       [0.83, -0.14],
+      [0.846, 0.00],
       [0.84, 0.12],
       [0.79, 0.36],
       [0.76, 0.48],
     ];
-    const cupGeom = buildGlassVesselGeometry(cupOuter, 0.048, 0.085, 58);
+    const cupGeom = buildGlassVesselGeometry(cupOuter, 0.031, 0.055, 80);
 
     const saucerOuter: [number, number][] = [
       [0.44, -0.74],
@@ -367,7 +270,7 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       [1.08, -0.6],
       [1.15, -0.53],
     ];
-    const saucerGeom = buildGlassVesselGeometry(saucerOuter, 0.036, 0.048, 58);
+    const saucerGeom = buildGlassVesselGeometry(saucerOuter, 0.023, 0.024, 80);
 
     const handleCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0.75, 0.25, 0),
@@ -376,21 +279,8 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       new THREE.Vector3(1.13, -0.25, 0),
       new THREE.Vector3(0.72, -0.37, 0),
     ]);
-    const handleGeom = new THREE.TubeGeometry(handleCurve, 38, 0.056, 20, false);
+    const handleGeom = new THREE.TubeGeometry(handleCurve, 38, 0.067, 20, false);
 
-    const liquidDeepGeom = buildLiquidGeometry(
-      [
-        [0.29, -0.49],
-        [0.47, -0.44],
-        [0.64, -0.31],
-        [0.73, -0.09],
-        [0.74, 0.14],
-        [0.7, 0.29],
-      ],
-      0.012,
-      0.012,
-      48
-    );
     const liquidGlazeGeom = buildLiquidGeometry(
       [
         [0.31, -0.5],
@@ -405,7 +295,8 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       52
     );
 
-    const glassMat = createCrystalGlassMaterial({ baseAlpha: 0.032, roughness: 0.035, darkEdgeColor: "#462f12" });
+    const glassMat = createCrystalGlassMaterial(textures.glassLight);
+    const pressedGlass = createCrystalGlassMaterial(textures.glassLight, {solidity: .95});
     const glassInnerMat = new THREE.MeshPhysicalMaterial({
       color: "#ede0c8",
       roughness: 0.08,
@@ -416,42 +307,10 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       envMapIntensity: 1.2,
     });
 
-    const deepTeaMat = new THREE.MeshPhysicalMaterial({
-      color: "#c46204",
-      emissive: new THREE.Color("#9e4200"),
-      emissiveIntensity: 0.68,
-      roughness: 0.34,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.25,
-      specularIntensity: 0.28,
-      specularColor: new THREE.Color("#ffcf70"),
-      envMapIntensity: 0.38,
-      transparent: true,
-      opacity: 0.72,
-      depthWrite: false,
+    const { deepTeaMat, glazeTeaMat, meniscusMat } = makeTeaLiquidMaterials({
+      lightMap: textures.transmittedLight, swatch: 0, deepColor: "#d96c04", glazeColor: "#ee980b", meniscusColor: "#ffc664",
     });
-    const glazeTeaMat = new THREE.MeshPhysicalMaterial({
-      color: "#ea940e",
-      emissive: new THREE.Color("#ba5500"),
-      emissiveIntensity: 0.28,
-      roughness: 0.28,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.22,
-      specularIntensity: 0.32,
-      specularColor: new THREE.Color("#ffe29a"),
-      envMapIntensity: 0.4,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    });
-    const meniscusMat = new THREE.MeshBasicMaterial({
-      color: "#ffe799",
-      transparent: true,
-      opacity: 0.48,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const leafGeom = buildCurvedLeafGeometry(0.18, 0.3, 0.08, 0.032);
+    const leafGeom = buildCurvedLeafGeometry(0.205, 0.34, 0.05, 0.032);
     const mintMat = new THREE.MeshPhysicalMaterial({
       map: textures.mintLeaf,
       alphaTest: 0.35,
@@ -470,9 +329,9 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
 
     return {
       cupGeom,
+      pressedGlass,
       saucerGeom,
       handleGeom,
-      liquidDeepGeom,
       liquidGlazeGeom,
       glassMat,
       glassInnerMat,
@@ -484,14 +343,14 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       stemMat,
       steamMat,
     };
-  }, [textures.mintLeaf, textures.steamWisp]);
+  }, [textures.glassLight, textures.mintLeaf, textures.steamWisp, textures.transmittedLight]);
 
   useEffect(() => {
     return () => {
       assets.cupGeom.dispose();
+      assets.pressedGlass.dispose();
       assets.saucerGeom.dispose();
       assets.handleGeom.dispose();
-      assets.liquidDeepGeom.dispose();
       assets.liquidGlazeGeom.dispose();
       assets.leafGeom.dispose();
       assets.glassMat.dispose();
@@ -523,10 +382,10 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       {/* Glass Cup Back Wall */}
       <mesh geometry={assets.cupGeom} material={assets.glassInnerMat} renderOrder={0} />
       {/* Golden Amber Tea Volume Filling Wall-to-Wall Inside Cup */}
-      <mesh geometry={assets.liquidDeepGeom} material={assets.deepTeaMat} scale={[0.98, 0.99, 0.98]} renderOrder={0} />
+      <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 
       {/* Prominent Submerged Fresh Lemon Wheel Inside Front-Three-Quarter Wall */}
-      <group position={[-0.02, -0.07, 0.36]} rotation={[0.24, 0.08, -0.14]}>
+      <group position={[-0.04, -0.07, 0.39]} rotation={[0.24, 0.08, -0.14]}>
         <LemonWheelMesh textures={textures} radius={0.37} thickness={0.052} />
       </group>
 
@@ -538,25 +397,26 @@ export function ClassicTeaModel({ textures, animateAmbient }: TeaVariantProps) {
       {/* Front Amber Tea Glaze & Crisp Rim Meniscus */}
       <mesh geometry={assets.liquidGlazeGeom} material={assets.glazeTeaMat} renderOrder={2} />
       <mesh position={[0, 0.305, 0]} rotation={[-Math.PI / 2, 0, 0]} material={assets.meniscusMat} renderOrder={3}>
-        <ringGeometry args={[0.7, 0.742, 48]} />
+        <ringGeometry args={[0.736, 0.742, 48]} />
       </mesh>
 
       {/* Compact Fresh 5-Leaf Mint Rosette Resting Right on the Tea Surface */}
-      <group position={[0.14, 0.27, 0.07]} rotation={[0.08, -0.18, 0.08]} renderOrder={4}>
+      <group position={[0.14, 0.244, 0.01]} rotation={[0.08, -0.18, 0.08]} renderOrder={4}>
         <mesh material={assets.stemMat} position={[0, 0.03, 0]}>
           <cylinderGeometry args={[0.012, 0.014, 0.08, 8]} />
         </mesh>
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.05, 0]} rotation={[-0.78, 0.28, -0.78]} scale={0.92} />
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.06, 0]} rotation={[-0.72, -0.3, 0.76]} scale={0.94} />
-        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.07, 0.01]} rotation={[-0.42, 0.12, -0.18]} scale={0.86} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.05, 0]} rotation={[-0.98, 0.28, -1.39]} scale={0.92} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.06, 0]} rotation={[-0.78, -0.3, 1.25]} scale={0.94} />
+        <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.07, 0.01]} rotation={[-0.55, 0.32, -0.35]} scale={0.86} />
         <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.075, -0.01]} rotation={[-0.32, -0.2, 0.24]} scale={0.82} />
         <mesh geometry={assets.leafGeom} material={assets.mintMat} position={[0, 0.08, 0.02]} rotation={[-0.95, 0.0, 0.06]} scale={0.76} />
       </group>
 
+      <GlassLip light={textures.glassLight} radius={0.75} height={0.48} />
       {/* Outer Crystal Teacup, 3D Curved C-Handle & Glass Saucer */}
       <mesh geometry={assets.cupGeom} material={assets.glassMat} renderOrder={5} />
-      <mesh geometry={assets.handleGeom} material={assets.glassMat} renderOrder={5} />
-      <mesh geometry={assets.saucerGeom} material={assets.glassMat} renderOrder={5} />
+      <mesh geometry={assets.handleGeom} material={assets.pressedGlass} renderOrder={5} />
+      <mesh geometry={assets.saucerGeom} material={assets.pressedGlass} renderOrder={-1} />
 
       {/* Gentle Steam Plumes */}
       <group ref={steamGroupRef}>
@@ -587,18 +447,6 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
     ];
     const bowlGeom = buildTexturedVesselGeometry(bowlOuter, 0.046, 0.095, 56);
 
-    const liquidDeepGeom = buildLiquidGeometry(
-      [
-        [0.37, -0.52],
-        [0.51, -0.35],
-        [0.72, -0.08],
-        [0.88, 0.14],
-        [0.93, 0.25],
-      ],
-      0.012,
-      0.012,
-      48
-    );
     const liquidGlazeGeom = buildLiquidGeometry(
       [
         [0.39, -0.54],
@@ -612,14 +460,7 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
       52
     );
 
-    const glassMat = createCrystalGlassMaterial({
-      bumpMap: textures.hammeredBump,
-      bumpScale: 0.018,
-      baseAlpha: 0.032,
-      roughness: 0.055,
-      tint: "#ffffff",
-      darkEdgeColor: "#283e1f",
-    });
+    const glassMat = createCrystalGlassMaterial(textures.glassLight, { bumpMap: textures.hammeredBump, bumpScale: 0.038 });
     const glassInnerMat = new THREE.MeshPhysicalMaterial({
       color: "#e6f2d8",
       roughness: 0.12,
@@ -631,40 +472,8 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
       side: THREE.BackSide,
     });
 
-    const deepTeaMat = new THREE.MeshPhysicalMaterial({
-      color: "#77a122",
-      emissive: new THREE.Color("#4d720f"),
-      emissiveIntensity: 0.52,
-      roughness: 0.34,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.24,
-      specularIntensity: 0.26,
-      specularColor: new THREE.Color("#e8f59c"),
-      envMapIntensity: 0.38,
-      transparent: true,
-      opacity: 0.72,
-      depthWrite: false,
-    });
-    const glazeTeaMat = new THREE.MeshPhysicalMaterial({
-      color: "#a7ce3f",
-      emissive: new THREE.Color("#698c1c"),
-      emissiveIntensity: 0.26,
-      roughness: 0.28,
-      clearcoat: 0.16,
-      clearcoatRoughness: 0.2,
-      specularIntensity: 0.3,
-      specularColor: new THREE.Color("#f0f8b8"),
-      envMapIntensity: 0.4,
-      transparent: true,
-      opacity: 0.22,
-      depthWrite: false,
-    });
-    const meniscusMat = new THREE.MeshBasicMaterial({
-      color: "#e8f8a6",
-      transparent: true,
-      opacity: 0.45,
-      side: THREE.DoubleSide,
-      depthWrite: false,
+    const { deepTeaMat, glazeTeaMat, meniscusMat } = makeTeaLiquidMaterials({
+      lightMap: textures.transmittedLight, swatch: 1, deepColor: "#96a523", glazeColor: "#b9c43b", meniscusColor: "#f7e89c",
     });
     const leafGeom = buildCurvedLeafGeometry(0.18, 0.44, 0.095, 0.028);
     const leafMat = new THREE.MeshPhysicalMaterial({
@@ -678,7 +487,6 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
 
     return {
       bowlGeom,
-      liquidDeepGeom,
       liquidGlazeGeom,
       glassMat,
       glassInnerMat,
@@ -689,12 +497,11 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
       leafMat,
       stemMat,
     };
-  }, [textures.greenLeaf, textures.hammeredBump]);
+  }, [textures.glassLight, textures.greenLeaf, textures.hammeredBump, textures.transmittedLight]);
 
   useEffect(() => {
     return () => {
       assets.bowlGeom.dispose();
-      assets.liquidDeepGeom.dispose();
       assets.liquidGlazeGeom.dispose();
       assets.leafGeom.dispose();
       assets.glassMat.dispose();
@@ -710,7 +517,7 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
   return (
     <group>
       <mesh geometry={assets.bowlGeom} material={assets.glassInnerMat} renderOrder={0} />
-      <mesh geometry={assets.liquidDeepGeom} material={assets.deepTeaMat} scale={[0.98, 0.99, 0.98]} renderOrder={0} />
+      <mesh geometry={assets.liquidGlazeGeom} material={assets.deepTeaMat} renderOrder={0} />
 
       {/* Prominent Submerged Crescent Lemon Slice Facing Front-Left & Submerged Steeped Tea Leaves */}
       <group position={[-0.22, -0.04, 0.34]} rotation={[0.28, -0.25, -0.52]}>
@@ -725,7 +532,7 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
       {/* Luminous Green Tea Front Glaze & Crisp Rim Meniscus */}
       <mesh geometry={assets.liquidGlazeGeom} material={assets.glazeTeaMat} renderOrder={2} />
       <mesh position={[0, 0.265, 0]} rotation={[-Math.PI / 2, 0, 0]} material={assets.meniscusMat} renderOrder={3}>
-        <ringGeometry args={[0.91, 0.956, 52]} />
+        <ringGeometry args={[0.951, 0.956, 52]} />
       </mesh>
 
       {/* Signature Fresh Green Tea Shoot Rising Over the Right Rim */}
@@ -738,6 +545,7 @@ export function GreenTeaModel({ textures }: TeaVariantProps) {
         <mesh geometry={assets.leafGeom} material={assets.leafMat} position={[0, 0.44, 0.01]} rotation={[-0.15, 0.1, 0.08]} scale={[0.8, 0.85, 1]} />
       </group>
 
+      <GlassLip light={textures.glassLight} radius={1.075} height={0.43} />
       {/* Outer Hammered Glass Bowl */}
       <mesh geometry={assets.bowlGeom} material={assets.glassMat} renderOrder={5} />
     </group>
