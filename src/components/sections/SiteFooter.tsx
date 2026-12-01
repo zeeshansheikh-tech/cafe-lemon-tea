@@ -6,6 +6,8 @@ const footerLinks = [
   { href: "#beverage-menu", label: "Lemon Teas" },
   { href: "#coconut-experience", label: "Coconut Water" },
   { href: "#digital-menu", label: "Menu" },
+  { href: "#offers", label: "Offers" },
+  { href: "#franchise", label: "Franchise" },
   { href: "#our-story", label: "Our Story" },
   { href: "#cafe-experience", label: "Café Experience" },
   { href: "#visit-us", label: "Visit Us" },

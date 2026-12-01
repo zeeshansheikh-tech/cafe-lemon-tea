@@ -237,21 +237,33 @@
 .coconutBg {
   position: absolute;
   inset: 0;
-  background: linear-gradient(148deg, #d7e4ce 0%, #bdd3b8 44%, #8fae73 100%);
-  will-change: clip-path, opacity;
+  overflow: clip;
+  pointer-events: none;
 }
-.coconutBg::before {
-  content: "";
+.coconutPortal {
   position: absolute;
-  inset: 0;
-  background: url("/hero/sunlight.webp") center / cover;
-  mix-blend-mode: multiply;
-  opacity: .2;
+  left: 50%;
+  top: 56%;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0) scale(0.42);
+  transform-origin: 50% 60%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #e5eed9 0%,
+    #cde0c0 38%,
+    #b7cfb0 66%,
+    #8fae73 88%,
+    rgba(143, 174, 115, 0) 100%
+  );
+  will-change: transform, opacity;
+  pointer-events: none;
 }
 .coconutSun {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 72% 24%, rgba(255, 249, 239, .58) 0%, rgba(255, 213, 0, .12) 28%, transparent 58%);
+  background: radial-gradient(circle at 72% 24%, rgba(255, 249, 239, .54) 0%, rgba(255, 213, 0, .1) 28%, transparent 56%);
 }
 .canopyLeft, .canopyRight {
   position: absolute;
@@ -419,11 +431,11 @@
 
 @media (max-width: 400px) {
   .showcase, .coconutLayer { --edge: 14px; }
-  .mast, .coconutMast { gap: 6px; }
-  .mast a, .coconutMast > a { font-size: 16.5px; gap: 5px; }
-  .mast img, .coconutMast img { width: 22px; height: 22px; }
-  .mastMeta, .coconutMastLinks { gap: 7px; }
-  .mastLink, .coconutMastLinks a { font-size: 8.5px; letter-spacing: .04em; }
+  .mast, .coconutMast { gap: 4px; }
+  .mast a, .coconutMast > a { font-size: 15.5px; gap: 5px; }
+  .mast img, .coconutMast img { width: 21px; height: 21px; }
+  .mastMeta, .coconutMastLinks { gap: 5px; }
+  .mastLink, .coconutMastLinks a { font-size: 8px; letter-spacing: .02em; }
 }
 
 @media (prefers-reduced-motion: reduce) {

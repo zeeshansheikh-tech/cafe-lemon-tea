@@ -145,7 +145,7 @@
 
 /* 08. Our Story */
 .storySection {
-  background: linear-gradient(180deg, var(--color-ivory-white) 0%, var(--color-warm-cream) 14%);
+  background: linear-gradient(180deg, #f5ebd5 0%, var(--color-warm-cream) 16%);
   color: var(--color-forest-green);
   padding-block: clamp(72px, 10svh, 136px);
 }

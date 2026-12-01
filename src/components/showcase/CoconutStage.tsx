@@ -38,7 +38,8 @@ export function CoconutStage({
       className={styles.coconutLayer}
       aria-label="Fresh Coconut Water showcase"
     >
-      <div ref={bgRef} className={styles.coconutBg} aria-hidden="true">
+      <div className={styles.coconutBg} aria-hidden="true">
+        <div ref={bgRef} className={styles.coconutPortal} />
         <div className={styles.coconutSun} />
         <div ref={canopyLeftRef} className={styles.canopyLeft}>
           <Image src="/hero/sprig.webp" width={523} height={295} alt="" unoptimized />
@@ -56,6 +57,7 @@ export function CoconutStage({
           </a>
           <div className={styles.coconutMastLinks}>
             <a href="#beverage-menu" aria-label="Return to Lemon tea collection">← Tea collection</a>
+            <a href="#offers">Offers ↓</a>
             <a href="#digital-menu">Full menu ↓</a>
           </div>
         </header>

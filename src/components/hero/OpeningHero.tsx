@@ -60,6 +60,8 @@ export function OpeningHero() {
         <nav aria-label="Primary navigation">
           <a href="#home" aria-current="page">Home</a>
           <a href="#digital-menu">Menu</a>
+          <a href="#offers">Offers</a>
+          <a href="#franchise">Franchise</a>
           <a href="#our-story">Our Story</a>
           <a href="#visit-us">Visit Us</a>
         </nav>

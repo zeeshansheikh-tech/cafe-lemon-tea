@@ -92,8 +92,8 @@
 .caption { top: 35%; width: 24%; }
 .caption h2 { font-size: clamp(38px, 4.1vw, 76px); text-wrap: balance; }
 .caption p { font-size: clamp(18px, 1.45vw, 26px); line-height: 1.4; margin-top: .75em; }
-.skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 12px 18px; background: var(--color-ivory-white); transform: translateY(-170%); }
-.skip:focus { transform: none; }
+.skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 12px 18px; background: var(--color-ivory-white); color: var(--color-forest-green); transform: translateY(-300%); clip-path: inset(50%); pointer-events: none; }
+.skip:focus { transform: none; clip-path: none; pointer-events: auto; }
 
 @media (max-aspect-ratio: 1/1) {
   .frame { width: min(145%, 112cqh); top: 58%; }

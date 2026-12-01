@@ -213,10 +213,10 @@
 
 @media (max-width: 660px) {
   .header { align-content: center; flex-wrap: wrap; row-gap: 2px; min-height: 88px; padding-top: 6px; }
-  .brand { font-size: 25px; gap: 8px; }
-  .brand img { width: 29px; }
-  .header nav { width: 100%; gap: 0; justify-content: space-between; }
-  .header nav > * { font-size: 11px; padding-block: 10px; }
+  .brand { font-size: 23px; gap: 7px; }
+  .brand img { width: 28px; }
+  .header nav { width: 100%; gap: 0 8px; justify-content: space-between; flex-wrap: wrap; }
+  .header nav > * { font-size: 10.5px; letter-spacing: .02em; padding-block: 8px; }
   .rail { min-height: 80px; align-content: center; flex-wrap: wrap; row-gap: 5px; }
   .tagline { width: 100%; font-size: 25px; }
   .discover { position: static; transform: none; }

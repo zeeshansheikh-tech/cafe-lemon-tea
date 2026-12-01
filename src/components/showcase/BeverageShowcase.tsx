@@ -181,20 +181,30 @@ export function BeverageShowcase() {
     };
   }, []);
 
-    // Prime floating ingredient detail & mobile/fallback textures cleanly on showcase approach
+  // Prime floating ingredient detail, fallback textures, and Coconut Water transition plates cleanly
   useEffect(() => {
     if (!near) return;
     const isMobile = matchMedia("(max-width: 700px)").matches;
     const timers: number[] = [];
+    const decodeImg = (src: string) => {
+      const img = new window.Image();
+      img.src = src;
+      img.decode?.().catch(() => {});
+    };
     teaCollection.forEach((drink, idx) => {
       const id = window.setTimeout(() => {
-        const detail = new window.Image();
-        detail.src = `/beverages/${drink.id}-detail.webp`;
-        const fallback = new window.Image();
-        fallback.src = `/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`;
+        decodeImg(`/beverages/${drink.id}-detail.webp`);
+        decodeImg(`/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`);
       }, idx * 80);
       timers.push(id);
     });
+    const cocoTimer = window.setTimeout(() => {
+      decodeImg(`/beverages/coconut${isMobile ? "-mobile" : ""}.webp`);
+      decodeImg("/beverages/coconut-detail.webp");
+      decodeImg("/hero/sprig.webp");
+      decodeImg("/hero/branch.webp");
+    }, 160);
+    timers.push(cocoTimer);
     return () => timers.forEach(clearTimeout);
   }, [near]);
 
@@ -311,26 +321,26 @@ export function BeverageShowcase() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
 
-      // Stage A -> Stage B: Suspend carousel chrome and sweep active slide container out uniformly (covers late-mounted details)
+      // Stage A -> Stage B: Suspend carousel chrome and recede active tea smoothly with continuous overlap
       tl.to([mastRef.current, controlsRef.current], { y: 18, autoAlpha: 0, duration: 0.28 }, 0)
-        .to(slidesWrapRef.current, { y: -26, scale: 0.93, autoAlpha: 0, duration: 0.36 }, 0.02);
+        .to(slidesWrapRef.current, { y: -22, scale: 0.94, autoAlpha: 0, duration: 0.42 }, 0.06);
 
-      // Stage B -> Stage C: Transform environment smoothly into tropical sage & botanical canopy
-      tl.fromTo(cocoLayer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.14)
+      // Stage B -> Stage C: GPU compositor-only circular bloom (replaces expensive fullscreen clip-path)
+      tl.fromTo(cocoLayer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.04)
         .fromTo(
           cocoBgRef.current,
-          { opacity: 0, clipPath: "circle(18% at 50% 108%)" },
-          { opacity: 1, clipPath: "circle(135% at 50% 60%)", duration: 0.52, ease: "power2.inOut" },
-          0.16
+          { opacity: 0, scale: 0.42, force3D: true },
+          { opacity: 1, scale: 3.6, duration: 0.56, ease: "power2.inOut", force3D: true },
+          0.04
         )
-        .fromTo(cocoLeftCanopyRef.current, { xPercent: -18, yPercent: 12, rotation: -8, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.88, duration: 0.55 }, 0.3)
-        .fromTo(cocoRightCanopyRef.current, { xPercent: 18, yPercent: -16, rotation: 8, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.92, duration: 0.55 }, 0.32);
+        .fromTo(cocoLeftCanopyRef.current, { xPercent: -16, yPercent: 10, rotation: -6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.88, duration: 0.52 }, 0.18)
+        .fromTo(cocoRightCanopyRef.current, { xPercent: 16, yPercent: -14, rotation: 6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.92, duration: 0.52 }, 0.2);
 
-      // Stage C -> Stage D: Coconut centerpiece & tropical typography settle cleanly
-      tl.fromTo(cocoGhostRef.current, { yPercent: 14, opacity: 0 }, { yPercent: 0, opacity: 0.095, duration: 0.48 }, 0.42)
-        .fromTo(cocoVesselRef.current, { yPercent: 20, scale: 0.84, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.42)
-        .fromTo([cocoD1Ref.current, cocoD2Ref.current], { y: 36, rotation: (i: number) => (i === 0 ? -24 : 26), scale: 0.72, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.46, stagger: 0.06, ease: "power3.out" }, 0.5)
-        .fromTo([cocoStoryRef.current, cocoNotesRef.current], { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: "power2.out" }, 0.6);
+      // Stage C -> Stage D: Coconut arrives early (0.18) so tea & coconut overlap seamlessly with zero empty frame
+      tl.fromTo(cocoGhostRef.current, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 0.095, duration: 0.48 }, 0.22)
+        .fromTo(cocoVesselRef.current, { yPercent: 16, scale: 0.88, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.18)
+        .fromTo([cocoD1Ref.current, cocoD2Ref.current], { y: 30, rotation: (i: number) => (i === 0 ? -22 : 24), scale: 0.76, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.46, stagger: 0.05, ease: "power3.out" }, 0.26)
+        .fromTo([cocoStoryRef.current, cocoNotesRef.current], { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: "power2.out" }, 0.36);
 
       // Final short settle buffer (0.98..1.0) so resting at #coconut-experience feels rock-steady
       tl.to({}, { duration: 0.04 }, 0.98);
@@ -439,8 +449,14 @@ export function BeverageShowcase() {
             </a>
             <div className={styles.mastMeta}>
               <h2>The lemon tea collection</h2>
+              <a href="#offers" className={styles.mastLink}>
+                Offers ↓
+              </a>
+              <a href="#franchise" className={styles.mastLink}>
+                Franchise ↓
+              </a>
               <a href="#coconut-experience" className={styles.mastLink}>
-                Coconut water ↓
+                Coconut ↓
               </a>
               <a href="#digital-menu" className={styles.mastLink}>
                 Menu ↓

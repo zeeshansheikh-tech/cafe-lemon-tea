@@ -5,6 +5,8 @@ import { mountJourney } from "./timeline";
 import { ingredients } from "./story";
 import { BeverageShowcase } from "../showcase/BeverageShowcase";
 import { DigitalMenu } from "../sections/DigitalMenu";
+import { OfferSection } from "../sections/OfferSection";
+import { FranchiseSection } from "../sections/FranchiseSection";
 import { OurStory } from "../sections/OurStory";
 import { CafeExperience } from "../sections/CafeExperience";
 import { VisitContact } from "../sections/VisitContact";
@@ -73,6 +75,8 @@ export function Journey({ children }: { children: ReactNode }) {
       </section>
       <BeverageShowcase />
       <DigitalMenu />
+      <OfferSection />
+      <FranchiseSection />
       <OurStory />
       <CafeExperience />
       <VisitContact />
