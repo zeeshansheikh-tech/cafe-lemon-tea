@@ -531,6 +531,9 @@ export function TeaStageCanvas({
       >
         <Canvas
           className={styles.r3fCanvas}
+          // The coconut transition scales the composition in CSS. Resize the drawing
+          // buffer for layout changes only, using its untransformed dimensions.
+          resize={{ scroll: false, offsetSize: true }}
           dpr={isMobile ? [1, 1.5] : [1, 2]}
           frameloop="demand"
           camera={{ position: [0, 1.13, 5.0], fov: 31, near: 0.1, far: 30 }}
