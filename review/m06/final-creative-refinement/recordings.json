@@ -1,0 +1,122 @@
+[
+  {
+    "file": "automatic-seven-tea-loop.mp4",
+    "duration": "00:00:31.53",
+    "dimensions": "1120x700",
+    "decodedFrames": 946
+  },
+  {
+    "file": "coconut-reverse.mp4",
+    "duration": "00:00:02.23",
+    "dimensions": "1120x700",
+    "decodedFrames": 67
+  },
+  {
+    "file": "desktop-drag.mp4",
+    "duration": "00:00:02.33",
+    "dimensions": "1120x700",
+    "decodedFrames": 70
+  },
+  {
+    "file": "desktop-forward.mp4",
+    "duration": "00:00:27.64",
+    "dimensions": "1120x700",
+    "decodedFrames": 829
+  },
+  {
+    "file": "desktop-reverse.mp4",
+    "duration": "00:00:23.03",
+    "dimensions": "1120x700",
+    "decodedFrames": 691
+  },
+  {
+    "file": "manual-arrows.mp4",
+    "duration": "00:00:03.43",
+    "dimensions": "1120x700",
+    "decodedFrames": 103
+  },
+  {
+    "file": "mobile-forward.mp4",
+    "duration": "00:00:24.27",
+    "dimensions": "390x844",
+    "decodedFrames": 728
+  },
+  {
+    "file": "mobile-reverse.mp4",
+    "duration": "00:00:23.07",
+    "dimensions": "390x844",
+    "decodedFrames": 692
+  },
+  {
+    "file": "mobile-swipe.mp4",
+    "duration": "00:00:03.07",
+    "dimensions": "390x844",
+    "decodedFrames": 92
+  },
+  {
+    "file": "rapid-switching.mp4",
+    "duration": "00:00:01.77",
+    "dimensions": "1120x700",
+    "decodedFrames": 53
+  },
+  {
+    "file": "transition-01.mp4",
+    "duration": "00:00:06.80",
+    "dimensions": "1120x700",
+    "decodedFrames": 204
+  },
+  {
+    "file": "transition-02.mp4",
+    "duration": "00:00:02.13",
+    "dimensions": "1120x700",
+    "decodedFrames": 64
+  },
+  {
+    "file": "transition-03.mp4",
+    "duration": "00:00:02.47",
+    "dimensions": "1120x700",
+    "decodedFrames": 74
+  },
+  {
+    "file": "transition-04.mp4",
+    "duration": "00:00:02.27",
+    "dimensions": "1120x700",
+    "decodedFrames": 68
+  },
+  {
+    "file": "transition-05.mp4",
+    "duration": "00:00:02.63",
+    "dimensions": "1120x700",
+    "decodedFrames": 79
+  },
+  {
+    "file": "transition-06.mp4",
+    "duration": "00:00:02.23",
+    "dimensions": "1120x700",
+    "decodedFrames": 67
+  },
+  {
+    "file": "transition-07.mp4",
+    "duration": "00:00:02.53",
+    "dimensions": "1120x700",
+    "decodedFrames": 76
+  },
+  {
+    "file": "transition-08.mp4",
+    "duration": "00:00:02.43",
+    "dimensions": "1120x700",
+    "decodedFrames": 73
+  },
+  {
+    "file": "transition-09.mp4",
+    "duration": "00:00:02.07",
+    "dimensions": "1120x700",
+    "decodedFrames": 62
+  },
+  {
+    "file": "transition-10.mp4",
+    "duration": "00:00:02.07",
+    "dimensions": "1120x700",
+    "decodedFrames": 62
+  }
+]

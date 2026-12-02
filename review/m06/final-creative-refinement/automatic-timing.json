@@ -1,0 +1,30 @@
+[
+  {
+    "id": "green",
+    "intervalMs": null
+  },
+  {
+    "id": "masala",
+    "intervalMs": 4252
+  },
+  {
+    "id": "ginger",
+    "intervalMs": 4320
+  },
+  {
+    "id": "honey",
+    "intervalMs": 4261
+  },
+  {
+    "id": "ice",
+    "intervalMs": 4311
+  },
+  {
+    "id": "special",
+    "intervalMs": 4291
+  },
+  {
+    "id": "classic",
+    "intervalMs": 4307
+  }
+]

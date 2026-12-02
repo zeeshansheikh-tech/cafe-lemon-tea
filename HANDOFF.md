@@ -1,79 +1,53 @@
-## Unified implementation checkpoint
+# Cafe Lemon Tea · Unified M05/M06 handoff · 2 December 2026
 
-Recovered the owner reference priorities and the previous twelve M05 captures in `389c3cf`. Removed the preparation rail and duplicated mastheads, added the transparent navigation and moved playback controls into it. The carousel uses shared responsive grid tracks, side arrows, unified pointer gestures, 3500 ms dwell and 800 ms turns. Added eight scrubbable section boundaries alongside the existing two. Refined glass, liquid, condensation, annual-offer artwork and franchise layout. Production browser verification and final evidence are in progress.
+**Status — PARTIAL, ready for owner visual review.** The eleven-section journey and its controls are implemented. The first forward coconut crossing still has a measurable hitch. The rendered tea and glass retain a more uniform surface and softer ground contact than the photographic references. Full visual acceptance remains open.
 
-# Unified final creative refinement ? recovery
+## Branch and recovery
 
-Fetched and verified local and remote M06 at `8447852`, with twelve modified M05 browser captures left by the interrupted recording run. Preserved those captures as a separate recovery checkpoint. The approved reference pack is local only and excluded from Git and Vercel uploads. The unified brief authorizes further M05/M06 work on this branch.
+The private repository is [maheenexe/cafe-lemon-tea](https://github.com/maheenexe/cafe-lemon-tea). Continue on `feature/m06-expansion-optimization`. The main checkpoint is `832b79c`. M07 requires separate owner authorization.
 
-# M06 Expansion & Optimization Handoff · 01 December 2026
+| Checkpoint | Contents |
+| --- | --- |
+| `8447852` | Original Antigravity M06 remote baseline, following M05 at `9a69cb9`. |
+| `389c3cf` | Recovered twelve interrupted local M05 review captures. Excluded the owner reference pack from Git and Vercel. |
+| `0439185` | Unified showcase layout, preparation, page transitions, offer and franchise changes. |
+| `837ed6d` | Photographic leaf and ice materials and revised coupe optics. |
+| `0865a28` | Responsive overflow, dark-section menu contrast, native modal focus, reduced-motion navigation and stable studio lighting. |
+| `ee9157a` | Final application source. Canvas size follows layout independently of the scroll transform. |
 
-**M06 Special Yearly Offer (`#offers`), Franchise Opportunity (`#franchise`, Option 06), navigation integration, and Coconut transformation optimization complete for owner review on `feature/m06-expansion-optimization`.** Branched cleanly from the verified M05 checkpoint `9a69cb9fe6e60e80834248f60d9ecc99a1cf2482` while preserving `feature/m05-website-completion` (`9a69cb9`) and `main` (`832b79cd30b38e18a37f3f6893712f3437ae1fd6`). Do not merge into `main` without owner authorization. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
+The review commit following the final source checkpoint adds this handoff and the captured evidence. Previous measurements and Antigravity's detailed handoff remain available at `8447852:HANDOFF.md`. The local reference pack remains outside version control, outside public/ and excluded by .vercelignore. The reference readme returned HTTP 404 on the production preview.
 
-## Verified M06 deliverables implemented
+## Experience delivered
 
-- **11-Section Page Sequence (`src/components/journey/Journey.tsx`, `journey.module.css`):**
-  1. Opening Hero (`#home`, `y = 0`)
-  2. Continuous 12-Scene Preparation Journey (pinned scroll timeline)
-  3. 7-Tea 3D Showcase (`#beverage-menu`, `y = 7400` at 1440×900)
-  4. Fresh Coconut Water Transformation & Stage (`#coconut-experience`, `y = 8800`)
-  5. Complete Digital Menu (`#digital-menu`, `y = 9700`)
-  6. **Special Yearly Offer (`#offers`, `y = 11458`)**
-  7. **Franchise Opportunity — Option 06 (`#franchise`, `y = 12247`)**
-  8. Our Story & Philosophy (`#our-story`, `y = 13067`)
-  9. Café Experience (`#cafe-experience`, `y = 13934`)
-  10. Visit Us & Contact (`#visit-us`, `y = 14806`)
-  11. Matte Black Footer (`y = 15303`)
-  - Hardened `.skip` link positioning (`clip-path: inset(50%); transform: translateY(-300%); pointer-events: none`) so direct hash navigation to `/#offers` or `/#franchise` never visually exposes the skip link over top content.
+- The single transparent header exposes the section anchors, Coconut Water, Digital Menu and playback preferences. The preparation bar and its reserved space are gone. A skip link, ambient pause and manual tea selection remain available. All twelve preparation scenes use a reversible 4,700 px scroll span, down 27.7% from 6,500 px. The final two scenes retain warm daylight and the “Health is wealth.” reveal.
+- All seven teas share one state for default autoplay, side buttons, horizontal touch or mouse drag and arrow keys. The menu holds explicit pause and resume. On mobile the title, description, product and three tea notes stack in reading order. The thumbnail rail, counter and bottom playback controls are removed. Coconut Water retains its independent section.
+- At 1440 × 900 the left button ends at x=61.5 and the Lemon Tea line begins at x=100.8. The right button begins at x=1378.5, outside the flavour row ending at x=1297.8. Both buttons intersect the vertical extent of their target text. At 390 × 844 and 360 × 780 both 44 px buttons are centred on the product stage.
+- Vessels, handles, liquid, ice, coupe stem, rims and shaped garnishes rotate in real 3D. The material approach combines closed glass geometry, view-dependent Fresnel highlights, approximate absorption and meniscus shading. The ice and honey glasses add instanced condensation. Photographic detail appears on leaf surfaces, rounded ice and orbiting ingredient planes. The new ice map is a crop of the project's ice-detail.webp. The seven original product photographs provide the WebGL fallback. Classic and Green before, prototype, final and photographic views are retained for comparison.
+- The annual offer retains live HTML pricing, the ₹3,500 annual disclosure, 365-day duration, pass crest and local enquiry. The “approx.” label sits at the lower-right of the zero above the red ribbon. The still shows the full offer cup and saucer above the benefits. The franchise section retains the daylight storefront concept, three-part headline, six benefits, two mobile columns and enquiry. The offer tabletop and storefront images originated in the earlier M06 asset package. Commercial terms, final venue photography and contact details still need client confirmation.
+- Ten reversible boundaries connect the eleven sections. Native scroll drives hero to preparation, preparation to tea, tea to coconut, coconut to menu, menu to offer, offer to franchise, franchise to story, story to café, café to visit and visit to footer. The signature tea, coconut foliage, offer ribbons, storefront, interior photography and closing leaves supply the visual transitions.
 
-- **Special Yearly Offer (`src/components/sections/OfferSection.tsx`, `offer.module.css`):**
-  - Sculpted forest-green and gold `"Just ₹10"` badge with crisp lowercase `"approx."` placed **at the lower-right of the `0` in `₹10`, immediately above the crimson `per day` ribbon** inside the dark green backdrop (no white box or obscured text).
-  - `"Special Yearly Offer"` gold header ribbon, `"1 Year Lemon Tea Pass"` gold-and-green circular crest seal (rendered on both desktop and mobile), `"365 Days of Lemon Tea"` pill banner, factual tagline `"A small price for your daily refreshment."` (medical/immunity/detox/FREE claims omitted per compliance rules), and `"Yearly Plan ₹3,500 | One Cup of Lemon Tea Daily for 365 Days"` lockup.
-  - Deep forest-green footer strip featuring 4 non-medical value pillars (`Tasty & Refreshing`, `One Cup Every Day`, `365 Days of Enjoyment`, `Your Daily Refreshment Ritual`), `Get Your Lemon Tea Pass →` primary CTA, and transparent ₹3,500 annual pass footnote (`~₹9.59/day equivalent across 365 days; demo preview`).
-  - IntersectionObserver pauses CSS steam motion offscreen; `ScrollTrigger` registers before creation and animates subtle `y: 14 -> 0` motion without `opacity: 0` traps on direct `#offers` anchor loads.
+## Production verification
 
-- **Franchise Opportunity — Option 06 (`src/components/sections/FranchiseSection.tsx`, `franchise.module.css`):**
-  - Warm cream editorial left composition (`PARTNER WITH US`, `"Your City. Your Cafe. Your Future."` with yellow underline brushstroke, `"A Growing Cafe Business Opportunity"` gold banner) paired with photorealistic sunlit `"CAFE Lemon Tea"` storefront visualization on desktop right and mobile hero.
-  - 6 non-fabricated positioning cards (`Low Investment`, `High Growth Potential`, `Compact Setup`, `Training & Guidance`, `Marketing Support`, `Ongoing Business Support`) arranged horizontally 6-across on desktop and in a balanced 2×3 grid on narrow mobile viewports, followed by `Partner With Cafe Lemon Tea →` CTA and explicit conceptual/demo disclosure (`Financial terms, investment figures and locations await client confirmation.`).
+- Lint, type generation, TypeScript and the optimized Next.js 16.4.6 build passed after the final source edit. Production preview is [available locally](http://127.0.0.1:3214/).
+- Chrome on Windows with i5-11260H and ANGLE/D3D11 NVIDIA RTX 3050 Laptop GPU. Tested viewports were 1920 × 1080, 1440 × 900, 1366 × 768, 768 × 1024, 390 × 844 and 360 × 780. Horizontal overflow measured zero at all six. The canvas resized from 614 × 720 to 342 × 351 on viewport change and retained 614 × 720 throughout the desktop coconut transformation.
+- Captured all seven teas on desktop and mobile, the twelve numbered preparation states, both walkthrough directions on both layouts, all ten individual boundaries, and the complete automatic loop back to Classic. The forward desktop film joins the ten actual browser clips. Recording frame rates and file durations are separate from the rAF performance samples.
+- The six successive automatic switch intervals measured 4.252–4.320 seconds with 3.5 seconds of configured dwell and an 800 ms turn. Final manual click-to-settled presentation measured 807, 810 and 810 ms. Directional buttons, wraparound, rapid changes, desktop drag, mobile touch swipe, native vertical touch scroll, keyboard selection and selection/pause restoration after reversing from coconut passed.
+- Tested direct beverage and section links, menu opening, Escape, outside dismissal, return focus, offscreen pause, simulated tab visibility, reduced motion, unavailable WebGL and forced context loss. Both enquiry forms validated inputs, prepared their local demo summaries, and restored focus on Escape. Production browser runs reported no unexpected asset or application errors. Mobile interaction used Chrome emulation. Physical phones and Safari/WebKit remain untested.
 
-- **Accessible Offer & Franchise Demo Enquiry Dialog (`src/components/sections/EnquiryDialog.tsx`, `enquiry.module.css`):**
-  - Supports both `offer` (Yearly ₹3,500 Pass enquiry with honest `"no payment or single-cup checkout in demo preview"` notice) and `franchise` (Full name, Phone number, Email, Preferred city, Message inputs with required validation, Escape key close, focus management, and honest local demo summary state `"Client Demo Enquiry Preview Ready"` — no fake backend confirmation or emails sent).
+## Coconut frame pacing
 
-- **Navigation Integration (`OpeningHero.tsx`, `hero.module.css`, `BeverageShowcase.tsx`, `SiteFooter.tsx`):**
-  - Added `#offers` and `#franchise` to the primary hero navigation bar (clean wrapping on narrow screens, zero overflow), showcase utility masthead (`OFFERS`, `FRANCHISE`, `COCONUT`, `MENU`), and matte black footer navigation (`Offers`, `Franchise`).
+Fresh production Chrome pages at 1440 × 900, Green selected, 1,400 px travel with a 1.2-second native-scroll sweep in each direction. Each benchmark recorded three forward/reverse cycles using requestAnimationFrame, independently of the screencast.
 
-## Coconut transformation optimization & benchmark
+| Build and run | First forward mean | First forward p95 | First forward maximum | First reverse mean |
+| --- | ---: | ---: | ---: | ---: |
+| Antigravity baseline | 10.83 ms | 7.10 ms | 201.2 ms | 6.94 ms |
+| Final source, run 1 | 8.05 ms | 7.00 ms | 145.9 ms | 6.94 ms |
+| Final source, run 2 | 8.48 ms | 7.20 ms | 173.3 ms | 6.94 ms |
 
-- **Optimization (`src/components/showcase/BeverageShowcase.tsx`, `CoconutStage.tsx`, `showcase.module.css`):**
-  - Replaced full-viewport expanding `clip-path: circle(...)` + `mix-blend-mode: multiply` layer rasterization (`165vmax`) with a bounded `560x560` GPU compositor scale portal (`.coconutPortal` animating `scale: 0.42 -> 3.6` and opacity), pre-decoded `/beverages/coconut.webp` and canopy layer images during `near` observer warm-up, and overlapped tea exit (`0.06..0.48`) with coconut reveal (`0.18..0.68`) to eliminate the blank intermediate gap.
-- **Measured before vs. after (Production `next start`, Chromium `1440×900`, D3D11 ANGLE, RTX 3050 Laptop GPU):**
-  - **Reverse (Coconut → Tea):** Before `6.90 ms avg / 7.1 ms p95 / 7.1 ms max` (with full-viewport clip-mask raster path) → After `7.12 ms avg / 7.1 ms p95 / 13.9 ms max` (`183` samples, `0` frames over `16.7 ms`), clean gap-free restoration to active tea (`Masala`).
-  - **Intermediate gap (`0.18..0.48`):** Eliminated (`tea exit 0.06..0.48` overlaps `coconut rise 0.18..0.68`).
-  - **Forward (Tea → Coconut):** Before `9.22 ms avg / 180.4 ms max` (`141` samples, `4` > `16.7 ms`) → After `11.46 ms avg / 208.1 ms max` (`114` samples, `4` > `16.7 ms`) due to a single initial `~200 ms` WebGL-to-demand suspension React toggle when crossing `1.5%` scroll, after which composited motion proceeds smoothly.
+Later forward sweeps on both final runs averaged 6.94 ms. CPU sampling on the intermediate build found about 123 ms in WebGLRenderer.setSize. The final source keeps the drawing buffer fixed during the CSS transform and reuses the studio environment. Both final traces still showed a long first frame, with no script attributed to that interval. Its remaining cause is unverified.
 
-## Asset provenance & client-pending items
+## Owner review
 
-- **New M06 WebP assets (generated text-free via workspace `image-generator` and encoded via `sharp`, zero stock watermarks):**
-  - `public/offers/tea-tabletop.webp` (`1600×900`, `84.8 KB`) & `public/offers/tea-tabletop-mobile.webp` (`840×620`, `45.3 KB`)
-  - `public/franchise/storefront-concept.webp` (`1600×900`, `204.8 KB`) & `public/franchise/storefront-mobile.webp` (`900×650`, `139.6 KB`)
-- **Client-pending items preserved honestly:**
-  - Formal ₹3,500 pass redemption rules, T&Cs, and payment onboarding; franchise capital figures, unit economics, store formats, addresses, phone/email contacts, social links, opening hours, and finalized venue photography (conceptual interior & storefront imagery labeled explicitly).
+Start with the [desktop walkthrough](review/m06/final-creative-refinement/desktop-forward.mp4), [mobile walkthrough](review/m06/final-creative-refinement/mobile-forward.mp4), [glass comparison](review/m06/final-creative-refinement/classic-green-comparison.jpg) and [ingredient framing](review/m06/final-creative-refinement/ingredient-framing.jpg). Reverse films, individual boundaries, interface checks, raw timing JSON and decoded video inventories are in [the same directory](review/m06/final-creative-refinement/). The two final timing files are timing-buffer-1.json and timing-buffer-2.json. Earlier timing files capture intermediate revisions.
 
-## Verification & checks run (all after final code edit)
-
-- **Static suite:** `npm run lint` (`eslint . --max-warnings=0`), `npm run typecheck` (`next typegen && tsc --noEmit`), and `npm run build` (`next build`) all exited `0`.
-- **Browser QA (Chrome D3D11 ANGLE against `next start -p 3109`):**
-  - `0` failed assets (`>= 400`), `0` console errors, `0` page errors across desktop, mobile, automatic loop, reduced-motion, and WebGL-blocked scenarios.
-  - **Responsive widths (`1920×1080`, `1440×900`, `1366×768`, `768×1024`, `390×844`, `360×780`):** `overflowX: false` across all viewports; clean direct-hash top landing (`offerTop: 0`, `franchiseTop: 0`) verified.
-  - **Navigation & Modals:** Hero (`#offers`) and footer (`#franchise`) navigation verified; Offer and Franchise CTAs open accessible forms, validate inputs, render honest demo summaries, and dismiss cleanly on `Escape`.
-  - **Reduced Motion & WebGL Fallback:** `#offers` renders cleanly under `prefers-reduced-motion: reduce`; blocking `webgl`/`webgl2` context creation produces `0` page errors with visible headings/fallbacks.
-  - **Unaccelerated 7-Tea Automatic Loop (`review/m06/automatic-all-seven-full-loop.mp4`, `49.33 s` video duration):** Verified real-time progression across all seven varieties back to Classic: `classic (0.01s) -> green (4.29s) -> masala (11.46s) -> ginger (18.58s) -> honey (25.75s) -> ice (32.86s) -> special (39.97s) -> classic (47.12s)`.
-- **M06 review artifacts (`review/m06/`):** `offer-desktop.jpg`, `offer-approx-placement.jpg`, `offer-mobile.jpg`, `franchise-desktop.jpg`, `franchise-mobile.jpg`, `responsive-{1920,1440,1366,768,390,360}-{offers,franchise}.jpg`, `performance-before-after.jpg`, `offer-animation.mp4`, `offer-cta-verification.mp4`, `franchise-animation.mp4`, `franchise-cta-verification.mp4`, `menu-offer-franchise-transition.mp4`, `coconut-forward-optimized.mp4`, `coconut-reverse-optimized.mp4`, `automatic-all-seven-full-loop.mp4`, `complete-desktop-walkthrough.mp4`, `complete-mobile-walkthrough.mp4`.
-- **Untested / hardware caveats:** Real physical iOS/Android hardware and Safari/WebKit were not run locally (mobile tested via Chromium `hasTouch: true` emulation).
-
-## Remaining Codex 3D work, M07 readiness & local preview
-
-- **Remaining optional Codex 3D polish:** Ultra-close photographic micro-detail in the 7 procedural WebGL beverages (dense cold condensation droplets on `Ice`/`Honey`, faceted honeycomb wax texture, high-order refractive caustics inside `Special` cut crystal, and razor-thin white citrus pith rings) remains deferred to Codex per owner boundary; Antigravity did not modify any of the seven procedural 3D tea models during M06.
-- **M07 deployment checklist (awaiting authorization):** Confirm client copy/legal pass (address, hours, contact channels, pass terms, franchise terms), run final preview on target Vercel domain, merge approved feature branch(es) into `main`, and verify Lighthouse / real mobile Safari & Android passes.
-- **Local preview URL:** `http://localhost:3000/` (`HTTP 200`).
-- **Next action:** Owner review of live preview (`http://localhost:3000/`) and `review/m06/` visual/video evidence on `feature/m06-expansion-optimization` before authorizing merge or M07 deployment.
+**Next action — Owner reviews the four linked artifacts and decides whether the remaining glass realism and first-pass coconut hitch are acceptable for the demo.** M07, merging and publication await that decision and separate authorization.

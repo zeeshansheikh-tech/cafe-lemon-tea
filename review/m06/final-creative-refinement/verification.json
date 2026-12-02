@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-02",
+  "sourceCommit": "ee9157a",
+  "buildId": "VYW3IAs2txKDgPL_Ya7pt",
+  "server": "Next.js 16.4.6 production",
+  "checks": {
+    "npm run lint": 0,
+    "npm run typecheck": 0,
+    "npm run build": 0
+  },
+  "browser": "Google Chrome 158.0.8127.38, Windows, ANGLE Direct3D11",
+  "hardware": "Intel Core i5-11260H and NVIDIA RTX 3050 Laptop GPU",
+  "preparationScrollPx": { "baseline": 6500, "final": 4700 },
+  "drawingBufferPx": { "desktopDuringScroll": [614, 720], "afterMobileResize": [342, 351] },
+  "responsiveChecks": "viewport-measurements.json",
+  "desktopArrowBounds": "desktop-arrow-placement.json",
+  "turnTimings": "manual-turn-timing.json",
+  "automaticIntervals": "automatic-timing.json",
+  "recordingInventory": "recordings.json",
+  "coconutBaseline": "timing-before.json",
+  "coconutFinalRuns": ["timing-buffer-1.json", "timing-buffer-2.json"],
+  "exercised": [
+    "Section anchors, digital menu selection, Escape, return focus and outside dismissal",
+    "Keyboard, desk pointer drag, emulated horizontal and vertical touch, rapid changes and wraparound",
+    "Offscreen pause, simulated document visibility change and explicit pause after reverse scroll",
+    "Reduced motion, unavailable WebGL and forced context loss",
+    "Offer and franchise form validation and local enquiry summaries"
+  ],
+  "limitations": [
+    "Residual hitch on the first forward coconut crossing",
+    "Glass, liquid and contact shadows still differ visibly from the photographic targets",
+    "Mobile and tablet viewports were emulated in Chrome. Physical devices and Safari were not tested."
+  ]
+}

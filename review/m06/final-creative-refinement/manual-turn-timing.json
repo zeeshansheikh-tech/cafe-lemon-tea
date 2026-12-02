@@ -1,0 +1,20 @@
+[
+  {
+    "elapsed": 807,
+    "frames": 115,
+    "maxMs": 14,
+    "settled": true
+  },
+  {
+    "elapsed": 810,
+    "frames": 116,
+    "maxMs": 12,
+    "settled": true
+  },
+  {
+    "elapsed": 810,
+    "frames": 116,
+    "maxMs": 9,
+    "settled": true
+  }
+]
