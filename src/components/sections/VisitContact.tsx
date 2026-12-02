@@ -33,6 +33,13 @@ const venueDetails: readonly VenueField[] = [
 export function VisitContact() {
   return (
     <section id="visit-us" className={styles.visitSection} aria-labelledby="visit-us-title">
+      <svg className={styles.sectionCurveTop} viewBox="0 0 1440 76" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H1440V24C1020 70 420 66 0 22V0Z" fill="#1c2f19" />
+      </svg>
+      <svg className={styles.visitMapLines} data-film-layer="visit-map-lines" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-40 160Q320 90 680 210T1480 140M-40 310Q410 240 840 340T1480 280M240 -20V500M760 -20V500M1180 -20V500" stroke="currentColor" strokeWidth="1" fill="none" />
+        <circle cx="760" cy="222" r="96" stroke="currentColor" strokeWidth="0.9" strokeDasharray="4 6" fill="none" />
+      </svg>
       <div className={styles.sectionWrap}>
         <div className={styles.visitHeader} data-film-layer="visit-heading">
           <div>

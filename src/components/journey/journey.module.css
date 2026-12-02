@@ -21,7 +21,9 @@
   width: min(82%, 153cqh);
   aspect-ratio: 16 / 9;
 }
-.camera, .plate { position: absolute; inset: 0; }
+.cameraExit, .camera, .plate { position: absolute; inset: 0; }
+.signatureExit { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.cameraExit, .signatureExit { will-change: transform, opacity; }
 .surround { position: absolute; inset: -100%; background: url("/journey/daylight.webp") center / 100% 100%; opacity: 0; }
 .tabletop { position: absolute; inset: 0; background: url("/journey/tabletop.webp") center / 100% 100%; opacity: 0; }
 .plate {
@@ -100,4 +102,4 @@
   .signature a { margin-top: 1rem; }
 }
 
-@media(max-aspect-ratio:1/1){.caption,.signature{top:max(72px,12%);}}
+@media(max-aspect-ratio:1/1){.caption,.signature{top:max(78px,12.5%);}}

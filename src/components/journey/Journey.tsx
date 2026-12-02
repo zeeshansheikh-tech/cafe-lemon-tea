@@ -38,6 +38,15 @@ export function Journey({ children }: { children: ReactNode }) {
       if (preference.matches || dispose || video.readyState < 2) return;
       track.dataset.enhanced = "true";
       dispose = mountJourney(track, video);
+      const hash = window.location.hash.slice(1);
+      if (hash && hash !== "home") {
+        const target = document.getElementById(hash);
+        if (target) {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+          });
+        }
+      }
     }
     function configure() {
       stop();

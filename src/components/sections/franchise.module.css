@@ -334,8 +334,31 @@
   }
 }
 
+.franDaylightWash {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 28%;
+  background: linear-gradient(180deg, rgba(17, 54, 21, 0.16) 0%, rgba(248, 242, 228, 0.08) 45%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.franBotanicalLeft,
+.franBotanicalRight {
+  position: absolute;
+  top: -10px;
+  width: clamp(135px, 17vw, 290px);
+  aspect-ratio: 1.75;
+  background: url("/hero/sprig.webp") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+  opacity: .56;
+  will-change: transform, opacity;
+}
+.franBotanicalLeft { left: -3%; transform: rotate(18deg); }
+.franBotanicalRight { right: -3%; transform: scaleX(-1) rotate(20deg); }
+
 .headline span {display:block}
-.franchiseInner {padding-top:clamp(80px,10vh,120px)}
+.franchiseInner {padding-top:max(90px,clamp(92px,11.5vh,132px))}
 .heroBand {min-height:clamp(330px,46vh,560px);align-items:center}
 .pillarCard {border-radius:8px;background:#fffcf3f5;box-shadow:0 5px 16px #3f411419}
-@media(max-width:850px){.heroBand{min-height:0}.franchiseInner{padding-top:74px}.headline span{display:inline}.pillarGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:850px){.heroBand{min-height:0}.franchiseInner{padding-top:max(86px,calc(66px + env(safe-area-inset-top)))}.headline span{display:inline}.pillarGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.franBotanicalLeft,.franBotanicalRight{width:118px;opacity:.38}}

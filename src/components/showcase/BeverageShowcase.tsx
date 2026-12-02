@@ -57,6 +57,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
   const controlsRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLElement | null)[]>([]);
   const transitionTl = useRef<gsap.core.Timeline | null>(null);
+  const coconutTlRef = useRef<gsap.core.Timeline | null>(null);
   const coconutProgress = useRef(0);
 
   // Coconut & scroll-transformation refs
@@ -86,6 +87,8 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
   const [holding, setHolding] = useState(false);
   const [transforming, setTransforming] = useState(false);
   const [webglFallback, setWebglFallback] = useState(false);
+  const transformingTimerRef = useRef<number | null>(null);
+  const isTransformingRef = useRef(false);
 
   const handleWebglFallback = useCallback((isFallback: boolean) => {
     setWebglFallback(isFallback);
@@ -169,7 +172,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
     };
   }, []);
 
-  // Prime floating ingredient detail, fallback textures, and Coconut Water transition plates cleanly
+  // Prime floating ingredient detail, fallback textures, and pre-rasterize Coconut GPU layers ahead of scroll
   useEffect(() => {
     if (!near) return;
     const isMobile = matchMedia("(max-width: 700px)").matches;
@@ -177,32 +180,57 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
     const decodeImg = (src: string) => {
       const img = new window.Image();
       img.src = src;
-      img.decode?.().catch(() => {});
+      return img.decode?.().catch(() => {}) ?? Promise.resolve();
     };
     teaCollection.forEach((drink, idx) => {
       const id = window.setTimeout(() => {
-        decodeImg(`/beverages/${drink.id}-detail.webp`);
-        decodeImg(`/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`);
+        void decodeImg(`/beverages/${drink.id}-detail.webp`);
+        void decodeImg(`/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`);
       }, idx * 80);
       timers.push(id);
     });
+    let cancelled = false;
     const cocoTimer = window.setTimeout(() => {
-      decodeImg(`/beverages/coconut${isMobile ? "-mobile" : ""}.webp`);
-      decodeImg("/beverages/coconut-detail.webp");
-      decodeImg("/hero/sprig.webp");
-      decodeImg("/hero/branch.webp");
-    }, 160);
+      Promise.all([
+        decodeImg(`/beverages/coconut${isMobile ? "-mobile" : ""}.webp`),
+        decodeImg("/beverages/coconut-detail.webp"),
+        decodeImg("/hero/sprig.webp"),
+        decodeImg("/hero/branch.webp"),
+      ]).then(() => {
+        const coco = cocoLayerRef.current;
+        const cocoTl = coconutTlRef.current;
+        if (cancelled || !coco || coconutProgress.current > 0.01) return;
+        // Pre-composite Coconut GPU layers, gradients, and 535px glyph atlas invisibly during idle.
+        coco.dataset.prewarm = "true";
+        cocoTl?.progress(0.45);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!cancelled && coconutProgress.current <= 0.01) {
+              cocoTl?.progress(0);
+              delete coco.dataset.prewarm;
+            }
+          });
+        });
+      });
+    }, 120);
     timers.push(cocoTimer);
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
   }, [near]);
 
-  // Automatic 6-second dwell timer (excludes transition time, preserves explicit pause)
+  // Automatic 3.5-second dwell timer (excludes transition time, preserves explicit pause)
   useEffect(() => {
     if (!running) return;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      if (!document.hidden) elapsed.current += now - last;
+      const wrapEl = wrapRef.current;
+      const settledArrival = !wrapEl || wrapEl.dataset.arrival !== "morphing";
+      if (!document.hidden && !isTransformingRef.current && settledArrival) {
+        elapsed.current += now - last;
+      }
       last = now;
       if (elapsed.current >= dwell) {
         elapsed.current = -transitionMs;
@@ -308,31 +336,35 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
 
       // Stage A -> Stage B: Suspend carousel chrome and recede active tea smoothly with continuous overlap
-      tl.to(controlsRef.current, { y: 18, autoAlpha: 0, duration: 0.28 }, 0)
-        .to(slidesWrapRef.current, { y: -22, scale: 0.94, autoAlpha: 0, duration: 0.42 }, 0.06);
+      tl.to(controlsRef.current, { y: 18, opacity: 0, duration: 0.28 }, 0)
+        .to(slidesWrapRef.current, { y: -20, scale: 0.95, opacity: 0, duration: 0.44 }, 0.05);
 
-      // Stage B -> Stage C: GPU compositor-only circular bloom (replaces expensive fullscreen clip-path)
-      tl.fromTo(cocoLayer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.04)
+      // Stage B -> Stage C: GPU pre-warmed pure-opacity fade + dew canopy entrance (avoids visibility-hidden raster stall)
+      tl.fromTo(cocoLayer, { opacity: 0 }, { opacity: 1, duration: 0.16 }, 0.02)
         .fromTo(
           cocoBgRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.52, ease: "power2.inOut" },
-          0.04
+          { opacity: 1, duration: 0.5, ease: "power2.inOut" },
+          0.02
         )
-        .fromTo(cocoLeftCanopyRef.current, { xPercent: -16, yPercent: 10, rotation: -6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.88, duration: 0.52 }, 0.18)
-        .fromTo(cocoRightCanopyRef.current, { xPercent: 16, yPercent: -14, rotation: 6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.92, duration: 0.52 }, 0.2);
+        .fromTo(cocoLeftCanopyRef.current, { xPercent: -16, yPercent: 10, rotation: -6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.88, duration: 0.52 }, 0.14)
+        .fromTo(cocoRightCanopyRef.current, { xPercent: 16, yPercent: -14, rotation: 6, opacity: 0 }, { xPercent: 0, yPercent: 0, rotation: 0, opacity: 0.92, duration: 0.52 }, 0.16);
 
-      // Stage C -> Stage D: Coconut arrives early (0.18) so tea & coconut overlap seamlessly with zero empty frame
-      tl.fromTo(cocoGhostRef.current, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 0.095, duration: 0.48 }, 0.22)
-        .fromTo(cocoVesselRef.current, { yPercent: 16, scale: 0.88, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.18)
-        .fromTo([cocoD1Ref.current, cocoD2Ref.current], { y: 30, rotation: (i: number) => (i === 0 ? -22 : 24), scale: 0.76, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.46, stagger: 0.05, ease: "power3.out" }, 0.26)
-        .fromTo([cocoStoryRef.current, cocoNotesRef.current], { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: "power2.out" }, 0.36);
+      // Stage C -> Stage D: Coconut arrives early (0.14) so tea & coconut overlap seamlessly with zero empty frame
+      tl.fromTo(cocoGhostRef.current, { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 0.095, duration: 0.48 }, 0.2)
+        .fromTo(cocoVesselRef.current, { yPercent: 14, scale: 0.9, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.14)
+        .fromTo([cocoD1Ref.current, cocoD2Ref.current], { y: 28, rotation: (i: number) => (i === 0 ? -22 : 24), scale: 0.78, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.46, stagger: 0.05, ease: "power3.out" }, 0.24)
+        .fromTo([cocoStoryRef.current, cocoNotesRef.current], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: "power2.out" }, 0.34);
 
       // Final short settle buffer (0.98..1.0) so resting at #coconut-experience feels rock-steady
       tl.to({}, { duration: 0.04 }, 0.98);
 
       tl.progress(1).progress(0);
+      coconutTlRef.current = tl;
       let wasTransforming = false;
+      cocoLayer.inert = true;
+      cocoLayer.style.pointerEvents = "none";
+      cocoLayer.setAttribute("aria-hidden", "true");
 
       ScrollTrigger.create({
         trigger: wrapEl,
@@ -345,13 +377,25 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
         animation: tl,
         onUpdate: (self) => {
           coconutProgress.current = self.progress;
+          if (cocoLayer.dataset.prewarm) delete cocoLayer.dataset.prewarm;
           const nowTransforming = self.progress > 0.015;
           if (nowTransforming !== wasTransforming) {
             wasTransforming = nowTransforming;
-            setTransforming(nowTransforming);
+            isTransformingRef.current = nowTransforming;
+            wrapEl.dataset.transforming = String(nowTransforming);
+            if (transformingTimerRef.current !== null) clearTimeout(transformingTimerRef.current);
+            // Defer React state reconciliation off the first raster flush tick.
+            transformingTimerRef.current = window.setTimeout(() => {
+              setTransforming(wasTransforming);
+            }, 60);
           }
           if (nowTransforming && transitionTl.current?.isActive()) {
             transitionTl.current.progress(1);
+          }
+          if (controlsRef.current) {
+            const controlsHidden = self.progress > 0.22;
+            controlsRef.current.inert = controlsHidden;
+            controlsRef.current.style.pointerEvents = controlsHidden ? "none" : "auto";
           }
           if (cocoLayer.getAttribute("aria-hidden") !== String(self.progress < 0.7)) {
             cocoLayer.inert = self.progress < 0.7;
@@ -363,6 +407,9 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
     }, wrapRef);
 
     return () => {
+      if (transformingTimerRef.current !== null) clearTimeout(transformingTimerRef.current);
+      coconutTlRef.current = null;
+      delete cocoLayer.dataset.prewarm;
       cocoLayer.inert = false;
       cocoLayer.removeAttribute("aria-hidden");
       ctx.revert();
@@ -388,12 +435,13 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
           aria-label="Seven lemon tea showcase"
           aria-roledescription="carousel"
           tabIndex={0}
+          data-film-layer="tea-arrival-stage"
           data-active={current.id}
           data-running={running}
           data-visible={visible && tabVisible}
           data-render-mode={webglFallback ? "fallback-2d" : "webgl-3d"}
           onKeyDown={(event) => {
-            if (activeTransform || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (coconutProgress.current > 0.015 || activeTransform || event.altKey || event.ctrlKey || event.metaKey) return;
             if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
               event.preventDefault();
               setHolding(true);
@@ -401,7 +449,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
             }
           }}
           onPointerDown={e => {
-            if (activeTransform || !e.isPrimary || e.button !== 0 || (e.target as Element).closest("button,a")) return;
+            if (coconutProgress.current > 0.015 || activeTransform || !e.isPrimary || e.button !== 0 || (e.target as Element).closest("button,a")) return;
             touch.current = {x:e.clientX, y:e.clientY};
             e.currentTarget.setPointerCapture(e.pointerId);
             setHolding(true);
@@ -411,18 +459,19 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
             const start = touch.current;
             touch.current = null;
             setHolding(false);
-            if (!start || activeTransform || !e.isPrimary) return;
+            if (!start || coconutProgress.current > 0.015 || activeTransform || !e.isPrimary) return;
             const dx = e.clientX - start.x, dy = e.clientY - start.y;
             if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)*1.5) step(dx < 0 ? 1 : -1);
           }}
         >
-          <div className={styles.teaBgBase} aria-hidden="true" />
-          <div
-            ref={wipeBgRef}
-            className={styles.teaBgWipe}
-            style={{ background: current.background }}
-            aria-hidden="true"
-          />
+          <div className={styles.teaBackdropSlot} data-film-layer="tea-arrival-bg" aria-hidden="true">
+            <div className={styles.teaBgBase} />
+            <div
+              ref={wipeBgRef}
+              className={styles.teaBgWipe}
+              style={{ background: current.background }}
+            />
+          </div>
 
 
           <div ref={slidesWrapRef} className={styles.slides} aria-live="off">
@@ -443,36 +492,40 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
                 >
 
                   <div className={styles.story} data-part="story">
-                    <h3><span>{drink.word}</span> <span>Lemon Tea</span></h3>
-                    <p className={styles.lead}>{drink.lead}</p>
-                    <p className={styles.copy}>{drink.copy}</p>
+                    <div data-film-layer="tea-arrival-copy">
+                      <h3><span>{drink.word}</span> <span>Lemon Tea</span></h3>
+                      <p className={styles.lead}>{drink.lead}</p>
+                      <p className={styles.copy}>{drink.copy}</p>
+                    </div>
                   </div>
 
                   <div className={styles.still} aria-hidden="true" />
 
                   <aside className={styles.notes} data-part="notes">
-                    <h4>Know your tea</h4>
-                    <dl>
-                      <div>
-                        <dt>Ingredients</dt>
-                        <dd>{drink.ingredients}</dd>
-                      </div>
-                      <div>
-                        <dt>Flavour profile</dt>
-                        <dd>{drink.flavour}</dd>
-                      </div>
-                      <div>
-                        <dt>Serving style</dt>
-                        <dd>{drink.serving}</dd>
-                      </div>
-                    </dl>
+                    <div data-film-layer="tea-arrival-copy">
+                      <h4>Know your tea</h4>
+                      <dl>
+                        <div>
+                          <dt>Ingredients</dt>
+                          <dd>{drink.ingredients}</dd>
+                        </div>
+                        <div>
+                          <dt>Flavour profile</dt>
+                          <dd>{drink.flavour}</dd>
+                        </div>
+                        <div>
+                          <dt>Serving style</dt>
+                          <dd>{drink.serving}</dd>
+                        </div>
+                      </dl>
+                    </div>
                   </aside>
                 </article>
               );
             })}
 
-            <div className={styles.slideStageOverlay} data-film-layer="tea-arrival" aria-hidden="true">
-              <div className={styles.stageCenterSlot}>
+            <div className={styles.slideStageOverlay} aria-hidden="true">
+              <div className={styles.stageCenterSlot} data-film-layer="tea-arrival-vessel">
                 <TeaStageCanvas
                   items={teaCollection}
                   activeIndex={active}
@@ -486,7 +539,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
                 />
               </div>
             </div>
-            <div ref={controlsRef} className={styles.sideControls} style={chromeStyle}>
+            <div ref={controlsRef} className={styles.sideControls} style={chromeStyle} data-film-layer="tea-arrival-copy">
               <button type="button" aria-label="Previous beverage" onClick={() => step(-1)}>&larr;</button>
               <button type="button" aria-label="Next beverage" onClick={() => step(1)}>&rarr;</button>
             </div>

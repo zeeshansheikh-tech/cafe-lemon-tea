@@ -127,6 +127,7 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
       animation: tl, scrub: true, invalidateOnRefresh: true,
     });
     render();
+    ScrollTrigger.refresh();
   }, track);
 
   let cancelled = false;

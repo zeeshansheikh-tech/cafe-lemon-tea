@@ -51,7 +51,7 @@ function Steam() {
 
 export function OpeningHero() {
   return (
-    <div className={styles.hero} data-viewport>
+    <div className={styles.hero} data-viewport data-film-layer="prep-hold">
 
       <section className={styles.stage} aria-label="Cafe Lemon Tea preparation" data-stage>
         <div className={styles.light} data-layer="daylight" aria-hidden="true" />

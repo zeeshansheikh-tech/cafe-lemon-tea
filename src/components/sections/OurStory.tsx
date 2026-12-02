@@ -42,7 +42,7 @@ export function OurStory() {
               <div className={styles.storyCitrus} data-film-layer="story-citrus">
                 <Image src="/hero/citrus.webp" width={499} height={337} alt="" unoptimized />
               </div>
-              <div className={styles.storyStone}>
+              <div className={styles.storyStone} data-film-layer="story-stone">
                 <Image src="/hero/stone-small.webp" width={800} height={176} alt="" unoptimized />
               </div>
             </div>

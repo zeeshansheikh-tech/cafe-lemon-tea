@@ -12,8 +12,13 @@ export function CafeExperience() {
       id="cafe-experience"
       ref={sectionRef}
       className={styles.cafeSection}
+      data-dark-surface="true"
       aria-labelledby="cafe-experience-title"
     >
+      <svg className={styles.sectionCurveTop} viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H1440V28C1120 74 480 68 0 18V0Z" fill="#f5e8d2" />
+      </svg>
+      <span className={styles.cafeLeafBridge} data-film-layer="cafe-leaf-bridge" aria-hidden="true" />
       <div className={styles.sectionWrap}>
         <div className={styles.cafeLayout} data-film-layer="cafe-room">
           <div className={styles.cafeIntro} data-film-layer="cafe-intro">

@@ -6,16 +6,18 @@ export function Preparation() {
   return (
     <div className={styles.preparation} data-preparation>
       <div className={styles.frame} data-shot="frame" aria-hidden="true">
-        <div className={styles.camera} data-shot="camera">
-          <div className={styles.surround} data-shot="surround">
-            <div className={styles.tabletop} data-shot="tabletop" />
-          </div>
-          <div className={styles.plate} data-shot="plate">
-            <video muted playsInline preload="none" poster="/journey/lemon-study.webp" data-film />
-          </div>
-          <div className={styles.studioGlow} data-shot="glow" />
-          <div className={styles.pot} data-shot="pot">
-            <Image src="/journey/pouring-pot.webp" width={510} height={340} alt="" unoptimized />
+        <div className={styles.cameraExit} data-film-layer="prep-camera">
+          <div className={styles.camera} data-shot="camera">
+            <div className={styles.surround} data-shot="surround">
+              <div className={styles.tabletop} data-shot="tabletop" />
+            </div>
+            <div className={styles.plate} data-shot="plate">
+              <video muted playsInline preload="none" poster="/journey/lemon-study.webp" data-film />
+            </div>
+            <div className={styles.studioGlow} data-shot="glow" />
+            <div className={styles.pot} data-shot="pot">
+              <Image src="/journey/pouring-pot.webp" width={510} height={340} alt="" unoptimized />
+            </div>
           </div>
         </div>
       </div>
@@ -26,9 +28,11 @@ export function Preparation() {
           <p>{copy}</p>
         </div>
       ))}
-      <div className={styles.signature} data-shot="signature" aria-hidden="true">
-        <h2>Health is <em>wealth.</em></h2>
-        <a href="#beverage-menu">Explore the beverage menu <span aria-hidden="true">↓</span></a>
+      <div className={styles.signatureExit} data-film-layer="prep-signature">
+        <div className={styles.signature} data-shot="signature" aria-hidden="true">
+          <h2>Health is <em>wealth.</em></h2>
+          <a href="#beverage-menu">Explore the beverage menu <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
     </div>
   );

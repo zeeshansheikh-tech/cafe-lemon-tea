@@ -1,5 +1,6 @@
 .experienceWrap {
   position: relative;
+  z-index: 3;
   overflow-x: clip;
 }
 
@@ -7,6 +8,11 @@
   position: relative;
   height: 100svh;
   min-height: 580px;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.experienceWrap[data-arrival="settled"] .experiencePin {
   overflow: clip;
 }
 
@@ -36,11 +42,17 @@
 }
 .showcase:focus-visible { outline-offset: -4px; }
 
+.teaBackdropSlot,
 .teaBgBase,
 .teaBgWipe {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.teaBackdropSlot {
+  z-index: 0;
+  overflow: clip;
+  will-change: opacity;
 }
 .teaBgBase {
   z-index: 0;
@@ -212,9 +224,12 @@
   z-index: 6;
   color: var(--color-forest-green);
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
   overflow: clip;
+  will-change: opacity;
+}
+.coconutLayer[data-prewarm="true"] {
+  opacity: 0.001 !important;
 }
 .coconutBg {
   position: absolute;
@@ -223,6 +238,14 @@
   pointer-events: none;
 }
 .coconutPortal { position:absolute; inset:0; background:#c1d6b5; will-change:opacity; }
+.coconutWaterSheen {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 58% at 52% 48%, rgba(255, 251, 240, 0.34) 0%, rgba(203, 224, 189, 0.22) 52%, transparent 78%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 45%, rgba(167, 198, 152, 0.18) 100%);
+  pointer-events: none;
+}
 .coconutSun {
   position: absolute;
   inset: 0;
@@ -420,7 +443,8 @@
 [data-active="special"] .notes dt { color: #664d29; }
 
 /* The story, vessel and tasting notes share their tracks with the canvas and side arrows. */
-.showcase {display:block;min-height:inherit;height:auto;background:var(--paper);user-select:none}
+.showcase {display:block;min-height:inherit;height:auto;background:transparent;user-select:none}
+@media (prefers-reduced-motion: reduce) { .showcase { background: var(--paper); } }
 .experiencePin {min-height:100svh;height:auto}
 .slides {
   --gutter:clamp(72px,7vw,140px);
@@ -450,12 +474,12 @@
 .sideControls button {pointer-events:auto;cursor:pointer;width:clamp(44px,3.3vw,58px);aspect-ratio:1;border:1px solid currentColor;border-radius:50%;color:inherit;background:transparent;font:25px/1 Georgia,serif}
 .sideControls button:hover,.sideControls button:focus-visible {background:#fff9ef7a}
 .sideControls button:last-child {translate:0 1.4em}
-.slides::before,.slides::after {content:"";position:absolute;pointer-events:none;z-index:1;background:url("/hero/sprig.webp") center/contain no-repeat;width:clamp(95px,14vw,240px);aspect-ratio:1.6}
-.slides::before {right:17%;top:-5%;transform:rotate(170deg)}
-.slides::after {left:-5%;bottom:-4%;transform:rotate(27deg);filter:blur(2px);opacity:.72}
-.coconutInner {grid-template-rows:1fr auto;padding-top:68px}
+.teaBackdropSlot::before,.teaBackdropSlot::after {content:"";position:absolute;pointer-events:none;z-index:1;background:url("/hero/sprig.webp") center/contain no-repeat;width:clamp(95px,14vw,240px);aspect-ratio:1.6}
+.teaBackdropSlot::before {right:17%;top:-5%;transform:rotate(170deg)}
+.teaBackdropSlot::after {left:-5%;bottom:-4%;transform:rotate(27deg);filter:blur(2px);opacity:.72}
+.coconutInner {grid-template-rows:1fr auto;padding-top:max(78px,calc(62px + env(safe-area-inset-top)))}
 @media(max-width:850px){
-  .slides {--gutter:clamp(20px,6.2vw,52px);grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:center;min-height:100svh;padding:70px var(--gutter) 24px}
+  .slides {--gutter:clamp(20px,6.2vw,52px);grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:center;min-height:100svh;padding:max(82px,calc(64px + env(safe-area-inset-top))) var(--gutter) 24px}
   .slide,.slideStageOverlay {grid-template-rows:subgrid;grid-template-columns:subgrid}
   .slide .story {grid-area:1/1;max-width:100%;padding-bottom:4px}
   .slide .story h3 {font-size:clamp(38px,9.2vw,70px);margin:0 0 3px}
@@ -471,7 +495,7 @@
   .notes dl {display:block}
   .notes dl > div {padding:6px 0 6px 36px}
   .notes dd {font-size:clamp(14px,3.6vw,18px)}
-  .slides::before,.slides::after {display:none}
+  .teaBackdropSlot::before,.teaBackdropSlot::after {display:none}
 }
 @media(prefers-reduced-motion:reduce){.experiencePin{height:auto}.coconutAnchor{top:auto;bottom:100svh}}
 

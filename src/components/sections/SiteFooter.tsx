@@ -15,7 +15,11 @@ const footerLinks = [
 
 export function SiteFooter() {
   return (
-    <footer id="site-footer" className={styles.footer} aria-label="Site footer">
+    <footer id="site-footer" className={styles.footer} data-dark-surface="true" aria-label="Site footer">
+      <svg className={styles.footerWave} viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H1440V22C1060 64 420 58 0 16V0Z" fill="#f5e8d2" />
+      </svg>
+      <span data-film-layer="footer-leaf-left" className={styles.footerLeafLeft} aria-hidden="true" />
       <span data-film-layer="footer-leaf" className={styles.footerLeaf} aria-hidden="true" />
       <div className={styles.sectionWrap}>
         <div className={styles.footerTop} data-film-layer="footer-type">

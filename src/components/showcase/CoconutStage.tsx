@@ -40,12 +40,13 @@ export function CoconutStage({
     >
       <div className={styles.coconutBg} aria-hidden="true">
         <div ref={bgRef} className={styles.coconutPortal} />
+        <div className={styles.coconutWaterSheen} />
         <div className={styles.coconutSun} />
         <div ref={canopyLeftRef} className={styles.canopyLeft}>
-          <Image src="/hero/sprig.webp" width={523} height={295} alt="" unoptimized />
+          <Image src="/hero/sprig.webp" width={523} height={295} alt="" loading="eager" decoding="sync" unoptimized />
         </div>
         <div ref={canopyRightRef} className={styles.canopyRight}>
-          <Image src="/hero/branch.webp" width={706} height={303} alt="" unoptimized />
+          <Image src="/hero/branch.webp" width={706} height={303} alt="" loading="eager" decoding="sync" unoptimized />
         </div>
       </div>
 
@@ -76,6 +77,8 @@ export function CoconutStage({
               width={150}
               height={150}
               alt=""
+              loading="eager"
+              decoding="sync"
               unoptimized
             />
             <Image
@@ -85,6 +88,8 @@ export function CoconutStage({
               width={120}
               height={120}
               alt=""
+              loading="eager"
+              decoding="sync"
               unoptimized
             />
             <div ref={vesselRef} className={styles.coconutVessel}>
@@ -95,6 +100,8 @@ export function CoconutStage({
                   alt={coconutDrink.name}
                   width={640}
                   height={640}
+                  loading="eager"
+                  decoding="sync"
                   unoptimized
                 />
               </picture>

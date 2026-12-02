@@ -17,6 +17,8 @@ function scrollToDrink(drink: Beverage) {
 export function DigitalMenu() {
   return (
     <section id="digital-menu" className={styles.menuSection} aria-labelledby="digital-menu-title">
+      <span className={styles.menuLeafLeft} data-film-layer="menu-leaf-left" aria-hidden="true" />
+      <span className={styles.menuLeafRight} data-film-layer="menu-leaf-right" aria-hidden="true" />
       <div className={styles.sectionWrap}>
         <header className={styles.menuHeader} data-film-layer="menu-heading">
           <div>
@@ -28,6 +30,7 @@ export function DigitalMenu() {
             Confirmed café pricing and seasonal quantities are finalised in store.
           </p>
         </header>
+        <div className={styles.menuHeaderRule} data-film-layer="menu-rule" aria-hidden="true" />
 
         <div className={styles.menuCategories} data-film-layer="menu-list">
           {menuCategories.map((category) => (

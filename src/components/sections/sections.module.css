@@ -1,9 +1,21 @@
 .sectionWrap {
   --display: "Instrument Serif", Georgia, serif;
   --edge: clamp(22px, 5vw, 108px);
+  position: relative;
+  z-index: 2;
   max-width: 1680px;
   margin-inline: auto;
   padding-inline: var(--edge);
+}
+
+.sectionCurveTop,
+.footerWave {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: clamp(32px, 4.4vw, 66px);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .eyebrow {
@@ -25,18 +37,38 @@
 /* 07. Complete Digital Menu */
 .menuSection {
   position: relative;
-  background: linear-gradient(180deg, #dce5d3 0%, #eff0e5 4%, var(--color-ivory-white) 9.5%);
+  overflow: clip;
+  background: linear-gradient(180deg, #c1d6b5 0%, #dce5d3 4.5%, #eff0e5 10%, var(--color-ivory-white) 16%);
   color: var(--color-forest-green);
-  padding-block: clamp(72px, 10svh, 136px);
+  padding-block: max(88px, clamp(86px, 11.5svh, 144px)) clamp(72px, 10svh, 136px);
 }
+.menuLeafLeft,
+.menuLeafRight {
+  position: absolute;
+  top: -12px;
+  width: clamp(130px, 16vw, 270px);
+  aspect-ratio: 1.7;
+  background: url("/hero/sprig.webp") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 1;
+  opacity: .42;
+  will-change: transform, opacity;
+}
+.menuLeafLeft { left: -3%; transform: rotate(22deg); }
+.menuLeafRight { right: -3%; transform: scaleX(-1) rotate(18deg); }
 .menuHeader {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: 24px 48px;
-  padding-bottom: clamp(32px, 5svh, 58px);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+  padding-bottom: clamp(28px, 4.4svh, 52px);
+}
+.menuHeaderRule {
+  height: 1px;
+  width: 100%;
+  background: color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+  transform-origin: left center;
 }
 .menuHeader h2,
 .storyText h2,
@@ -145,9 +177,11 @@
 
 /* 08. Our Story */
 .storySection {
+  position: relative;
+  overflow-x: clip;
   background: linear-gradient(180deg, #f5ebd5 0%, var(--color-warm-cream) 16%);
   color: var(--color-forest-green);
-  padding-block: clamp(72px, 10svh, 136px);
+  padding-block: max(88px, clamp(84px, 11svh, 140px)) clamp(78px, 10.5svh, 136px);
 }
 .storyGrid {
   display: grid;
@@ -225,10 +259,24 @@
 
 /* 09. Café Experience */
 .cafeSection {
-  overflow-x: clip;
+  position: relative;
+  overflow: clip;
   background: linear-gradient(180deg, #1a2d17 0%, var(--color-forest-green) 16%, #1c2f19 100%);
   color: var(--color-ivory-white);
-  padding-block: clamp(76px, 11svh, 144px);
+  padding-block: max(96px, clamp(94px, 13svh, 156px)) clamp(86px, 12svh, 148px);
+}
+.cafeLeafBridge {
+  position: absolute;
+  top: clamp(6px, 2vw, 24px);
+  right: -4%;
+  width: clamp(130px, 18vw, 310px);
+  aspect-ratio: 1.75;
+  background: url("/hero/sprig.webp") center / contain no-repeat;
+  opacity: .22;
+  pointer-events: none;
+  z-index: 1;
+  transform: rotate(168deg);
+  will-change: transform, opacity;
 }
 .cafeLayout {
   display: grid;
@@ -279,9 +327,21 @@
 
 /* 10. Visit Us & Contact */
 .visitSection {
+  position: relative;
+  overflow: clip;
   background: var(--color-warm-cream);
   color: var(--color-forest-green);
-  padding-block: clamp(72px, 10svh, 132px);
+  padding-block: max(96px, clamp(92px, 12.5svh, 150px)) clamp(82px, 11svh, 136px);
+}
+.visitMapLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--color-forest-green) 18%, transparent);
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
 }
 .visitHeader {
   display: flex;
@@ -328,8 +388,7 @@
 .footer {
   background: var(--color-matte-black);
   color: var(--color-ivory-white);
-  padding-block: clamp(56px, 8svh, 96px) clamp(32px, 5svh, 52px);
-  border-top: 1px solid #2e291f;
+  padding-block: clamp(78px, 10.5svh, 118px) clamp(32px, 5svh, 52px);
 }
 .footerTop {
   display: flex;
@@ -430,4 +489,5 @@
 }
 
 .footer {position:relative;overflow:clip}
-.footerLeaf {pointer-events:none;position:absolute;bottom:-8%;right:-5%;width:clamp(140px,23vw,400px);aspect-ratio:2;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.26}
+.footerLeafLeft {pointer-events:none;position:absolute;top:12%;left:-5%;width:clamp(110px,15vw,250px);aspect-ratio:1.9;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.16;transform:rotate(24deg);will-change:transform,opacity}
+.footerLeaf {pointer-events:none;position:absolute;bottom:-8%;right:-5%;width:clamp(140px,23vw,400px);aspect-ratio:2;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.26;will-change:transform,opacity}

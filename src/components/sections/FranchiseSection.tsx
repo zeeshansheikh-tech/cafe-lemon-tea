@@ -113,6 +113,11 @@ export function FranchiseSection() {
       className={styles.franchiseSection}
       aria-labelledby="franchise-heading"
     >
+      {/* Coordinated Offer-to-Franchise botanical doorway foliage & daylight reveal */}
+      <div className={styles.franDaylightWash} data-film-layer="fran-wash" aria-hidden="true" />
+      <span className={styles.franBotanicalLeft} data-film-layer="fran-botanical-l" aria-hidden="true" />
+      <span className={styles.franBotanicalRight} data-film-layer="fran-botanical-r" aria-hidden="true" />
+
       {/* Desktop full-bleed architectural sunlit courtyard visualization */}
       <div className={styles.desktopBackdrop} data-film-layer="storefront" aria-hidden="true">
         <Image

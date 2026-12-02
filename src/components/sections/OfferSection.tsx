@@ -86,6 +86,7 @@ export function OfferSection() {
     >
       {/* Desktop full-bleed photorealistic studio backdrop with text-free right teacup composition */}
       <div className={styles.offerStage}>
+      <div className={styles.offerGoldenSheen} data-film-layer="offer-sheen" aria-hidden="true" />
       <div className={styles.desktopBackdrop} data-film-layer="offer-light" aria-hidden="true">
         <Image
           src="/offers/tea-tabletop.webp"
@@ -160,7 +161,7 @@ export function OfferSection() {
               </p>
 
               {/* Mobile responsive photorealistic cup panel between copy & Yearly Plan pill */}
-              <figure className={styles.mobileCupCard}>
+              <figure className={styles.mobileCupCard} data-film-layer="offer-light">
                 <Image
                   src="/offers/tea-tabletop-mobile.webp"
                   alt="Steaming clear glass cup of golden lemon tea with fresh mint and sliced lemon on a sunlit wooden table"
@@ -172,7 +173,7 @@ export function OfferSection() {
                 <div className={styles.mobileSteam} aria-hidden="true" />
               </figure>
 
-              <div className={styles.planPill}>
+              <div className={styles.planPill} data-film-layer="offer-plan">
                 <div className={styles.planCost}>
                   <span>Yearly Plan</span>
                   <strong>₹3,500</strong>
@@ -204,7 +205,7 @@ export function OfferSection() {
 
       {/* Sweeping Forest-Green Wave Footer Strip */}
       </div>
-      <div className={styles.benefitBand}>
+      <div className={styles.benefitBand} data-dark-surface="true">
         <svg className={styles.waveDivider} viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 32C280 58 620 44 960 20C1190 4 1340 2 1440 8V72H0V32Z" fill="#113615" />
           <path d="M0 32C280 58 620 44 960 20C1190 4 1340 2 1440 8" stroke="#E5B83B" strokeOpacity="0.45" strokeWidth="2.5" fill="none" />

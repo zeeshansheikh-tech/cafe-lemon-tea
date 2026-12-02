@@ -592,8 +592,20 @@
 
 .offerStage {position:relative;isolation:isolate}
 .offerStage .desktopBackdrop {inset:0;overflow:hidden}
+.offerGoldenSheen {
+  position: absolute;
+  inset: -4% 0 auto;
+  height: 52%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 72% 65% at 32% 18%, rgba(255, 226, 94, 0.34) 0%, rgba(244, 198, 56, 0.14) 54%, transparent 78%),
+    linear-gradient(108deg, rgba(255, 213, 0, 0.18) 0%, rgba(255, 240, 175, 0.24) 48%, transparent 82%);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
 .desktopBgImg {object-position:right bottom}
-.offerInner {padding-top:clamp(78px,10vh,125px)}
+.offerInner {padding-top:max(90px,clamp(92px,11.5vh,136px))}
 .goldRibbon {border-radius:50% 50% 9% 9% / 28% 28% 16% 16%;border-color:#ab760c;background:linear-gradient(165deg,#fff0a0,#ecaf24 49%,#fdd45f 76%,#ffe7a0);box-shadow:inset 0 2px #fff5bc,inset 0 -3px #a86e123d,0 5px 8px #593e162c}
 .goldRibbon::before,.goldRibbon::after,.redRibbon::before,.redRibbon::after {content:"";position:absolute;z-index:-1;top:24%;left:-15%;width:25%;height:95%;background:linear-gradient(90deg,#ad740c,#edd070);clip-path:polygon(0 0,100% 10%,100% 100%,0 95%,20% 50%)}
 .goldRibbon::after,.redRibbon::after {left:auto;right:-15%;transform:scaleX(-1)}
@@ -602,4 +614,4 @@
 .mainPrice {color:#ffcf33;text-shadow:0 1px #fff0a2,0 2px #f3bd2a,0 3px #ae7916,0 5px #684708,0 9px 12px #112704}
 .approxText {left:calc(100% + 2px);bottom:0;color:#fff8df;text-shadow:0 1px 1px #283019}
 @media(min-width:851px){.benefitBand{margin-top:0}.offerStage{padding-bottom:22px}}
-@media(max-width:850px){.offerInner{padding-top:74px}}
+@media(max-width:850px){.offerInner{padding-top:max(86px,calc(66px + env(safe-area-inset-top)))}}
