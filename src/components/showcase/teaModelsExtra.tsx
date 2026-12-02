@@ -498,6 +498,8 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
       innerWarmth: 0.12,
     });
 
+    iceMat.map = textures.iceInclusions;
+
     return {
       glassGeom,
       liquidGlazeGeom,
@@ -506,7 +508,7 @@ export function IceTeaModel({ textures }: TeaVariantProps) {
       iceGeom,
       iceMat,
     };
-  }, [textures.glassLight, textures.transmittedLight, textures.condensationBump]);
+  }, [textures.iceInclusions, textures.glassLight, textures.transmittedLight, textures.condensationBump]);
 
   useEffect(() => {
     return () => {
@@ -662,8 +664,8 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
 
     const glassMat = createCrystalGlassMaterial(textures.glassLight, {
       bumpMap: textures.crystalBump,
-      bumpScale: .016,
-      solidity: .14,
+      bumpScale: .024,
+      solidity: .10,
       roughness: 0.03,
       tint: "#fff3d6",
       innerWarmth: 0.12,
@@ -674,7 +676,7 @@ export function SpecialTeaModel({ textures }: TeaVariantProps) {
       roughness: 0.025,
       solidity: 0.25,
       tint: "#ffecc4",
-      innerWarmth: 0.48,
+      innerWarmth: 0.29,
     });
     const liquid = makeTeaLiquidMaterials({
       lightMap: textures.transmittedLight, swatch: 6,

@@ -5,9 +5,10 @@ export type TeaTextureSet = {
   transmittedLight: THREE.Texture;
   glassLight: THREE.Texture;
   lemonRind: THREE.CanvasTexture;
-  mintLeaf: THREE.CanvasTexture;
+  mintLeaf: THREE.Texture;
   steepedLemon: THREE.Texture;
-  greenLeaf: THREE.CanvasTexture;
+  greenLeaf: THREE.Texture;
+  iceInclusions: THREE.Texture;
   hammeredBump: THREE.CanvasTexture;
   crystalBump: THREE.CanvasTexture;
   condensationBump: THREE.CanvasTexture;
@@ -186,142 +187,6 @@ function makeGrainTexture(base: string, streak: string, bands: number): THREE.Ca
   return tex;
 }
 
-function makeMintLeafTexture(): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.clearRect(0, 0, 512, 512);
-
-  // Sculpted serrated botanical mint silhouette with clean smooth anti-aliased alpha
-  ctx.save();
-  ctx.beginPath();
-  const steps = 160;
-  const cx = 256;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const y = 492 - t * 462;
-    const baseW = Math.sin(Math.pow(t, 0.7) * Math.PI) * 204;
-    const tooth = t > 0.1 && t < 0.94 ? Math.sin(t * Math.PI * 18) * 14 * Math.sin(t * Math.PI) : 0;
-    const x = cx + Math.max(2, baseW + tooth);
-    if (i === 0) ctx.moveTo(cx, y);
-    else ctx.lineTo(x, y);
-  }
-  for (let i = steps; i >= 0; i--) {
-    const t = i / steps;
-    const y = 492 - t * 462;
-    const baseW = Math.sin(Math.pow(t, 0.7) * Math.PI) * 204;
-    const tooth = t > 0.1 && t < 0.94 ? Math.sin(t * Math.PI * 18) * 14 * Math.sin(t * Math.PI) : 0;
-    ctx.lineTo(cx - Math.max(2, baseW + tooth), y);
-  }
-  ctx.closePath();
-  ctx.clip();
-
-  const body = ctx.createLinearGradient(120, 460, 390, 52);
-  body.addColorStop(0, "#245418");
-  body.addColorStop(0.45, "#3e7d26");
-  body.addColorStop(0.82, "#599b31");
-  body.addColorStop(1, "#72b43b");
-  ctx.fillStyle = body;
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Subtle sunlit sheen toward upper left blade
-  const sheen = ctx.createRadialGradient(204, 190, 12, 230, 220, 175);
-  sheen.addColorStop(0, "rgba(182, 226, 98, 0.34)");
-  sheen.addColorStop(1, "rgba(182, 226, 98, 0)");
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Organic lateral vein relief + midrib
-  ctx.lineCap = "round";
-  for (const side of [-1, 1]) {
-    for (let v = 1; v <= 7; v++) {
-      const vt = v / 8.5;
-      const y0 = 468 - vt * 395;
-      const span = Math.sin(Math.pow(vt, 0.75) * Math.PI) * 126;
-      ctx.strokeStyle = "rgba(164, 212, 92, 0.36)";
-      ctx.lineWidth = 3.2 - vt * 1.4;
-      ctx.beginPath();
-      ctx.moveTo(cx, y0);
-      ctx.quadraticCurveTo(cx + side * span * 0.56, y0 - 18, cx + side * span * 0.92, y0 - 54);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(24, 58, 16, 0.25)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(cx, y0 + 2);
-      ctx.quadraticCurveTo(cx + side * span * 0.56, y0 - 15, cx + side * span * 0.92, y0 - 51);
-      ctx.stroke();
-    }
-  }
-  const rib = ctx.createLinearGradient(0, 480, 0, 44);
-  rib.addColorStop(0, "#75a846");
-  rib.addColorStop(1, "#a7d26a");
-  ctx.strokeStyle = rib;
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(cx, 484);
-  ctx.quadraticCurveTo(cx + 3, 260, cx, 50);
-  ctx.stroke();
-  ctx.restore();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
-function makeGreenTeaLeafTexture(): THREE.CanvasTexture {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  ctx.clearRect(0, 0, 512, 512);
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(256, 496);
-  ctx.bezierCurveTo(458, 396, 472, 186, 256, 16);
-  ctx.bezierCurveTo(40, 186, 54, 396, 256, 496);
-  ctx.closePath();
-  ctx.clip();
-
-  const blade = ctx.createLinearGradient(88, 484, 412, 30);
-  blade.addColorStop(0, "#3b6e16");
-  blade.addColorStop(0.5, "#609924");
-  blade.addColorStop(1, "#90c638");
-  ctx.fillStyle = blade;
-  ctx.fillRect(0, 0, 512, 512);
-
-  const highlight = ctx.createLinearGradient(72, 240, 290, 220);
-  highlight.addColorStop(0, "rgba(218, 244, 148, 0)");
-  highlight.addColorStop(0.55, "rgba(218, 244, 148, 0.28)");
-  highlight.addColorStop(1, "rgba(24, 54, 10, 0.16)");
-  ctx.fillStyle = highlight;
-  ctx.fillRect(0, 0, 512, 512);
-
-  ctx.lineCap = "round";
-  for (const side of [-1, 1]) {
-    for (let v = 1; v <= 8; v++) {
-      const vt = v / 9.2;
-      const y0 = 476 - vt * 416;
-      const w = Math.sin(Math.pow(vt, 0.76) * Math.PI) * 166;
-      ctx.strokeStyle = "rgba(182, 222, 92, 0.36)";
-      ctx.lineWidth = 3.1 - vt * 1.2;
-      ctx.beginPath();
-      ctx.moveTo(256, y0);
-      ctx.quadraticCurveTo(256 + side * w * 0.62, y0 - 22, 256 + side * w * 0.9, y0 - 66);
-      ctx.stroke();
-    }
-  }
-  ctx.strokeStyle = "rgba(196, 232, 114, 0.76)";
-  ctx.lineWidth = 4.5;
-  ctx.beginPath();
-  ctx.moveTo(256, 488);
-  ctx.quadraticCurveTo(258, 256, 256, 30);
-  ctx.stroke();
-  ctx.restore();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
 function makeBarkBumpTexture(): THREE.CanvasTexture {
   const { canvas, ctx } = makeCanvas(256, 256);
   ctx.fillStyle = "#808080";
@@ -382,8 +247,9 @@ export function acquireTeaTextures(): TeaTextureSet {
     glassLight: loadColor("glass-light"),
     lemonRind: makeLemonRindTexture(),
     steepedLemon: loadColor("steeped-lemon"),
-    mintLeaf: makeMintLeafTexture(),
-    greenLeaf: makeGreenTeaLeafTexture(),
+    mintLeaf: loadColor("mint-leaf"),
+    greenLeaf: loadColor("tea-leaf"),
+    iceInclusions: loadColor("ice-inclusions"),
     hammeredBump: makeHammeredBumpTexture(),
     crystalBump: makeCrystalBumpTexture(),
     condensationBump: makeCondensationBumpTexture(),

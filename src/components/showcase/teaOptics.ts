@@ -68,6 +68,12 @@ export function createCrystalGlassMaterial(lightMap: THREE.Texture, {
       float edge = smoothstep(.48,.96,1.-cosine);
       outgoingLight = mix(outgoingLight,crystal,clamp(solidity + edge*.92,0.,1.));
       diffuseColor.a = mix(diffuseColor.a,.65+.28*fresnel,solidity);
+      #ifdef USE_MAP
+        // Trapped air and fine fissures scatter light within the rounded ice faces.
+        float frost = smoothstep(.35,.85,diffuseColor.g);
+        outgoingLight = mix(outgoingLight, vec3(.95,.83,.65), .36*frost);
+        diffuseColor.a = clamp(diffuseColor.a+.28*frost,.14,.86);
+      #endif
       #include <opaque_fragment>
     `);
   };
