@@ -225,6 +225,7 @@
 
 /* 09. Café Experience */
 .cafeSection {
+  overflow-x: clip;
   background: linear-gradient(180deg, #1a2d17 0%, var(--color-forest-green) 16%, #1c2f19 100%);
   color: var(--color-ivory-white);
   padding-block: clamp(76px, 11svh, 144px);

@@ -5,12 +5,13 @@ import { fullCatalog, menuCategories, type Beverage } from "../showcase/collecti
 import styles from "./sections.module.css";
 
 function scrollToDrink(drink: Beverage) {
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
   if (drink.category === "coconut-water") {
-    document.getElementById("coconut-experience")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("coconut-experience")?.scrollIntoView({ behavior });
     return;
   }
   window.dispatchEvent(new CustomEvent("cafe:select-tea", { detail: drink.id }));
-  document.getElementById("beverage-menu")?.scrollIntoView({ behavior: "smooth" });
+  document.getElementById("beverage-menu")?.scrollIntoView({ behavior });
 }
 
 export function DigitalMenu() {

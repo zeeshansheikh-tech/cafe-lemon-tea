@@ -5,8 +5,8 @@
 .toggle {justify-content:center;padding:0 9px;font:500 16px Georgia,serif;cursor:pointer}
 .toggle i {width:19px;height:13px;border-block:1.6px solid;position:relative}
 .toggle i::after {content:"";position:absolute;left:0;right:0;top:4px;border-top:1.6px solid}
-.header[data-section=footer] {color:#fff9ef}
-.header[data-section=footer] :is(.toggle,.brand) {text-shadow:0 1px 4px #142214}
+.header:is([data-section=cafe-experience],[data-section=footer]) {color:#fff9ef}
+.header:is([data-section=cafe-experience],[data-section=footer]) :is(.toggle,.brand) {text-shadow:0 1px 4px #142214}
 .panel {position:fixed;inset:clamp(62px,9vh,90px) clamp(14px,4vw,68px) auto auto;margin:0;width:min(295px,90vw);max-height:78dvh;overflow:auto;padding:16px 24px;color:#243d20;background:#fff9ef;border:1px solid #b6ad8b;box-shadow:0 14px 40px #14291626;pointer-events:auto}
 .panel a,.preferences button {display:flex;align-items:center;width:100%;min-height:44px;text-align:left}
 .panel a {font:24px/1.1 "Instrument Serif",Georgia,serif;border-bottom:1px solid #243d2026}

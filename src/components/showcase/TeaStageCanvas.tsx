@@ -4,7 +4,7 @@ import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { gsap } from "gsap";
 import Image from "next/image";
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { productArt, type Beverage } from "./collection";
 import { ClassicTeaModel, GreenTeaModel, type TeaVariantProps } from "./teaModels";
@@ -127,6 +127,28 @@ function SatelliteIngredient({
     </group>
   );
 }
+
+// The one-frame environment captures six cube faces whenever its children change.
+// Keep those children stable through carousel selections and scroll visibility updates.
+const StudioLighting = memo(function StudioLighting() {
+  return (
+    <>
+      <ambientLight intensity={0.25} color="#fff9ee" />
+      <directionalLight position={[3.6, 5.2, 4.4]} intensity={1.75} color="#fff5e0" />
+      <directionalLight position={[-4.2, 2.1, 3.0]} intensity={0.54} color="#f5f8ff" />
+      <spotLight position={[0.2, 1.4, -4.8]} angle={0.62} penumbra={0.85} intensity={2.4} color="#ffd482" />
+
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={3.4} color="#fff7e2" position={[-6, 1.6, 3.8]} scale={[2.6, 8.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={4.0} color="#ffffff" position={[6, 1.8, 3.4]} scale={[1.15, 8.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.8} color="#fffaf0" position={[3.2, 5.8, -3.2]} scale={[3.2, 2.2, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={3.6} color="#ffe39f" position={[0, 1.8, -6]} scale={[6.5, 5.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[-4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
+      </Environment>
+    </>
+  );
+});
 
 function TeaSceneRig({
   items,
@@ -366,19 +388,7 @@ function TeaSceneRig({
 
   return (
     <>
-      <ambientLight intensity={0.25} color="#fff9ee" />
-      <directionalLight position={[3.6, 5.2, 4.4]} intensity={1.75} color="#fff5e0" />
-      <directionalLight position={[-4.2, 2.1, 3.0]} intensity={0.54} color="#f5f8ff" />
-      <spotLight position={[0.2, 1.4, -4.8]} angle={0.62} penumbra={0.85} intensity={2.4} color="#ffd482" />
-
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={3.4} color="#fff7e2" position={[-6, 1.6, 3.8]} scale={[2.6, 8.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={4.0} color="#ffffff" position={[6, 1.8, 3.4]} scale={[1.15, 8.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.8} color="#fffaf0" position={[3.2, 5.8, -3.2]} scale={[3.2, 2.2, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={3.6} color="#ffe39f" position={[0, 1.8, -6]} scale={[6.5, 5.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[-4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={0.04} color="#1e150b" position={[4.5, -1.5, 3.8]} scale={[3, 7, 1]} target={[0, 0, 0]} />
-      </Environment>
+      <StudioLighting />
 
       {/* Studio Ground Contact Shadow */}
       <mesh position={[0, -0.80 * heroScale, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>

@@ -66,7 +66,7 @@ function validateForm(mode: EnquiryMode, values: FormValues): Partial<Record<key
 
 export function EnquiryDialog({ open, mode, onClose }: EnquiryDialogProps) {
   const headingId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
@@ -76,24 +76,16 @@ export function EnquiryDialog({ open, mode, onClose }: EnquiryDialogProps) {
   const copy = MODE_COPY[mode];
 
   useEffect(() => {
-    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const rafId = requestAnimationFrame(() => {
-      firstFieldRef.current?.focus();
-    });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
+    dialog.showModal();
+    firstFieldRef.current?.focus({ preventScroll: true });
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("keydown", onKeyDown);
-      prevFocus?.focus();
+      dialog.close();
+      prevFocus?.focus({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -116,20 +108,19 @@ export function EnquiryDialog({ open, mode, onClose }: EnquiryDialogProps) {
   }
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className={styles.backdrop}
-      role="presentation"
+      aria-labelledby={headingId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div
-        ref={dialogRef}
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={headingId}
-      >
+      <div className={styles.dialog}>
         <div className={styles.head}>
           <div>
             <span className={styles.eyebrow}>{copy.eyebrow}</span>
@@ -248,6 +239,6 @@ export function EnquiryDialog({ open, mode, onClose }: EnquiryDialogProps) {
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }
