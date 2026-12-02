@@ -1,4 +1,4 @@
-﻿import { gsap } from "gsap";
+import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 type Move = [selector: string, edge: gsap.TweenVars, outgoing?: boolean];

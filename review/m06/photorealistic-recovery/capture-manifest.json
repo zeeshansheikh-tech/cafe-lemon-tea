@@ -1,0 +1,252 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "method": "Detached production checkouts with the identical package lock. Same browser, no reduced motion, carousel paused with native controls, Classic front at the showcase anchor. Turn PNGs are actual WebGL canvas readbacks inside the scene after-render hook at measured yaw. In the turn sheet transparent canvas pixels use a neutral cream backing. The original switch capture shows the DOM crossfade. Current fallback uses deliberately blocked WebGL.",
+  "frontComparisonCropPx": {
+    "832b79c": {
+      "left": 455,
+      "top": 230,
+      "width": 600,
+      "height": 415
+    },
+    "dd0297e": {
+      "left": 455,
+      "top": 245,
+      "width": 600,
+      "height": 415
+    },
+    "9a69cb9": {
+      "left": 455,
+      "top": 235,
+      "width": 600,
+      "height": 415
+    },
+    "121ebf2": {
+      "left": 455,
+      "top": 260,
+      "width": 600,
+      "height": 415
+    }
+  },
+  "captures": {
+    "832b79c": {
+      "mode": "original DOM photograph",
+      "canvas": false,
+      "meshes": 0,
+      "active": "classic",
+      "running": "false",
+      "photo": "classic.webp",
+      "area": {
+        "x": 494.796875,
+        "y": 176.734375,
+        "width": 504,
+        "height": 504,
+        "top": 176.734375,
+        "right": 998.796875,
+        "bottom": 680.734375,
+        "left": 494.796875
+      },
+      "scrollY": 7400,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [],
+      "errors": []
+    },
+    "871548f": {
+      "mode": "webgl-3d",
+      "canvas": true,
+      "meshes": 17,
+      "classicYaw": 0,
+      "frontVisible": true,
+      "active": "classic",
+      "running": "false",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "area": {
+        "x": 420.0625,
+        "y": 159.625,
+        "width": 653.484375,
+        "height": 540,
+        "top": 159.625,
+        "right": 1073.546875,
+        "bottom": 699.625,
+        "left": 420.0625
+      },
+      "scrollY": 7400,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [
+        {
+          "target": 35,
+          "actualDegrees": -35.316087167832706
+        },
+        {
+          "target": 92,
+          "actualDegrees": -93.05762784552682
+        }
+      ],
+      "errors": []
+    },
+    "dd0297e": {
+      "mode": "webgl-3d",
+      "canvas": true,
+      "meshes": 18,
+      "classicYaw": 0,
+      "frontVisible": true,
+      "active": "classic",
+      "running": "false",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "area": {
+        "x": 420.0625,
+        "y": 159.625,
+        "width": 653.484375,
+        "height": 540,
+        "top": 159.625,
+        "right": 1073.546875,
+        "bottom": 699.625,
+        "left": 420.0625
+      },
+      "scrollY": 7400,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [
+        {
+          "target": 35,
+          "actualDegrees": -35.02301925562329
+        },
+        {
+          "target": 92,
+          "actualDegrees": -94.78263187932718
+        }
+      ],
+      "errors": []
+    },
+    "9a69cb9": {
+      "mode": "webgl-3d",
+      "canvas": true,
+      "meshes": 18,
+      "classicYaw": 0,
+      "frontVisible": true,
+      "active": "classic",
+      "running": "false",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "area": {
+        "x": 420.0625,
+        "y": 141.625,
+        "width": 653.484375,
+        "height": 576,
+        "top": 141.625,
+        "right": 1073.546875,
+        "bottom": 717.625,
+        "left": 420.0625
+      },
+      "scrollY": 7400,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [
+        {
+          "target": 35,
+          "actualDegrees": -38.61093826451202
+        },
+        {
+          "target": 92,
+          "actualDegrees": -92.6279094991787
+        }
+      ],
+      "errors": []
+    },
+    "27e9640": {
+      "mode": "webgl-3d",
+      "canvas": true,
+      "meshes": 17,
+      "classicYaw": 0,
+      "frontVisible": true,
+      "active": "classic",
+      "running": "false",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "area": {
+        "x": 433.359375,
+        "y": 108,
+        "width": 614,
+        "height": 720,
+        "top": 108,
+        "right": 1047.359375,
+        "bottom": 828,
+        "left": 433.359375
+      },
+      "scrollY": 5600,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [
+        {
+          "target": 35,
+          "actualDegrees": -37.09724106555589
+        },
+        {
+          "target": 92,
+          "actualDegrees": -94.01051395460888
+        }
+      ],
+      "errors": []
+    },
+    "121ebf2": {
+      "mode": "webgl-3d",
+      "canvas": true,
+      "meshes": 17,
+      "classicYaw": 0,
+      "frontVisible": true,
+      "active": "classic",
+      "running": "false",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "area": {
+        "x": 433.359375,
+        "y": 108,
+        "width": 614,
+        "height": 720,
+        "top": 108,
+        "right": 1047.359375,
+        "bottom": 828,
+        "left": 433.359375
+      },
+      "scrollY": 5600,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [
+        {
+          "target": 35,
+          "actualDegrees": -41.20924456965079
+        },
+        {
+          "target": 92,
+          "actualDegrees": -93.36954606919605
+        }
+      ],
+      "errors": []
+    },
+    "121ebf2-fallback": {
+      "mode": "fallback-2d",
+      "canvas": false,
+      "meshes": 0,
+      "active": "classic",
+      "running": "false",
+      "photo": "classic.webp",
+      "area": {
+        "x": 493.078125,
+        "y": 220.5,
+        "width": 495,
+        "height": 495,
+        "top": 220.5,
+        "right": 988.078125,
+        "bottom": 715.5,
+        "left": 493.078125
+      },
+      "scrollY": 5600,
+      "relativeTop": 0,
+      "browser": "158.0.8127.38",
+      "turns": [],
+      "errors": []
+    }
+  }
+}
