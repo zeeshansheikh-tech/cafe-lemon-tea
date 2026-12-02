@@ -57,7 +57,7 @@ Follow the showcase with **Complete Digital Menu** (all eight beverages grouped 
 
 ## Engineering and delivery
 
-Use Next.js App Router, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Drei and GSAP with its bundled ScrollTrigger plugin. Choose procedural rendering, shaders, textures, optimized image sequences or baked assets according to measured visual quality and cost. Blender, generated visuals and FFmpeg are available approaches for later milestones. Target stable 60 FPS on capable desktops and adapt to mobile hardware. Performance claims require measurement.
+Use Next.js App Router, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Drei and GSAP with its bundled ScrollTrigger plugin. Choose procedural rendering, shaders, textures, optimized image sequences or baked assets according to measured visual quality and cost. Blender, generated visuals and FFmpeg are available approaches for later milestones. Target stable 60 FPS on capable desktops and adapt to mobile hardware. Performance claims require measurement. Under the active M06 Classic Lemon Tea GLB trial (`feature/m06-expansion-optimization`), Classic renders from optimized `.glb` derivatives (`classic-lemon-tea-v2-optimized.glb` on desktop, `classic-lemon-tea-mobile-v2-optimized.glb` on mobile) while preserving the prior procedural (`ClassicTeaModel`), photographic prototype (`ClassicPhotograph`), and WebGL fallback paths (`classic.webp`) intact for comparison until owner sign-off.
 
 The demo excludes backend, database, ordering, authentication, payment processing and administration. Public offer and franchise showcases remain scoped cleanly with explicit demo/confirmation disclosures until client terms, store details and real photography are finalized.
 

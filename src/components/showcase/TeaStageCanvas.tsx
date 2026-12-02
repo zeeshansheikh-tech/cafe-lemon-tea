@@ -7,7 +7,10 @@ import Image from "next/image";
 import { Component, memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { productArt, type Beverage } from "./collection";
+import { ClassicGlbModel } from "./ClassicGlbModel";
 import { ClassicTeaModel, GreenTeaModel, type TeaVariantProps } from "./teaModels";
+import { ClassicPhotograph } from "./ClassicPhotograph";
+import { photographicHandoff } from "./photographicHandoff";
 import {
   GingerTeaModel,
   HoneyTeaModel,
@@ -17,6 +20,8 @@ import {
 } from "./teaModelsExtra";
 import { acquireTeaTextures, getDetailTexture, preloadDetailTextures, releaseTeaTextures, type TeaTextureSet } from "./teaTextures";
 import styles from "./showcase.module.css";
+
+export type ClassicRendererMode = "glb" | "procedural" | "photo";
 
 type StageProps = {
   items: readonly Beverage[];
@@ -75,9 +80,8 @@ function renderTeaModel(id: string, props: TeaVariantProps) {
       return <IceTeaModel {...props} />;
     case "special":
       return <SpecialTeaModel {...props} />;
-    case "classic":
     default:
-      return <ClassicTeaModel {...props} />;
+      return null;
   }
 }
 
@@ -159,6 +163,9 @@ function TeaSceneRig({
   reduced,
   running,
   textures,
+  classicRenderer,
+  classicPhoto,
+  isMobile,
 }: {
   items: readonly Beverage[];
   activeIndex: number;
@@ -168,9 +175,13 @@ function TeaSceneRig({
   reduced: boolean;
   running: boolean;
   textures: TeaTextureSet;
+  classicRenderer: ClassicRendererMode;
+  classicPhoto: THREE.Texture | null;
+  isMobile: boolean;
 }) {
   const { gl, scene, camera, invalidate, viewport } = useThree();
   const poolRootRef = useRef<THREE.Group>(null);
+  const citrusRef = useRef<THREE.Sprite>(null);
   const prewarmedRef = useRef(false);
   const transitionTlRef = useRef<gsap.core.Timeline | null>(null);
 
@@ -255,8 +266,20 @@ function TeaSceneRig({
     outGrp.rotation.set(0, 0, 0);
     outGrp.scale.setScalar(1);
 
-    gsap.set(inGrp, { visible: false });
-    inGrp.rotation.set(0.08, dir * Math.PI * 0.92, 0);
+    const photoSwitch =
+      classicRenderer === "photo" &&
+      (previousDrink.id === "classic" || currentDrink.id === "classic");
+    const handoff =
+      photoSwitch && citrusRef.current
+        ? photographicHandoff(outGrp, inGrp, dir, citrusRef.current, camera)
+        : null;
+    const photoArc = THREE.MathUtils.degToRad(18);
+    gsap.set(inGrp, { visible: photoSwitch });
+    const entryAngle =
+      photoSwitch && currentDrink.id === "classic"
+        ? photoArc
+        : Math.PI * (photoSwitch ? 0.4 : 0.92);
+    inGrp.rotation.set(photoSwitch ? 0 : 0.08, dir * entryAngle, 0);
     inGrp.scale.setScalar(0.92);
 
     if (outD1 && outD2) {
@@ -273,6 +296,7 @@ function TeaSceneRig({
     const tl = gsap.timeline({
       onUpdate: () => invalidate(),
       onComplete: () => {
+        handoff?.dispose();
         resetAllExceptActive();
         transitionTlRef.current = null;
       },
@@ -282,8 +306,8 @@ function TeaSceneRig({
     tl.to(
       outGrp.rotation,
       {
-        x: 0.08,
-        y: -dir * Math.PI * 0.96,
+        x: photoSwitch ? 0 : .08,
+        y: -dir * (previousDrink.id === "classic" ? photoArc : Math.PI * (photoSwitch ? .40 : .96)),
         duration: 0.56,
         ease: "sine.in",
       },
@@ -321,7 +345,7 @@ function TeaSceneRig({
     // Coordinated midpoint handoff at peak angular velocity (0.55s)
     tl.call(
       () => {
-        outGrp.visible = false;
+        if (!handoff) outGrp.visible = false;
         inGrp.visible = true;
         if (outD1) outD1.visible = false;
         if (outD2) outD2.visible = false;
@@ -331,6 +355,10 @@ function TeaSceneRig({
       undefined,
       0.55
     );
+
+    if (handoff) {
+      tl.to(handoff.wipe, { progress: 1.28, duration: .65, ease: "sine.inOut", onUpdate: handoff.update }, .23);
+    }
 
     // Phase C -> Phase D: Incoming flavour rotates seamlessly in SAME Y direction and settles front-center
     tl.to(
@@ -379,8 +407,9 @@ function TeaSceneRig({
     transitionTlRef.current = tl;
     return () => {
       tl.kill();
+      handoff?.dispose();
     };
-  }, [gl, scene, camera, activeIndex, previousIndex, dir, transitionToken, reduced, items, currentDrink.id, previousDrink, invalidate]);
+  }, [gl, scene, camera, activeIndex, previousIndex, dir, transitionToken, reduced, items, currentDrink.id, previousDrink, classicRenderer, invalidate]);
 
   const animateAmbient = running && !reduced;
   useEffect(() => { invalidate(); }, [animateAmbient, invalidate]);
@@ -389,6 +418,10 @@ function TeaSceneRig({
   return (
     <>
       <StudioLighting />
+      <sprite ref={citrusRef} visible={false} renderOrder={20}>
+        <spriteMaterial map={getDetailTexture("/beverages/classic-detail.webp")} toneMapped={false}
+          transparent depthTest={false} depthWrite={false} />
+      </sprite>
 
       {/* Studio Ground Contact Shadow */}
       <mesh position={[0, -0.80 * heroScale, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={0}>
@@ -405,10 +438,21 @@ function TeaSceneRig({
             visible={item.id === currentDrink.id}
           >
             <group scale={item.id === "ice" ? 1.21 : item.id === "masala" ? 1.09 : 1}>
-            {renderTeaModel(item.id, {
-              textures,
-              animateAmbient,
-            })}
+              {item.id === "classic" ? (
+                classicRenderer === "photo" && classicPhoto ? (
+                  <ClassicPhotograph photo={classicPhoto} stageScale={heroScale} />
+                ) : classicRenderer === "procedural" ? (
+                  <ClassicTeaModel textures={textures} animateAmbient={animateAmbient} />
+                ) : (
+                  <ClassicGlbModel
+                    textures={textures}
+                    animateAmbient={animateAmbient}
+                    isMobile={isMobile}
+                  />
+                )
+              ) : (
+                renderTeaModel(item.id, { textures, animateAmbient })
+              )}
             </group>
           </group>
         ))}
@@ -434,9 +478,15 @@ function TeaSceneRig({
             >
               <SatelliteIngredient
                 imageSrc={`/beverages/${item.second}-detail.webp`}
-                position={item.id === "special" ? [-horizontal, -vertical*.83, .12] : satTwoPos}
-                scale={.43}
-                rotation={[0, 0, 0.38]}
+                position={
+                  item.id === "special"
+                    ? [-horizontal, -vertical * 0.83, 0.12]
+                    : item.id === "classic" && classicRenderer === "glb"
+                      ? [-horizontal * 0.88, -vertical * 0.85, 0.12]
+                      : satTwoPos
+                }
+                scale={0.43}
+                rotation={[0, 0, item.id === "classic" && classicRenderer === "glb" ? -0.32 : 0.38]}
                 phase={2.8}
                 running={animateAmbient}
               />
@@ -460,36 +510,82 @@ export function TeaStageCanvas({
   onWebglFallback,
 }: StageProps) {
   const [webglUnavailable, setWebglUnavailable] = useState(false);
-  const [textures, setTextures] = useState<TeaTextureSet | null>(null);
+  const [assets, setAssets] = useState<{
+    textures: TeaTextureSet;
+    classicPhoto: THREE.Texture | null;
+    classicRenderer: ClassicRendererMode;
+  } | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const mobileQuery = matchMedia("(max-width: 700px)");
-    const syncMobile = () => setIsMobile(mobileQuery.matches);
-    const frameId = requestAnimationFrame(() => {
-      syncMobile();
-      if (!canCreateWebGL()) {
-        setWebglUnavailable(true);
-        onWebglFallback?.(true);
+    const requested = new URLSearchParams(window.location.search).get("classicRenderer");
+    const mode: ClassicRendererMode =
+      requested === "photo" || requested === "procedural" || requested === "glb"
+        ? requested
+        : "glb";
+
+    let generation = 0;
+    let supported = false;
+    let textures: TeaTextureSet | undefined;
+    let photo: THREE.Texture | undefined;
+
+    const syncMobile = () => {
+      setIsMobile(mobileQuery.matches);
+      if (!supported) return;
+      if (!textures) {
+        textures = acquireTeaTextures();
+        preloadDetailTextures(items.map((item) => `/beverages/${item.id}-detail.webp`));
+      }
+      if (mode !== "photo") {
+        setAssets({ textures, classicPhoto: null, classicRenderer: mode });
+        onWebglFallback?.(false);
         return;
       }
-      const acquired = acquireTeaTextures();
-      preloadDetailTextures(items.map((item) => `/beverages/${item.id}-detail.webp`));
-      setTextures(acquired);
-      onWebglFallback?.(false);
+      const request = ++generation;
+      new THREE.TextureLoader().load(
+        productArt("classic", mobileQuery.matches),
+        (loaded) => {
+          if (request !== generation) {
+            loaded.dispose();
+            return;
+          }
+          loaded.colorSpace = THREE.SRGBColorSpace;
+          photo?.dispose();
+          photo = loaded;
+          setAssets({ textures: textures!, classicPhoto: loaded, classicRenderer: mode });
+          onWebglFallback?.(false);
+        },
+        undefined,
+        () => {
+          if (request !== generation || photo) return;
+          setWebglUnavailable(true);
+          onWebglFallback?.(true);
+        }
+      );
+    };
+    const frameId = requestAnimationFrame(() => {
+      supported = canCreateWebGL();
+      if (!supported) {
+        setWebglUnavailable(true);
+        onWebglFallback?.(true);
+      }
+      syncMobile();
     });
     mobileQuery.addEventListener("change", syncMobile);
 
     return () => {
       cancelAnimationFrame(frameId);
+      generation++;
+      photo?.dispose();
       mobileQuery.removeEventListener("change", syncMobile);
-      releaseTeaTextures();
+      if (textures) releaseTeaTextures();
     };
   }, [items, onWebglFallback]);
 
   const activeDrink = items[activeIndex];
 
-  if (webglUnavailable || !textures) {
+  if (webglUnavailable || !assets) {
     return (
       <div className={styles.stageFallback} data-render-mode="fallback-2d">
         <Image
@@ -521,8 +617,22 @@ export function TeaStageCanvas({
     );
   }
 
+  const activeRenderer = assets.classicRenderer;
+
   return (
-    <div className={styles.canvasShell} data-render-mode="webgl-3d">
+    <div
+      className={styles.canvasShell}
+      data-render-mode="webgl-3d"
+      data-product-renderer={
+        activeDrink.id === "classic"
+          ? activeRenderer === "photo"
+            ? "photographic-relief"
+            : activeRenderer === "procedural"
+              ? "vessel-mesh"
+              : "classic-glb"
+          : "vessel-mesh"
+      }
+    >
       <WebglErrorBoundary
         onError={() => {
           setWebglUnavailable(true);
@@ -563,7 +673,10 @@ export function TeaStageCanvas({
             transitionToken={transitionToken}
             reduced={reduced}
             running={running && canvasActive}
-            textures={textures}
+            textures={assets.textures}
+            classicRenderer={activeRenderer}
+            classicPhoto={assets.classicPhoto}
+            isMobile={isMobile}
           />
         </Canvas>
       </WebglErrorBoundary>

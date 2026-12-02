@@ -1,0 +1,178 @@
+{
+  "generatedAt": "2026-12-02T08:23:06.226Z",
+  "assets": {
+    "desktopOriginalBytes": 5482668,
+    "desktopOptimizedBytes": 3624024,
+    "mobileOriginalBytes": 2872312,
+    "mobileOptimizedBytes": 1013652,
+    "unusedEmbeddedPngBytes": 1858320
+  },
+  "desktop": {
+    "stats": {
+      "variant": "desktop",
+      "url": "/models/beverages/classic/classic-lemon-tea-v2-optimized.glb",
+      "loadMs": 725,
+      "meshCount": 23,
+      "vertexCount": 14644,
+      "triangleCount": 26440,
+      "hasSeamlessNormals": true,
+      "ready": true
+    },
+    "glbRequests": [
+      {
+        "url": "http://127.0.0.1:3230/models/beverages/classic/classic-lemon-tea-v2-optimized.glb",
+        "status": 200,
+        "contentLength": 0
+      }
+    ],
+    "resourceTiming": [
+      {
+        "name": "http://127.0.0.1:3230/models/beverages/classic/classic-lemon-tea-v2-optimized.glb",
+        "transferSize": 3175461,
+        "encodedBodySize": 3175161,
+        "decodedBodySize": 3624024,
+        "durationMs": 541.6
+      }
+    ]
+  },
+  "mobile": {
+    "stats": {
+      "variant": "mobile",
+      "url": "/models/beverages/classic/classic-lemon-tea-mobile-v2-optimized.glb",
+      "loadMs": 203.6,
+      "meshCount": 23,
+      "vertexCount": 6580,
+      "triangleCount": 11784,
+      "hasSeamlessNormals": true,
+      "ready": true
+    },
+    "glbRequests": [
+      {
+        "url": "http://127.0.0.1:3230/models/beverages/classic/classic-lemon-tea-mobile-v2-optimized.glb",
+        "status": 200,
+        "contentLength": 0
+      }
+    ],
+    "resourceTiming": [
+      {
+        "name": "http://127.0.0.1:3230/models/beverages/classic/classic-lemon-tea-mobile-v2-optimized.glb",
+        "transferSize": 816833,
+        "encodedBodySize": 816533,
+        "decodedBodySize": 1013652,
+        "durationMs": 49.3
+      }
+    ]
+  },
+  "interactions": {
+    "nextArrowClassicToGreen": {
+      "active": "green",
+      "renderer": "vessel-mesh",
+      "frameCount": 137,
+      "maxMs": 34.6,
+      "meanMs": 7.4
+    },
+    "prevArrowGreenToClassic": {
+      "active": "classic",
+      "renderer": "classic-glb",
+      "frameCount": 287,
+      "maxMs": 7.2,
+      "meanMs": 6.9
+    },
+    "keyboardPrevClassicToSpecial": {
+      "active": "special",
+      "renderer": "vessel-mesh",
+      "frameCount": 416,
+      "maxMs": 7.2,
+      "meanMs": 6.9
+    },
+    "keyboardNextSpecialWrapToClassic": {
+      "active": "classic",
+      "renderer": "classic-glb",
+      "frameCount": 563,
+      "maxMs": 7.2,
+      "meanMs": 6.9
+    },
+    "fullLoopDrinks": [
+      "green",
+      "masala",
+      "ginger",
+      "honey",
+      "ice",
+      "special",
+      "classic"
+    ],
+    "autoplayAdvance": {
+      "initial": "classic",
+      "after4600ms": "green",
+      "advanced": true
+    },
+    "mobileSwipe": {
+      "activeAfterSwipeLeft": "green",
+      "swipedToGreen": true
+    }
+  },
+  "coconutTransition": {
+    "coldFirstForward": {
+      "maxDeltaMs": 69.4,
+      "meanDeltaMs": 8
+    },
+    "warmRepeatForward": {
+      "maxDeltaMs": 7.4,
+      "meanDeltaMs": 6.9
+    }
+  },
+  "sectionsAndHeader": {
+    "desktop": {
+      "navRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 69.1875,
+        "top": 0,
+        "right": 1440,
+        "bottom": 69.1875,
+        "left": 0
+      },
+      "hasPrepTrack": true,
+      "hasOfferHeading": true,
+      "hasFranchiseHeading": true,
+      "hasSpecialDrinkHeading": true,
+      "hasOfferEl": true,
+      "hasFranchiseEl": true
+    },
+    "mobile": {
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 56,
+        "top": 0,
+        "right": 390,
+        "bottom": 56,
+        "left": 0
+      },
+      "titleRect": {
+        "x": 24.171875,
+        "y": 138.296875,
+        "width": 341.65625,
+        "height": 34.578125,
+        "top": 138.296875,
+        "right": 365.828125,
+        "bottom": 172.875,
+        "left": 24.171875
+      },
+      "overlap": false
+    }
+  },
+  "webglFallback": {
+    "renderMode": "fallback-2d",
+    "hasFallbackStage": true,
+    "imgSrc": "/beverages/classic.webp",
+    "imgComplete": true
+  },
+  "errors": [],
+  "gpu": {
+    "vendor": "Google Inc. (NVIDIA)",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 Laptop GPU (0x000025A2) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+}

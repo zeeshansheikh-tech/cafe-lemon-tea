@@ -1,6 +1,24 @@
-# Cafe Lemon Tea · Unified M05/M06 Cinematic Corrections Handoff · 2 December 2026
+# Cafe Lemon Tea · Unified M05/M06 Cinematic Corrections & Classic GLB Trial Handoff · 2 December 2026
 
-**Status — COMPLETE for focused M06 cinematic corrections; ready for owner review on `feature/m06-expansion-optimization`.** Preserves Codex's M05/M06 visual, shader, layout, and `4,700 px` preparation baseline while resolving cinematic section transitions, Preparation-to-Tea continuity, mobile sticky navbar overlap and dark-surface contrast, and the fresh-page first-forward Coconut GPU hitch. Do not merge into `main` (`832b79c`) or begin M07/deployment until owner authorization. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
+**Status — COMPLETE for M06 Classic Lemon Tea GLB Integration Trial; ready for owner review on `feature/m06-expansion-optimization`.** Integrates the owner-supplied Classic Lemon Tea GLB assets as an isolated, reversible trial (`ClassicGlbModel.tsx`, default active renderer with genuine Y-axis 3D rotation), preserves Codex's photographic relief prototype (`ClassicPhotograph.tsx`, `photographicHandoff.ts`, `review/m06/classic-photographic-prototype/`, `review/m06/photorealistic-recovery/`) and the prior procedural `ClassicTeaModel` (`teaModels.tsx`) cleanly behind `?classicRenderer=glb|procedural|photo`, and keeps all other six beverages, Prep-to-Tea morph, Coconut pre-warm, navigation, Offer, and Franchise stages intact. Do not merge into `main` (`832b79c`), convert the remaining 6 drinks to GLB, deploy, or delete procedural/photo fallbacks until owner authorization. [Private repository](https://github.com/maheenexe/cafe-lemon-tea)
+
+## Current handoff - M06 Classic Lemon Tea GLB Integration Trial
+
+1. **Asset audit & non-destructive optimization derivatives (`public/models/beverages/classic/`):**
+   - Original owner-supplied GLBs preserved byte-identical and untouched: `classic-lemon-tea-v2.glb` (`5,482,668` B; `14,644` verts / `26,440` tris desktop) and `classic-lemon-tea-mobile-v2.glb` (`2,872,312` B; `6,580` verts / `11,784` tris mobile).
+   - Binary glTF inspection proved both original GLBs contain **no vertex `NORMAL` / `TANGENT` attributes** on all 23 meshes, **382 duplicate UV-seam vertices** on `Glass_Cup` (`3,840` vs `3,458` unique), `Tea_Liquid` (`2,112` vs `1,730`), and `Glass_Saucer` (`3,456` vs `3,074`), and an **unreferenced embedded 1,858,320-byte PNG (`images[0]` / `bufferView[14]`)** unused by all 7 materials.
+   - Created non-destructive stripped derivatives preserving identical geometry, UVs, hierarchy, `Steam_Anchor`, and materials: `classic-lemon-tea-v2-optimized.glb` (`3,624,024` B / `3,175,461` B network transfer, `-33.9%`) and `classic-lemon-tea-mobile-v2-optimized.glb` (`1,013,652` B / `816,833` B network transfer, `-64.7%`), with automatic runtime fallback to original paths.
+
+2. **Isolated GLB renderer & PBR optical tuning (`ClassicGlbModel.tsx`, `TeaStageCanvas.tsx`):**
+   - Runtime loader selects `classic-lemon-tea-v2-optimized.glb` (`> 700 px`) or `classic-lemon-tea-mobile-v2-optimized.glb` (`<= 700 px`), computes seamless position-welded smooth vertex normals + tangents (`applySeamlessSmoothNormals`), preserves full glTF node hierarchy including `Steam_Anchor` (hosting ambient-aware rising steam plumes), and uses a dedicated cached HDR studio softbox map (`PMREMGenerator`) so the remaining six procedural teas and `<StudioLighting />` remain untouched.
+   - Resolved WebGL `transmissionRenderTarget` transparent-canvas whiteout & nested-glass erasure issues via dual-pass linear-space amber tea absorption (`BackSide` interior glow + `FrontSide` meniscus sheen), profile-weighted crystal optical glass (`Glass_Cup`, `Glass_Handle`, clear `Glass_Saucer` over ground shadow), calibrated `Lemon_Wheel` / `Mint` PBR reflectance, and balanced `sat2` bottom-left placement on desktop & mobile so floating accents do not overlap `External_Mint_Sprig`.
+   - Restored **genuine Y-axis 3D rotation** (`800 ms` turn, `0` oversized citrus cutout wipe) on `Classic <-> Green` and `Special <-> Classic` (`?classicRenderer=photo` still isolates Codex's `photographicHandoff` prototype cleanly for side-by-side comparison).
+
+3. **Verification, measurements & visual evidence (`review/m06/classic-glb-trial/`):**
+   - `npm run lint`, `npm run typecheck`, and `npm run build` exited `0` after final code edits.
+   - Headless Chrome (D3D11 ANGLE, NVIDIA GeForce RTX 3050 Laptop GPU): desktop `588.9–725 ms` load, mobile `183.6–203.6 ms` load, `0` console/page errors; verified arrows, keyboard, infinite wrap (`special -> classic`), 3.5 s autoplay advance, mobile touch swipe, `6.9–7.4 ms` mean / `7.1–34.6 ms` max transition frame deltas, Coconut warm repeat `7.4 ms` max / `6.9 ms` mean (no regression), mobile header `overlap: false` (`56 px` header vs `138.3 px` title), WebGL-disabled `classic.webp` fallback (`renderMode: "fallback-2d"`, `imgComplete: true`), and all 13 stills/comparisons/videos + `performance-report.json`.
+
+**Current next action:** Owner inspects [review/m06/classic-glb-trial/](review/m06/classic-glb-trial/) (`three-way-comparison.jpg`, `rotation-angle-comparison.jpg`, `complete-360-rotation.mp4`, `classic-to-green.mp4`, `green-to-classic.mp4`, `performance-report.json`) alongside live `http://localhost:3000/` preview and confirms whether to lock in Classic GLB permanently or adjust materials/scale further before touching any remaining beverages or merging into `main`.
 
 ## Branch continuity & checkpoints
 
@@ -48,4 +66,4 @@
 ## Next action & preview
 
 - **Local production preview:** `http://localhost:3000/` (`HTTP 200`).
-- **Next action:** Owner reviews `review/m06/cinematic-corrections/` videos/stills and live `http://localhost:3000/` preview on `feature/m06-expansion-optimization` before authorizing M06 acceptance, `main` merge, or M07 deployment.
+- **Next action:** Owner reviews `review/m06/classic-glb-trial/` (`three-way-comparison.jpg`, `desktop-classic.jpg`, `mobile-classic.jpg`, `rotation-angle-comparison.jpg`, `complete-360-rotation.mp4`, `classic-to-green.mp4`, `green-to-classic.mp4`, `performance-report.json`) and live `http://localhost:3000/` preview on `feature/m06-expansion-optimization` before authorizing GLB adoption, further refinements, `main` merge, or M07 deployment.

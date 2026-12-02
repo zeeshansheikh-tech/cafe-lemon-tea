@@ -22,6 +22,11 @@ These instructions apply equally to OpenAI Codex (primary) and Google Antigravit
 
 Use `npm ci` on a fresh checkout, `npm run dev` for local preview, then run `npm run lint`, `npm run typecheck` and `npm run build`. Inspect the rendered result at desktop and narrow widths when possible. For motion milestones, test forward, reverse, stopped and fast scrolling, keyboard, touch, reduced motion and off-screen pausing as applicable, and verify sticky header contrast/clearance, direct-anchor hash resolution after async timeline mount, and both fresh cold-page and warm repeat GPU transition benchmarks across section boundaries. Keep `Cafe_Lemon_Tea_All_Codex_References/` excluded from Git and deployment. Measure frame timing on named hardware before making performance claims. Record skipped checks explicitly.
 
+## Classic GLB trial continuity
+
+- Preserve `public/models/beverages/classic/classic-lemon-tea-v2.glb` and `classic-lemon-tea-mobile-v2.glb` unmodified alongside stripped derivatives (`*-optimized.glb`) used cleanly by `ClassicGlbModel.tsx`.
+- Keep `ClassicTeaModel` (`teaModels.tsx`) and Codex's `ClassicPhotograph.tsx` / `photographicHandoff.ts` intact (`?classicRenderer=glb|procedural|photo`) until owner sign-off; do not convert the remaining six beverages or merge/deploy without separate authorization.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
