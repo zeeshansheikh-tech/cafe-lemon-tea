@@ -8,3 +8,6 @@
 /.vercel/
 npm-debug.log*
 /Cafe_Lemon_Tea_All_Codex_References/
+*Local_Recovery*
+*.zip
+*.log

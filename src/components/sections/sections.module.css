@@ -38,20 +38,29 @@
 .menuSection {
   position: relative;
   overflow: clip;
-  background: linear-gradient(180deg, #c1d6b5 0%, #dce5d3 4.5%, #eff0e5 10%, var(--color-ivory-white) 16%);
+  background: linear-gradient(
+    180deg,
+    #c1d6b5 0px,
+    #d7e3cd 90px,
+    #eff1e7 175px,
+    var(--color-ivory-white) 245px,
+    var(--color-ivory-white) calc(100% - 175px),
+    #fcf6ea calc(100% - 88px),
+    #faf4e6 100%
+  );
   color: var(--color-forest-green);
-  padding-block: max(88px, clamp(86px, 11.5svh, 144px)) clamp(72px, 10svh, 136px);
+  padding-block: clamp(168px, 19svh, 235px) clamp(128px, 15svh, 185px);
 }
 .menuLeafLeft,
 .menuLeafRight {
   position: absolute;
-  top: -12px;
-  width: clamp(130px, 16vw, 270px);
+  top: clamp(24px, 3.6vw, 52px);
+  width: clamp(130px, 15vw, 250px);
   aspect-ratio: 1.7;
   background: url("/hero/sprig.webp") center / contain no-repeat;
   pointer-events: none;
   z-index: 1;
-  opacity: .42;
+  opacity: .30;
   will-change: transform, opacity;
 }
 .menuLeafLeft { left: -3%; transform: rotate(22deg); }
@@ -179,9 +188,9 @@
 .storySection {
   position: relative;
   overflow-x: clip;
-  background: linear-gradient(180deg, #f5ebd5 0%, var(--color-warm-cream) 16%);
+  background: var(--color-warm-cream);
   color: var(--color-forest-green);
-  padding-block: max(88px, clamp(84px, 11svh, 140px)) clamp(78px, 10.5svh, 136px);
+  padding-block: clamp(104px, 13svh, 158px) clamp(104px, 13svh, 158px);
 }
 .storyGrid {
   display: grid;
@@ -226,7 +235,8 @@
   aspect-ratio: 5 / 4;
   overflow: hidden;
   background: var(--color-warm-cream) url("/hero/sunlight.webp") center / cover;
-  border: 1px solid color-mix(in srgb, var(--color-forest-green) 14%, transparent);
+  -webkit-mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, black 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 94% at 50% 50%, black 74%, transparent 100%);
 }
 .storyStone {
   position: absolute;
@@ -261,18 +271,28 @@
 .cafeSection {
   position: relative;
   overflow: clip;
-  background: linear-gradient(180deg, #1a2d17 0%, var(--color-forest-green) 16%, #1c2f19 100%);
-  color: var(--color-ivory-white);
-  padding-block: max(96px, clamp(94px, 13svh, 156px)) clamp(86px, 12svh, 148px);
+  background:
+    radial-gradient(ellipse 68% 74% at 78% 46%, rgba(255, 251, 240, 0.85) 0%, transparent 72%),
+    radial-gradient(ellipse 52% 60% at 16% 62%, rgba(242, 224, 178, 0.24) 0%, transparent 74%),
+    linear-gradient(
+      180deg,
+      #f5e8d2 0px,
+      #faf4e5 84px,
+      #fbf7ec 50%,
+      #faf3e2 calc(100% - 84px),
+      #f5e8d2 100%
+    );
+  color: var(--color-forest-green);
+  padding-block: clamp(92px, 11svh, 140px) clamp(92px, 11svh, 140px);
 }
 .cafeLeafBridge {
   position: absolute;
-  top: clamp(6px, 2vw, 24px);
+  top: clamp(46px, 6svh, 82px);
   right: -4%;
-  width: clamp(130px, 18vw, 310px);
+  width: clamp(124px, 16vw, 270px);
   aspect-ratio: 1.75;
   background: url("/hero/sprig.webp") center / contain no-repeat;
-  opacity: .22;
+  opacity: .14;
   pointer-events: none;
   z-index: 1;
   transform: rotate(168deg);
@@ -280,49 +300,83 @@
 }
 .cafeLayout {
   display: grid;
-  grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 84px);
+  gap: clamp(32px, 5vw, 80px);
 }
 .cafeIntro h2 {
   max-width: 11ch;
   margin-bottom: 18px;
+  color: var(--color-forest-green);
 }
 .cafeIntro > p {
   max-width: 42ch;
-  font: 400 clamp(15px, 1.1vw, 19px)/1.6 Georgia, serif;
-  opacity: .9;
+  font: 400 clamp(15px, 1.1vw, 19px)/1.65 Georgia, serif;
+  color: color-mix(in srgb, var(--color-forest-green) 86%, transparent);
 }
 .cafeDetails {
-  margin-top: clamp(24px, 4svh, 40px);
+  margin-top: clamp(24px, 3.8svh, 38px);
   display: grid;
-  gap: 16px;
+  gap: 15px;
 }
 .cafeDetails li {
   padding-top: 14px;
-  border-top: 1px solid color-mix(in srgb, var(--color-ivory-white) 20%, transparent);
+  border-top: 1px solid rgba(196, 158, 74, 0.36);
   display: grid;
   gap: 4px;
 }
 .cafeDetails strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font: 600 10.5px/1.3 Arial, sans-serif;
   letter-spacing: .13em;
   text-transform: uppercase;
-  color: var(--color-golden-amber);
+  color: var(--color-forest-green);
+}
+.cafeDetails strong::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-golden-amber);
+  flex: none;
 }
 .cafeDetails span {
-  font: 400 clamp(14px, 1vw, 17px)/1.45 Georgia, serif;
-  opacity: .9;
+  padding-left: 14px;
+  font: 400 clamp(14px, 1vw, 17px)/1.5 Georgia, serif;
+  color: color-mix(in srgb, var(--color-forest-green) 82%, transparent);
+}
+.cafeFrame {
+  background: linear-gradient(180deg, #fffdf7 0%, #f7efe0 100%);
+  border: 1px solid rgba(199, 163, 82, 0.42);
+  border-radius: 16px;
+  padding: clamp(10px, 1.15vw, 16px) clamp(10px, 1.15vw, 16px) clamp(12px, 1.3vw, 18px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 22px 44px -28px rgba(56, 44, 20, 0.22);
 }
 .cafeFrame img {
   width: 100%;
   height: auto;
   display: block;
+  border-radius: 10px;
 }
 .cafeFrame figcaption {
   margin-top: 12px;
+  padding-inline: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font: italic 400 clamp(15px, 1.15vw, 19px)/1.35 var(--display);
-  color: color-mix(in srgb, var(--color-ivory-white) 76%, var(--color-golden-amber));
+  color: color-mix(in srgb, var(--color-forest-green) 78%, transparent);
+}
+.cafeFrame figcaption::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: rgba(196, 158, 74, 0.68);
+  flex: none;
 }
 
 /* 10. Visit Us & Contact */
@@ -331,16 +385,18 @@
   overflow: clip;
   background: var(--color-warm-cream);
   color: var(--color-forest-green);
-  padding-block: max(96px, clamp(92px, 12.5svh, 150px)) clamp(82px, 11svh, 136px);
+  padding-block: clamp(104px, 13svh, 158px) clamp(104px, 13svh, 158px);
 }
 .visitMapLines {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  color: color-mix(in srgb, var(--color-forest-green) 18%, transparent);
+  color: color-mix(in srgb, var(--color-forest-green) 16%, transparent);
   pointer-events: none;
   z-index: 1;
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, black 42%, transparent 96%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, black 42%, transparent 96%);
   will-change: transform, opacity;
 }
 .visitHeader {
@@ -349,8 +405,7 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 20px 48px;
-  padding-bottom: clamp(28px, 4.5svh, 52px);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-forest-green) 22%, transparent);
+  padding-bottom: clamp(20px, 3svh, 36px);
 }
 .visitNotice {
   max-width: 42ch;
@@ -386,9 +441,15 @@
 
 /* 11. Premium Footer */
 .footer {
-  background: var(--color-matte-black);
+  background: linear-gradient(
+    180deg,
+    #f5e8d2 0px,
+    #777162 72px,
+    #23211e 135px,
+    var(--color-matte-black) 190px
+  );
   color: var(--color-ivory-white);
-  padding-block: clamp(78px, 10.5svh, 118px) clamp(32px, 5svh, 52px);
+  padding-block: clamp(190px, 21svh, 240px) clamp(40px, 5.5svh, 64px);
 }
 .footerTop {
   display: flex;
@@ -489,5 +550,17 @@
 }
 
 .footer {position:relative;overflow:clip}
-.footerLeafLeft {pointer-events:none;position:absolute;top:12%;left:-5%;width:clamp(110px,15vw,250px);aspect-ratio:1.9;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.16;transform:rotate(24deg);will-change:transform,opacity}
+.footerLeafLeft {pointer-events:none;position:absolute;top:200px;left:-5%;width:clamp(110px,15vw,250px);aspect-ratio:1.9;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.16;transform:rotate(24deg);will-change:transform,opacity}
 .footerLeaf {pointer-events:none;position:absolute;bottom:-8%;right:-5%;width:clamp(140px,23vw,400px);aspect-ratio:2;background:url("/hero/sprig.webp") center/contain no-repeat;opacity:.26;will-change:transform,opacity}
+
+@media (max-width: 680px) {
+  .menuSection {
+    padding-block: 148px 112px;
+  }
+  .cafeSection {
+    padding-block: 76px 76px;
+  }
+  .footer {
+    padding-block: 168px 42px;
+  }
+}

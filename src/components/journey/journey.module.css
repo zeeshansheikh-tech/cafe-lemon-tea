@@ -22,15 +22,34 @@
   aspect-ratio: 16 / 9;
 }
 .cameraExit, .camera, .plate { position: absolute; inset: 0; }
+.landingWall {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: url("/journey/landing-wall.webp") center / 100% 100% no-repeat;
+}
 .signatureExit { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .cameraExit, .signatureExit { will-change: transform, opacity; }
-.surround { position: absolute; inset: -100%; background: url("/journey/daylight.webp") center / 100% 100%; opacity: 0; }
-.tabletop { position: absolute; inset: 0; background: url("/journey/tabletop.webp") center / 100% 100%; opacity: 0; }
+.tabletop {
+  position: absolute;
+  inset: -100%;
+  background: url("/journey/tabletop.webp") center / 100% 100%;
+  opacity: 0;
+  /* Keep the slab and its contact shadow over the hero's single daylight wall. */
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
+    linear-gradient(to bottom, transparent 62.3%, black 63.5%, black 73%, transparent 80%);
+  mask-composite: intersect;
+}
 .plate {
   opacity: 0;
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
-    linear-gradient(to bottom, transparent, black 3%, black 96.5%, transparent);
-  mask-composite: intersect;
+  mask-image: url("/journey/filmed-matte.webp");
+  mask-size: 1600% 1900%;
+  mask-position: 0 0;
+  mask-repeat: no-repeat;
+}
+@media (max-width: 700px) {
+  .plate { mask-image: url("/journey/filmed-matte-small.webp"); }
+  .landingWall { background-image: url("/journey/landing-wall-small.webp"); }
 }
 .plate video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pot { position: absolute; left: 55.6%; bottom: 95.3%; width: 34%; transform-origin: 2% 97%; opacity: 0; }

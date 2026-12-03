@@ -29,20 +29,20 @@ const EMPTY_FORM: FormValues = {
 
 const MODE_COPY = {
   offer: {
-    eyebrow: "One Year Lemon Tea Pass · Client Demo",
-    title: "Enquire About the ₹3,500 Yearly Pass",
-    lead: "Annual membership of ₹3,500 provides one cup of lemon tea daily for 365 days (approx. ₹10/day equivalent). Single cups are not sold separately at ₹10.",
-    notice: "No online payment or registration is processed in this demo preview. Submitted enquiries generate a summary you can review or carry to Visit Us.",
+    eyebrow: "Annual Membership",
+    title: "Enquire About the Yearly Pass",
+    lead: "Annual membership of ₹3,500 provides one cup of lemon tea daily for 365 days (approximately ₹9.59 per day with daily redemption). Single cups are not sold at ₹10.",
+    notice: "Share your contact details below to enquire about the One Year Lemon Tea Pass.",
     messagePlaceholder: "Optional notes or preferred neighbourhood cafe area",
-    submitLabel: "Preview Pass Enquiry →",
+    submitLabel: "Enquire Now →",
   },
   franchise: {
-    eyebrow: "Franchise Opportunity · Enquiry Preview",
-    title: "Partner With Cafe Lemon Tea",
-    lead: "Share your preferred city and background to express interest in bringing a compact Cafe Lemon Tea format to your neighbourhood.",
-    notice: "Commercial terms, investment figures, store formats and timelines are finalised directly after consultation. This demonstration form previews your enquiry locally without sending external data.",
+    eyebrow: "Franchise Enquiry",
+    title: "Partner With Café Lemon Tea",
+    lead: "Share your preferred city and background to express interest in bringing Café Lemon Tea to your neighbourhood.",
+    notice: "Investment figures, commercial terms and store formats are shared directly during consultation.",
     messagePlaceholder: "Tell us briefly about your proposed location, retail experience or questions",
-    submitLabel: "Prepare Franchise Enquiry →",
+    submitLabel: "Request a Callback →",
   },
 } as const;
 
@@ -221,10 +221,10 @@ export function EnquiryDialog({ open, mode, onClose }: EnquiryDialogProps) {
 
           {previewPrepared ? (
             <div className={styles.previewBox} role="status" aria-live="polite">
-              <strong>Client Demo Enquiry Preview Ready</strong>
+              <strong>Online Submission Currently Unavailable</strong>
               <p>
-                Details validated locally for <b>{values.fullName.trim()}</b>
-                {values.city.trim() ? ` (${values.city.trim()})` : ""}. No automated backend request was transmitted because official Cafe Lemon Tea channels are awaiting confirmation.
+                Thank you, <b>{values.fullName.trim()}</b>
+                {values.city.trim() ? ` (${values.city.trim()})` : ""}. Direct online delivery is not active yet, so your details were not sent.
               </p>
             </div>
           ) : null}
@@ -234,7 +234,7 @@ export function EnquiryDialog({ open, mode, onClose }: EnquiryDialogProps) {
               {copy.submitLabel}
             </button>
             <a href="#visit-us" className={styles.visitLink} onClick={onClose}>
-              Visit Us & Contact Details ↓
+              View Locations ↓
             </a>
           </div>
         </form>

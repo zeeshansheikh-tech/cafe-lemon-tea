@@ -80,6 +80,17 @@ export function SiteNavigation({ paused, togglePause, ambient, toggleAmbient }: 
         <Image src="/hero/brand.webp" alt="" width={44} height={44} unoptimized />
         <span>Cafe Lemon Tea</span>
       </a>
+      <nav className={styles.desktopNav} aria-label="Section navigation">
+        <ul className={styles.desktopList}>
+          {destinations.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <button
         ref={toggleRef}
         className={styles.toggle}

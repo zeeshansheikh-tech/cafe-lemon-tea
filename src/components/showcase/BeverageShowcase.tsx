@@ -1,17 +1,64 @@
 "use client";
 
+import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { teaCollection } from "./collection";
 import { CoconutStage } from "./CoconutStage";
+import {
+  PhotorealBeverageStage,
+  SHOWCASE_SWITCH_MS,
+  type PhotorealBeverageId,
+  type PhotorealStageHandle,
+} from "./PhotorealBeverageStage";
 import { TeaStageCanvas } from "./TeaStageCanvas";
 import styles from "./showcase.module.css";
 
 const count = teaCollection.length;
 const dwell = 3500;
-const transitionMs = 800;
-const wrap = (index: number) => (index + count) % count;
+const legacyTransitionMs = 800;
+const wrapIndex = (index: number, total: number) => ((index % total) + total) % total;
+
+type DecorPair = {
+  primary?: string;
+  secondary?: string;
+};
+
+/**
+ * Tailored surrounding photographic ingredient accents per beverage, curated to enhance
+ * composition without duplicating key ingredients already featured in the rotating source.
+ */
+const BEVERAGE_DECOR: Record<PhotorealBeverageId, DecorPair> = {
+  classic: {
+    primary: "/beverages/classic-detail.webp",
+    secondary: "/hero/sprig.webp",
+  },
+  green: {
+    primary: "/beverages/green-detail.webp",
+    secondary: "/hero/sprig.webp",
+  },
+  masala: {
+    primary: "/beverages/masala-detail.webp",
+    secondary: "/hero/sprig.webp",
+  },
+  ginger: {
+    primary: "/beverages/ginger-detail.webp",
+    secondary: "/hero/sprig.webp",
+  },
+  honey: {
+    // Honey animation already contains honeycomb & wooden dipper; frame softly with botanical sprig only
+    primary: "/hero/sprig.webp",
+  },
+  ice: {
+    primary: "/beverages/ice-detail.webp",
+    secondary: "/beverages/classic-detail.webp",
+  },
+  special: {
+    primary: "/beverages/classic-detail.webp",
+    secondary: "/hero/sprig.webp",
+  },
+};
 
 type Selection = {
   active: number;
@@ -21,14 +68,29 @@ type Selection = {
 };
 
 type Action =
-  | { type: "step"; delta: number }
-  | { type: "select"; index: number };
+  | { type: "step"; delta: number; total: number }
+  | { type: "select"; index: number; total: number };
+
+const noopSubscribe = () => () => {};
+const getServerPhotoreal = () => true;
+function getClientPhotoreal(): boolean {
+  const params = new URLSearchParams(window.location.search);
+  const classicMode = params.get("classicRenderer");
+  const showcaseMode = params.get("showcase");
+  return !(
+    showcaseMode === "legacy" ||
+    showcaseMode === "full" ||
+    classicMode === "glb" ||
+    classicMode === "procedural" ||
+    classicMode === "photo"
+  );
+}
 
 function changeTea(state: Selection, action: Action): Selection {
   const next =
     action.type === "step"
-      ? wrap(state.active + action.delta)
-      : wrap(action.index);
+      ? wrapIndex(state.active + action.delta, action.total)
+      : wrapIndex(action.index, action.total);
   if (next === state.active) return state;
 
   const dir: 1 | -1 =
@@ -80,6 +142,11 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
     { active: 0, previous: null, dir: 1, token: 0 }
   );
 
+  const usePhotoreal = useSyncExternalStore(
+    noopSubscribe,
+    getClientPhotoreal,
+    getServerPhotoreal
+  );
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
   const [tabVisible, setTabVisible] = useState(false);
@@ -89,27 +156,65 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
   const [webglFallback, setWebglFallback] = useState(false);
   const transformingTimerRef = useRef<number | null>(null);
   const isTransformingRef = useRef(false);
+  const photorealStageRef = useRef<PhotorealStageHandle>(null);
 
   const handleWebglFallback = useCallback((isFallback: boolean) => {
     setWebglFallback(isFallback);
   }, []);
 
-  const current = teaCollection[active];
-  const baseDrink = previous !== null ? teaCollection[previous] : current;
+  const activeTransitionMs = usePhotoreal ? SHOWCASE_SWITCH_MS : legacyTransitionMs;
+  const currentIdx = wrapIndex(active, count);
+  const current = teaCollection[currentIdx];
+  const nextDrink = teaCollection[wrapIndex(active + 1, count)];
+  const prevDrink = teaCollection[wrapIndex(active - 1, count)];
+  const baseDrink = previous !== null ? teaCollection[wrapIndex(previous, count)] : current;
   const activeTransform = !reduced && transforming;
   const running =
     visible && tabVisible && !reduced && !paused && !holding && !activeTransform;
   const canvasActive = visible && tabVisible && !activeTransform;
 
-  function resetClock() {
-    elapsed.current = -transitionMs;
-  }
+  const activeRef = useRef(active);
+  const usePhotorealRef = useRef(usePhotoreal);
+  activeRef.current = active;
+  usePhotorealRef.current = usePhotoreal;
 
+  const commitSwitch = useCallback((nextAction: Action) => {
+    if (!usePhotorealRef.current) {
+      elapsed.current = -legacyTransitionMs;
+      dispatch(nextAction);
+      return;
+    }
+
+    const stage = photorealStageRef.current;
+    if (stage?.isAccelerating()) return;
+
+    const cur = wrapIndex(activeRef.current, count);
+    const targetIdx =
+      nextAction.type === "step"
+        ? wrapIndex(cur + nextAction.delta, count)
+        : nextAction.type === "select"
+          ? wrapIndex(nextAction.index, count)
+          : 0;
+    if (targetIdx === cur) return;
+
+    const targetId = teaCollection[targetIdx].id as PhotorealBeverageId;
+    const started = stage?.requestAcceleratedSwitch(targetId, () => {
+      if (isTransformingRef.current || coconutProgress.current > 0.015) return;
+      dispatch(nextAction);
+    });
+    if (!started) {
+      dispatch(nextAction);
+    }
+  }, []);
 
   function step(delta: number) {
-    resetClock();
-    dispatch({ type: "step", delta });
+    commitSwitch({ type: "step", delta, total: count });
   }
+
+  const handleAutoCycleComplete = useCallback(() => {
+    if (isTransformingRef.current || coconutProgress.current > 0.015) return;
+    dispatch({ type: "step", delta: 1, total: count });
+  }, []);
 
   // Visibility, reduced motion, holding, and cross-section tea selection event
   useEffect(() => {
@@ -128,8 +233,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       const id = (ev as CustomEvent<string>).detail;
       const idx = teaCollection.findIndex((t) => t.id === id);
       if (idx !== -1) {
-        elapsed.current = -transitionMs;
-        dispatch({ type: "select", index: idx });
+        commitSwitch({ type: "select", index: idx, total: count });
       }
     };
 
@@ -170,7 +274,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       window.removeEventListener("blur", release);
       window.removeEventListener("cafe:select-tea", onSelectTea);
     };
-  }, []);
+  }, [commitSwitch]);
 
   // Prime floating ingredient detail, fallback textures, and pre-rasterize Coconut GPU layers ahead of scroll
   useEffect(() => {
@@ -182,13 +286,18 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       img.src = src;
       return img.decode?.().catch(() => {}) ?? Promise.resolve();
     };
-    teaCollection.forEach((drink, idx) => {
-      const id = window.setTimeout(() => {
-        void decodeImg(`/beverages/${drink.id}-detail.webp`);
-        void decodeImg(`/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`);
-      }, idx * 80);
-      timers.push(id);
-    });
+    if (!usePhotoreal) {
+      teaCollection.forEach((drink, idx) => {
+        const id = window.setTimeout(() => {
+          void decodeImg(`/beverages/${drink.id}-detail.webp`);
+          void decodeImg(`/beverages/${drink.id}${isMobile ? "-mobile" : ""}.webp`);
+        }, idx * 80);
+        timers.push(id);
+      });
+    } else {
+      void decodeImg("/beverages/classic-detail.webp");
+      void decodeImg("/beverages/classic.webp");
+    }
     let cancelled = false;
     const cocoTimer = window.setTimeout(() => {
       Promise.all([
@@ -218,11 +327,11 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-  }, [near]);
+  }, [near, usePhotoreal]);
 
-  // Automatic 3.5-second dwell timer (excludes transition time, preserves explicit pause)
+  // Legacy 3.5-second dwell timer (inactive in photoreal prototype, which advances on full rotation completion)
   useEffect(() => {
-    if (!running) return;
+    if (!running || usePhotoreal) return;
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -233,14 +342,14 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       }
       last = now;
       if (elapsed.current >= dwell) {
-        elapsed.current = -transitionMs;
-        dispatch({ type: "step", delta: 1 });
+        elapsed.current = -legacyTransitionMs;
+        dispatch({ type: "step", delta: 1, total: teaCollection.length });
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running]);
+  }, [running, usePhotoreal]);
 
   // Secondary background & typography synchronization paired with 3D central rotation
   useLayoutEffect(() => {
@@ -266,7 +375,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       }
       gsap.set(wipeBg, { opacity: 1 });
       gsap.set(inSlide, { opacity: 1, zIndex: 2 });
-      const parts = inSlide.querySelectorAll("[data-part='story'],[data-part='notes'],[data-part='ghost']");
+      const parts = inSlide.querySelectorAll("[data-part='story'],[data-part='notes'],[data-part='decor'],[data-part='ghost']");
       gsap.set(parts, { clearProps: "transform,opacity" });
       return;
     }
@@ -278,7 +387,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
 
     if (outSlide) {
       gsap.set(outSlide, { opacity: 1, zIndex: 1 });
-      const outAll = outSlide.querySelectorAll("[data-part='story'],[data-part='notes'],[data-part='ghost']");
+      const outAll = outSlide.querySelectorAll("[data-part='story'],[data-part='notes'],[data-part='decor'],[data-part='ghost']");
       gsap.set(outAll, { clearProps: "transform,opacity" });
     }
     gsap.set(wipeBg, { zIndex: 0, opacity: 0 });
@@ -291,36 +400,62 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
       },
     });
 
-    // Restrained studio backdrop transition + legible chrome color blend supporting the 3D turn
-    tl.fromTo(wipeBg, { opacity: 0 }, { opacity: 1, duration: 0.62, ease: "power2.inOut" }, 0.3)
-      .to(controlsRef.current, { color: current.ink, duration: 0.48, ease: "power2.inOut" }, 0.38);
+    // Coordinate DOM backdrop, typography, and decoratives in exact 240 ms lock-step with canvas handoff
+    if (usePhotoreal) {
+      tl.fromTo(wipeBg, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.inOut" }, 0)
+        .to(controlsRef.current, { color: current.ink, duration: 0.22, ease: "power2.inOut" }, 0);
 
-    if (outSlide) {
-      const outText = pick(qOut("story"), qOut("notes"));
-      const outGhost = qOut("ghost");
-      if (outText.length) {
-        tl.to(outText, { opacity: 0, y: -10, duration: 0.32, ease: "power2.in" }, 0.12);
+      if (outSlide) {
+        const outParts = pick(qOut("story"), qOut("notes"), qOut("decor"));
+        const outGhost = qOut("ghost");
+        if (outParts.length) {
+          tl.to(outParts, { opacity: 0, y: -6, duration: 0.085, ease: "power2.in" }, 0);
+        }
+        if (outGhost) {
+          tl.to(outGhost, { xPercent: -5 * dir, opacity: 0, duration: 0.085, ease: "power2.in" }, 0);
+        }
       }
-      if (outGhost) {
-        tl.to(outGhost, { xPercent: -9 * dir, opacity: 0, duration: 0.5, ease: "power2.in" }, 0.04);
+
+      const inGhost = qIn("ghost");
+      const inParts = pick(qIn("story"), qIn("notes"), qIn("decor"));
+      if (inGhost) {
+        tl.fromTo(inGhost, { xPercent: 6 * dir, opacity: 0 }, { xPercent: 0, opacity: 0.095, duration: 0.165, ease: "power2.out" }, 0.075);
+      }
+      if (inParts.length) {
+        tl.fromTo(inParts, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.165, ease: "power2.out" }, 0.075);
+      }
+    } else {
+      // Restrained studio backdrop transition + legible chrome color blend supporting the 3D turn
+      tl.fromTo(wipeBg, { opacity: 0 }, { opacity: 1, duration: 0.62, ease: "power2.inOut" }, 0.3)
+        .to(controlsRef.current, { color: current.ink, duration: 0.48, ease: "power2.inOut" }, 0.38);
+
+      if (outSlide) {
+        const outText = pick(qOut("story"), qOut("notes"));
+        const outGhost = qOut("ghost");
+        if (outText.length) {
+          tl.to(outText, { opacity: 0, y: -10, duration: 0.32, ease: "power2.in" }, 0.12);
+        }
+        if (outGhost) {
+          tl.to(outGhost, { xPercent: -9 * dir, opacity: 0, duration: 0.5, ease: "power2.in" }, 0.04);
+        }
+      }
+
+      const inGhost = qIn("ghost");
+      const inText = pick(qIn("story"), qIn("notes"));
+      if (inGhost) {
+        tl.fromTo(inGhost, { xPercent: 11 * dir, opacity: 0 }, { xPercent: 0, opacity: 0.095, duration: 0.58, ease: "power3.out" }, 0.55);
+      }
+      if (inText.length) {
+        tl.fromTo(inText, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, 0.56);
       }
     }
 
-    const inGhost = qIn("ghost");
-    const inText = pick(qIn("story"), qIn("notes"));
-    if (inGhost) {
-      tl.fromTo(inGhost, { xPercent: 11 * dir, opacity: 0 }, { xPercent: 0, opacity: 0.095, duration: 0.58, ease: "power3.out" }, 0.55);
-    }
-    if (inText.length) {
-      tl.fromTo(inText, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, 0.56);
-    }
-
-    tl.duration(transitionMs / 1000);
+    tl.duration(activeTransitionMs / 1000);
     transitionTl.current = tl;
     return () => {
       tl.kill();
     };
-  }, [active, previous, dir, token, reduced, current.ink]);
+  }, [active, previous, dir, token, reduced, current.ink, usePhotoreal, activeTransitionMs]);
 
   // Seamless scroll-controlled Tea-to-Coconut transformation
   useEffect(() => {
@@ -438,21 +573,39 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
           data-film-layer="tea-arrival-stage"
           data-active={current.id}
           data-running={running}
+          data-holding={holding}
           data-visible={visible && tabVisible}
-          data-render-mode={webglFallback ? "fallback-2d" : "webgl-3d"}
+          data-render-mode={
+            usePhotoreal
+              ? "photoreal-sprite"
+              : webglFallback
+                ? "fallback-2d"
+                : "webgl-3d"
+          }
           onKeyDown={(event) => {
             if (coconutProgress.current > 0.015 || activeTransform || event.altKey || event.ctrlKey || event.metaKey) return;
             if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
               event.preventDefault();
-              setHolding(true);
               step(event.key === "ArrowRight" ? 1 : -1);
             }
           }}
           onPointerDown={e => {
             if (coconutProgress.current > 0.015 || activeTransform || !e.isPrimary || e.button !== 0 || (e.target as Element).closest("button,a")) return;
-            touch.current = {x:e.clientX, y:e.clientY};
-            e.currentTarget.setPointerCapture(e.pointerId);
+            touch.current = { x: e.clientX, y: e.clientY };
+            if (e.pointerType !== "touch") {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }
             setHolding(true);
+          }}
+          onPointerMove={e => {
+            const start = touch.current;
+            if (!start) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+              touch.current = null;
+              setHolding(false);
+            }
           }}
           onPointerCancel={() => { touch.current = null; setHolding(false); }}
           onPointerUp={e => {
@@ -461,7 +614,9 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
             setHolding(false);
             if (!start || coconutProgress.current > 0.015 || activeTransform || !e.isPrimary) return;
             const dx = e.clientX - start.x, dy = e.clientY - start.y;
-            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)*1.5) step(dx < 0 ? 1 : -1);
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+              step(dx < 0 ? 1 : -1);
+            }
           }}
         >
           <div className={styles.teaBackdropSlot} data-film-layer="tea-arrival-bg" aria-hidden="true">
@@ -476,7 +631,7 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
 
           <div ref={slidesWrapRef} className={styles.slides} aria-live="off">
             {teaCollection.map((drink, index) => {
-              const isSelected = index === active;
+              const isSelected = index === currentIdx;
               return (
                 <article
                   key={drink.id}
@@ -499,7 +654,32 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
                     </div>
                   </div>
 
-                  <div className={styles.still} aria-hidden="true" />
+                  <div className={styles.still} aria-hidden="true">
+                    {usePhotoreal && (
+                      <div className={styles.decorGroup} data-part="decor">
+                        {BEVERAGE_DECOR[drink.id as PhotorealBeverageId]?.primary && (
+                          <Image
+                            src={BEVERAGE_DECOR[drink.id as PhotorealBeverageId].primary!}
+                            alt=""
+                            width={180}
+                            height={180}
+                            unoptimized
+                            className={styles.detailOne}
+                          />
+                        )}
+                        {BEVERAGE_DECOR[drink.id as PhotorealBeverageId]?.secondary && (
+                          <Image
+                            src={BEVERAGE_DECOR[drink.id as PhotorealBeverageId].secondary!}
+                            alt=""
+                            width={160}
+                            height={160}
+                            unoptimized
+                            className={styles.detailTwo}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
 
                   <aside className={styles.notes} data-part="notes">
                     <div data-film-layer="tea-arrival-copy">
@@ -526,17 +706,29 @@ export function BeverageShowcase({ paused }: { paused: boolean }) {
 
             <div className={styles.slideStageOverlay} aria-hidden="true">
               <div className={styles.stageCenterSlot} data-film-layer="tea-arrival-vessel">
-                <TeaStageCanvas
-                  items={teaCollection}
-                  activeIndex={active}
-                  previousIndex={previous}
-                  dir={dir}
-                  transitionToken={token}
-                  reduced={reduced}
-                  running={running}
-                  canvasActive={canvasActive}
-                  onWebglFallback={handleWebglFallback}
-                />
+                {usePhotoreal ? (
+                  <PhotorealBeverageStage
+                    ref={photorealStageRef}
+                    activeId={current.id as PhotorealBeverageId}
+                    nextId={nextDrink.id as PhotorealBeverageId}
+                    prevId={prevDrink.id as PhotorealBeverageId}
+                    running={running}
+                    reduced={reduced}
+                    onAutoCycleComplete={handleAutoCycleComplete}
+                  />
+                ) : (
+                  <TeaStageCanvas
+                    items={teaCollection}
+                    activeIndex={active}
+                    previousIndex={previous}
+                    dir={dir}
+                    transitionToken={token}
+                    reduced={reduced}
+                    running={running}
+                    canvasActive={canvasActive}
+                    onWebglFallback={handleWebglFallback}
+                  />
+                )}
               </div>
             </div>
             <div ref={controlsRef} className={styles.sideControls} style={chromeStyle} data-film-layer="tea-arrival-copy">

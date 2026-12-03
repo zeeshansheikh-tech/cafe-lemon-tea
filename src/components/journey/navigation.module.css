@@ -5,7 +5,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: max(8px, env(safe-area-inset-top)) clamp(14px, 3.8vw, 72px) 6px;
+  gap: clamp(10px, 1.4vw, 24px);
+  padding: max(6px, env(safe-area-inset-top)) clamp(14px, 3.2vw, 56px) 4px;
   color: #20321b;
   background: transparent;
   pointer-events: none;
@@ -13,16 +14,61 @@
 
 .brand,
 .toggle {
+  flex: 0 0 auto;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 5px 14px 5px 8px;
+  min-height: 40px;
+  padding: 4px 12px 4px 7px;
   border-radius: 999px;
   color: inherit;
   border: 1px solid transparent;
   transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.desktopNav {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.desktopList {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.18vw, 22px);
+  list-style: none;
+  margin: 0;
+  padding: 4px clamp(12px, 1.3vw, 20px);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.desktopList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  white-space: nowrap;
+  font: 500 clamp(12px, 0.88vw, 13.5px)/1.15 Georgia, serif;
+  letter-spacing: 0.01em;
+  opacity: 0.86;
+  text-shadow: 0 1px 6px rgba(255, 249, 239, 0.78);
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.desktopList a:hover {
+  opacity: 1;
+}
+
+.desktopList a[aria-current="location"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
 }
 
 .brand {
@@ -61,29 +107,42 @@
   border-top: 1.6px solid;
 }
 
-/* Localized warm-parchment pill halo only around compact brand/toggle while keeping full-width navbar transparent */
+/* Localized warm-parchment pill halo only around compact nav controls while keeping full-width navbar transparent */
 .header[data-scrolled="true"] .brand,
 .header[data-scrolled="true"] .toggle,
+.header[data-scrolled="true"] .desktopList,
 .header[data-section="beverage-menu"] .brand,
 .header[data-section="beverage-menu"] .toggle,
+.header[data-section="beverage-menu"] .desktopList,
 .header[data-section="coconut-experience"] .brand,
-.header[data-section="coconut-experience"] .toggle {
+.header[data-section="coconut-experience"] .toggle,
+.header[data-section="coconut-experience"] .desktopList {
   background: rgba(255, 249, 239, 0.88);
   border-color: rgba(36, 61, 32, 0.14);
   box-shadow: 0 4px 14px rgba(24, 34, 16, 0.08);
   text-shadow: none;
 }
 
+.header[data-scrolled="true"] .desktopList a,
+.header[data-section="beverage-menu"] .desktopList a,
+.header[data-section="coconut-experience"] .desktopList a,
+.header[data-over-dark="true"] .desktopList a,
+.header:is([data-section="cafe-experience"], [data-section="footer"]) .desktopList a {
+  text-shadow: none;
+}
+
 /* Contrast adaptation over dark surfaces (#offers emerald footer, #cafe-experience, #site-footer) */
 .header[data-over-dark="true"],
-.header:is([data-section="cafe-experience"], [data-section="footer"]) {
+.header[data-section="footer"] {
   color: #fff9ef;
 }
 
 .header[data-over-dark="true"] .brand,
 .header[data-over-dark="true"] .toggle,
-.header:is([data-section="cafe-experience"], [data-section="footer"]) .brand,
-.header:is([data-section="cafe-experience"], [data-section="footer"]) .toggle {
+.header[data-over-dark="true"] .desktopList,
+.header[data-section="footer"] .brand,
+.header[data-section="footer"] .toggle,
+.header[data-section="footer"] .desktopList {
   background: rgba(18, 34, 17, 0.88);
   border-color: rgba(217, 179, 106, 0.34);
   box-shadow: 0 4px 16px rgba(8, 14, 8, 0.28);
@@ -133,6 +192,12 @@
   cursor: pointer;
 }
 
+@media (max-width: 1099px) {
+  .desktopNav {
+    display: none;
+  }
+}
+
 @media (max-width: 850px) {
   .header {
     padding: max(8px, env(safe-area-inset-top)) 14px 4px;
@@ -162,7 +227,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .brand,
-  .toggle {
+  .toggle,
+  .desktopList,
+  .desktopList a {
     transition: none;
   }
 }

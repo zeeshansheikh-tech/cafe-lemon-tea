@@ -4,10 +4,6 @@ import { Preparation } from "../journey/Preparation";
 
 const assets = {
   branch: [706, 303],
-  lemon: [247, 362],
-  cup: [616, 327],
-  stone: [1600, 351],
-  citrus: [499, 337],
   sprig: [523, 295],
 } as const;
 
@@ -21,9 +17,37 @@ function Cutout({ asset }: { asset: keyof typeof assets }) {
       alt=""
       draggable={false}
       loading="eager"
-      fetchPriority={asset === "cup" ? "high" : "auto"}
       unoptimized
     />
+  );
+}
+
+const heroPhotos = {
+  cup: {
+    src: "/hero/cup-sunlit.webp", width: 1721, height: 914,
+    candidates: "/hero/cup-sunlit-small.webp 840w, /hero/cup-sunlit.webp 1721w",
+    sizes: "(max-aspect-ratio: 1/1) 81vw, 39.5vw",
+  },
+  citrus: {
+    src: "/hero/citrus-sunlit.webp", width: 1200, height: 811,
+    candidates: "/hero/citrus-sunlit-small.webp 540w, /hero/citrus-sunlit.webp 1200w",
+    sizes: "(max-aspect-ratio: 1/1) 45vw, 23.4vw",
+  },
+  stone: {
+    src: "/hero/stone-sunlit.webp", width: 2151, height: 472,
+    candidates: "/hero/stone-small.webp 800w, /hero/stone.webp 1600w, /hero/stone-sunlit.webp 2151w",
+    sizes: "(max-aspect-ratio: 1/1) 151vw, 94vw",
+  },
+} as const;
+
+function HeroPhoto({ asset }: { asset: keyof typeof heroPhotos }) {
+  const { src, width, height, candidates, sizes } = heroPhotos[asset];
+  return (
+    <picture>
+      <source type="image/webp" srcSet={candidates} sizes={sizes} />
+      <Image src={src} width={width} height={height} alt="" draggable={false}
+        loading="eager" fetchPriority={asset === "cup" ? "high" : "auto"} unoptimized />
+    </picture>
   );
 }
 
@@ -64,17 +88,22 @@ export function OpeningHero() {
           </h1>
           <div className={styles.bough} aria-hidden="true">
             <div className={styles.branch} data-layer="branch"><Cutout asset="branch" /></div>
-            <div className={styles.fruit} data-fruit-anchor><div data-layer="hanging-lemon"><Cutout asset="lemon" /></div></div>
+            <div className={styles.fruit} data-fruit-anchor>
+              <div data-layer="hanging-lemon">
+                <picture>
+                  <source media="(max-width: 700px)" srcSet="/hero/filmed-lemon-small.webp" />
+                  <Image src="/hero/filmed-lemon.webp" width={290} height={355} alt=""
+                    draggable={false} loading="eager" unoptimized data-fruit-sway="" />
+                </picture>
+              </div>
+            </div>
           </div>
-          <picture className={styles.stone} data-layer="stone">
-            <source media="(max-width: 660px)" srcSet="/hero/stone-small.webp" />
-            <Cutout asset="stone" />
-          </picture>
+          <div className={styles.stone} data-layer="stone"><HeroPhoto asset="stone" /></div>
           <div className={styles.cup} data-layer="finished-cup" role="img" aria-label="Golden lemon tea and fresh mint in a clear glass cup on sunlit stone">
             <Steam />
-            <Cutout asset="cup" />
+            <HeroPhoto asset="cup" />
           </div>
-          <div className={styles.citrus} data-layer="foreground-citrus" aria-hidden="true"><Cutout asset="citrus" /></div>
+          <div className={styles.citrus} data-layer="foreground-citrus" aria-hidden="true"><HeroPhoto asset="citrus" /></div>
           <div className={styles.sprig} data-layer="near-leaves" aria-hidden="true"><Cutout asset="sprig" /></div>
         </div>
         <Preparation />

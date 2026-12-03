@@ -82,7 +82,14 @@ const boundaries: [string, Move[]][] = [
   ],
 ];
 
+// Owner-approved static faded section layout: keep animated boundary code preserved for future activation.
+const ENABLE_ANIMATED_SECTION_BOUNDARIES = false;
+
 export function mountSectionTransitions() {
+  if (!ENABLE_ANIMATED_SECTION_BOUNDARIES) {
+    return () => {};
+  }
+
   gsap.registerPlugin(ScrollTrigger);
   const media = gsap.matchMedia();
 

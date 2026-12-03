@@ -52,7 +52,7 @@ export function Journey({ children }: { children: ReactNode }) {
       stop();
       if (preference.matches || !video.canPlayType("video/mp4")) return;
       const small = matchMedia("(max-width: 700px)").matches;
-      const file = small ? "/journey/preparation-small.mp4" : "/journey/preparation.mp4";
+      const file = small ? "/journey/preparation-small.mp4?take=94659f0" : "/journey/preparation.mp4?take=94659f0";
       if (video.getAttribute("src") !== file) {
         video.preload = "auto";
         video.src = file;

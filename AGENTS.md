@@ -27,6 +27,12 @@ Use `npm ci` on a fresh checkout, `npm run dev` for local preview, then run `npm
 - Preserve `public/models/beverages/classic/classic-lemon-tea-v2.glb` and `classic-lemon-tea-mobile-v2.glb` unmodified alongside stripped derivatives (`*-optimized.glb`) used cleanly by `ClassicGlbModel.tsx`.
 - Keep `ClassicTeaModel` (`teaModels.tsx`) and Codex's `ClassicPhotograph.tsx` / `photographicHandoff.ts` intact (`?classicRenderer=glb|procedural|photo`) until owner sign-off; do not convert the remaining six beverages or merge/deploy without separate authorization.
 
+## M06 checkpoint status & open items
+
+- Active showcase renders all seven teas via refined photorealistic rotating WebP sprite atlases (`PhotorealBeverageStage.tsx`, `public/beverages/animations/sheets/*.webp`) while keeping `?showcase=legacy`, `?classicRenderer=glb|procedural|photo`, and preserved `classic`/`green` source files intact.
+- Approved light `#cafe-experience`, redesigned cream `#visit-us` + curved forest-green `#site-footer`, and customer-ready copy cleanup are included alongside Codex's hero, filmed preparation, and yearly offer updates.
+- **M06 is NOT complete or production-ready:** mobile optimization, performance optimization (dev-mode Lighthouse baseline: Desktop `31/100`, Mobile `46/100`), final technical QA, and M07 deployment remain pending and require separate owner authorization.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -113,8 +113,7 @@ export function FranchiseSection() {
       className={styles.franchiseSection}
       aria-labelledby="franchise-heading"
     >
-      {/* Coordinated Offer-to-Franchise botanical doorway foliage & daylight reveal */}
-      <div className={styles.franDaylightWash} data-film-layer="fran-wash" aria-hidden="true" />
+      {/* Botanical doorway foliage welcoming visitors cleanly from the Offer strip */}
       <span className={styles.franBotanicalLeft} data-film-layer="fran-botanical-l" aria-hidden="true" />
       <span className={styles.franBotanicalRight} data-film-layer="fran-botanical-r" aria-hidden="true" />
 
@@ -185,11 +184,11 @@ export function FranchiseSection() {
             unoptimized
           />
           <figcaption>
-            Conceptual storefront design — formal franchise terms & formats shared on consultation.
+            Storefront illustration — formal franchise terms &amp; formats shared on consultation.
           </figcaption>
         </figure>
 
-        {/* Six Proposed Positioning Pillars (Desktop 6-across row / Mobile 2x3 grid) */}
+        {/* Franchise Partnership Pillars (Desktop 6-across row / Mobile 2x3 grid) */}
         <ul className={styles.pillarGrid} data-film-layer="franchise-benefits" aria-label="Franchise partnership support pillars">
           {franchisePillars.map((pillar) => (
             <li key={pillar.id} className={styles.pillarCard} data-fran-anim>
@@ -208,7 +207,7 @@ export function FranchiseSection() {
             <span aria-hidden="true">→</span>
           </button>
           <p className={styles.franchiseDisclosure}>
-            Conceptual storefront visualization &amp; proposed partnership pillars shown for demo preview. Financial terms, investment figures and locations await client confirmation.
+            Financial terms, investment figures and available territories are shared directly upon franchise consultation.
           </p>
         </div>
       </div>

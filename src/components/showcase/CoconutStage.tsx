@@ -93,7 +93,29 @@ export function CoconutStage({
               unoptimized
             />
             <div ref={vesselRef} className={styles.coconutVessel}>
-              <picture>
+              <svg className={styles.coconutBackerFilter} width="0" height="0" aria-hidden="true">
+                <defs>
+                  <filter id="coconut-sage-backer" colorInterpolationFilters="sRGB">
+                    <feColorMatrix
+                      type="matrix"
+                      values="0 0 0 0 0.757  0 0 0 0 0.839  0 0 0 0 0.710  0 0 0 5 -0.15"
+                    />
+                  </filter>
+                </defs>
+              </svg>
+              <picture className={styles.coconutVesselPlate} aria-hidden="true">
+                <source media="(max-width: 700px)" srcSet={productArt("coconut", true)} />
+                <Image
+                  src={productArt("coconut", false)}
+                  alt=""
+                  width={640}
+                  height={640}
+                  loading="eager"
+                  decoding="sync"
+                  unoptimized
+                />
+              </picture>
+              <picture className={styles.coconutVesselArt}>
                 <source media="(max-width: 700px)" srcSet={productArt("coconut", true)} />
                 <Image
                   src={productArt("coconut", false)}
@@ -113,7 +135,7 @@ export function CoconutStage({
             <h4>Know your coconut</h4>
             <dl>
               <div>
-                <dt>Proposed ingredients</dt>
+                <dt>Ingredients</dt>
                 <dd>{coconutDrink.ingredients}</dd>
               </div>
               <div>

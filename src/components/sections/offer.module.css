@@ -1,617 +1,339 @@
-.offerSection {
+﻿.offerSection {
+  --ink: #113c25;
+  --ivory: #fff6e7;
+  --gold: #ab792e;
   --display: "Instrument Serif", Georgia, serif;
-  --edge: clamp(20px, 4.8vw, 96px);
   position: relative;
+  isolation: isolate;
   overflow: clip;
-  background: linear-gradient(180deg, #faf4e6 0%, #f5ebd5 100%);
-  color: var(--color-forest-green);
+  margin-block-start: clamp(-52px, -3.6vw, -24px);
+  color: var(--ink);
+  background: linear-gradient(to bottom, transparent, #faf4e6 20px, #f8f2e4);
 }
 
-.desktopBackdrop {
-  position: absolute;
-  inset: 0 0 44px;
-  pointer-events: none;
-  z-index: 0;
+.campaign {
+  --gutter: 7.4%;
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+  grid-template-areas: "promotion crest" "plan crest" "benefits benefits";
+  align-items: start;
+  gap: clamp(9px, .8vw, 14px) 0;
+  max-width: 1774px;
+  margin-inline: auto;
+  padding: clamp(18px, 1.65vw, 29px) var(--gutter) 12px;
 }
 
-.desktopBgImg {
-  object-fit: cover;
-  object-position: 78% 82%;
+/* Native fragment links and direct-entry journey restoration both land below the fixed header. */
+.offerSection:target .campaign {
+  padding-block-start: max(62px, calc(52px + env(safe-area-inset-top)));
 }
 
-.leftSoftScrim {
+.photo {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(250, 243, 227, 0.84) 0%,
-    rgba(250, 243, 227, 0.42) 44%,
-    rgba(250, 243, 227, 0) 64%
-  );
+  z-index: -2;
+  min-width: 0;
+  margin: 0;
+}
+.photo picture, .photo img { display: block; width: 100%; height: 100%; }
+.photo img { object-fit: cover; object-position: 50% 77%; }
+.photo picture {
+  mask-image: linear-gradient(to bottom, transparent, black 24px, black calc(100% - 30px), transparent);
 }
 
-.desktopSteam,
-.mobileSteam {
+/* The pale left margin acts as paper behind the lettering and the annual plan. */
+.campaign::before {
+  content: "";
   position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.56) 0%, rgba(255, 251, 240, 0.18) 52%, transparent 74%);
-  filter: blur(12px);
+  z-index: -1;
+  inset: 0;
   pointer-events: none;
-  animation: offerSteamRise 5.2s ease-in-out infinite alternate;
+  background: linear-gradient(90deg, #fff5e79c 8%, #fff5e7b3 25%, #fff5e77d 40%, transparent 51%);
+  mask-image: linear-gradient(to bottom, transparent, black 24px, black calc(100% - 30px), transparent);
 }
 
-.desktopSteam {
-  right: 19%;
-  top: 26%;
-  width: 96px;
-  height: 150px;
-}
-
-.mobileSteam {
-  right: 26%;
-  top: 10%;
-  width: 68px;
-  height: 104px;
-}
-
-.offerSection[data-visible="false"] .desktopSteam,
-.offerSection[data-visible="false"] .mobileSteam {
-  animation-play-state: paused;
-}
-
-@keyframes offerSteamRise {
-  from {
-    transform: translate3d(0, 6px, 0) scaleY(0.95);
-    opacity: 0.48;
-  }
-  to {
-    transform: translate3d(4px, -12px, 0) scaleY(1.08);
-    opacity: 0.82;
-  }
-}
-
-.offerInner {
-  position: relative;
-  z-index: 2;
-  max-width: 1540px;
-  margin-inline: auto;
-  padding: clamp(50px, 7svh, 82px) var(--edge) clamp(54px, 7.5svh, 88px);
-}
-
-.stageGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-}
-
-.promoColumn {
+.promotion {
+  grid-area: promotion;
   display: grid;
   justify-items: center;
   text-align: center;
+  padding-inline-start: 2%;
 }
-
-.ribbonWrap {
+.lockup {
+  width: min(100%, clamp(290px, 29vw, 515px));
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+}
+.goldRibbon, .redRibbon {
   position: relative;
   display: grid;
   place-items: center;
-  margin-bottom: -10px;
-  z-index: 3;
+  isolation: isolate;
 }
-
-.burstRays {
+.goldRibbon svg, .redRibbon svg, .plaque, .crest svg {
   position: absolute;
-  width: clamp(270px, 27vw, 370px);
-  height: auto;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
 }
-
 .goldRibbon {
-  position: relative;
-  padding: 9px clamp(26px, 3vw, 44px);
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffeb7a 0%, #f5b90b 100%);
-  border: 2px solid #d79608;
-  box-shadow: 0 6px 18px rgba(85, 58, 7, 0.18);
-  transform: rotate(-1.5deg);
+  width: 99%;
+  aspect-ratio: 5.4;
+  z-index: 1;
+  margin-bottom: -2.5%;
+  filter: drop-shadow(0 2px 1.5px #65462230);
 }
-
 .goldRibbon span {
-  font: italic 700 clamp(21px, 2vw, 30px)/1.08 var(--display);
-  color: #163a17;
-  letter-spacing: -0.015em;
+  margin-top: -2.1%;
+  font: italic 400 clamp(26px, 2.65vw, 47px)/1 var(--display);
+  white-space: nowrap;
 }
-
-/* Main Sculpted Emblem */
-.emblemAssembly {
-  position: relative;
-  z-index: 2;
-  margin-top: 2px;
-}
-
-.greenShield {
-  position: relative;
-  width: clamp(310px, 32vw, 450px);
-  aspect-ratio: 420 / 268;
+.emblem {
+  width: 100%;
+  aspect-ratio: 400 / 214;
   display: flex;
+  position: relative;
+  isolation: isolate;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-bottom: 24px;
+  container-type: inline-size;
+  padding-top: 1.1%;
 }
-
-.shieldBgSvg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 16px 26px rgba(17, 46, 18, 0.24));
-}
-
+.plaque { filter: drop-shadow(0 3px 2px #51391d38); }
 .justLabel {
-  position: relative;
-  z-index: 2;
-  margin-top: 6px;
-  font: italic 600 clamp(26px, 2.3vw, 38px)/0.95 var(--display);
-  color: #fff6cf;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  font: italic 400 8.4cqw/.95 var(--display);
+  color: #fff4d9;
 }
-
-.priceCluster {
+.price {
   position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  margin-top: -4px;
+  margin: .015em .06em 0 0;
+  color: #ffedb8;
+  font: 700 24.8cqw/.88 Georgia, serif;
+  letter-spacing: -.075em;
+  text-shadow: 0 1px 0 #ffe6a9, 0 2px 2px #152d1b80;
 }
-
-.mainPrice {
-  position: relative;
-  display: inline-block;
-  font: 800 clamp(88px, 8.8vw, 136px)/0.88 "Georgia", serif;
-  letter-spacing: -0.04em;
-  color: #ffd814;
-  text-shadow:
-    0 3px 0 #8a5600,
-    0 8px 18px rgba(0, 0, 0, 0.35);
-}
-
-/* CRITICAL APPROVED POSITION: lower-right of the 0 in ₹10, right above red "per day" ribbon */
-.approxText {
+.approx {
   position: absolute;
-  left: calc(100% + 5px);
-  bottom: 0.28em;
-  font: 600 clamp(12px, 1.05vw, 15px)/1 Arial, sans-serif;
-  letter-spacing: 0.01em;
-  color: #f8f0d8;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  bottom: .04em;
+  left: calc(100% + .45em);
+  color: #fff8e4;
+  font: 400 clamp(10px, 3.4cqw, 17px)/1 Georgia, serif;
+  letter-spacing: 0;
   white-space: nowrap;
+  text-shadow: none;
 }
-
 .redRibbon {
-  position: relative;
-  z-index: 4;
-  margin-top: 2px;
-  padding: 6px clamp(42px, 4.4vw, 68px) 9px;
-  border-radius: 6px 6px 14px 14px;
-  background: linear-gradient(180deg, #d72b28 0%, #9b1313 100%);
-  border: 1.5px solid #f0c965;
-  box-shadow: 0 10px 20px rgba(32, 12, 8, 0.28);
-  transform: perspective(260px) rotateX(6deg);
+  width: 53%;
+  aspect-ratio: 4.35;
+  margin-top: .9%;
+  filter: drop-shadow(0 2px 1px #34261b4d);
 }
-
 .redRibbon span {
-  font: italic 700 clamp(26px, 2.5vw, 38px)/1 var(--display);
-  color: #fff9ef;
-  letter-spacing: -0.015em;
+  margin-top: -2%;
+  color: #fff6e8;
+  font: italic 400 7.8cqw/1 var(--display);
 }
 
-/* Copy + 365 Days Banner + Annual Plan Pill */
-.copyCluster {
+.promotion h2 {
+  margin: clamp(3px, .46vw, 8px) 0 0;
+  font: italic 400 clamp(43px, 4.48vw, 79px)/1.02 var(--display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.offerLead {
+  margin: .28em 0 0;
+  font: italic 400 clamp(19px, 1.94vw, 34px)/1.22 var(--display);
+}
+
+.seal {
+  grid-area: crest;
+  width: clamp(125px, 12.35vw, 220px);
+  margin: clamp(15px, 2.1vw, 38px) 0 0 3%;
+}
+.crest {
   position: relative;
-  z-index: 2;
+  isolation: isolate;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  color: #fff5dd;
+  filter: drop-shadow(0 4px 4px #835f342b);
+}
+.crestText {
+  position: absolute;
+  inset: 37% 10% auto;
   display: grid;
   justify-items: center;
-  gap: 12px;
-  margin-top: -12px;
+  font: italic 400 13.8cqw/.97 var(--display);
 }
+.crestText strong { font-weight: 400; font-size: 1.22em; }
 
-.headingBrush {
-  padding: 10px clamp(26px, 3vw, 42px);
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0d2f12 0%, #19471d 50%, #0d2f12 100%);
-  box-shadow: 0 10px 22px rgba(15, 38, 16, 0.22);
-  border: 1px solid rgba(233, 188, 60, 0.42);
-}
-
-.headingBrush h2 {
-  font: italic 500 clamp(26px, 2.55vw, 40px)/1.05 var(--display);
-  color: #fff8e6;
-  letter-spacing: -0.02em;
-}
-
-.offerLead {
-  max-width: 34ch;
-  font: 500 clamp(16px, 1.3vw, 21px)/1.38 Georgia, serif;
-  color: #1e371c;
-}
-
-.mobileCupCard {
-  display: none;
-}
-
-.planPill {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.6vw, 22px);
-  margin-top: 6px;
-  padding: 12px clamp(18px, 2.2vw, 28px);
-  border-radius: 18px;
-  background: linear-gradient(180deg, #fdf6df 0%, #f5e2b1 100%);
-  border: 2px solid #d9a737;
-  box-shadow: 0 10px 24px rgba(48, 28, 7, 0.16);
-}
-
-.planCost {
+.plan {
+  grid-area: plan;
+  width: 94%;
+  justify-self: center;
   display: grid;
-  text-align: left;
-  line-height: 1.05;
+  grid-template-columns: .86fr 1.24fr;
+  align-items: center;
+  padding: clamp(10px, .95vw, 17px) 0;
+  border-block: 1px solid #b58b4c9c;
 }
-
+.planCost { display: grid; gap: 3px; justify-content: center; }
 .planCost span {
-  font: 600 13px/1.2 Georgia, serif;
-  color: #2c4623;
+  font: 700 clamp(10px, .92vw, 16px)/1.2 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .18em;
 }
-
 .planCost strong {
-  font: 800 clamp(28px, 2.5vw, 38px)/1 Georgia, serif;
-  color: #143616;
-  letter-spacing: -0.025em;
+  font: 400 clamp(33px, 3.7vw, 65px)/1 var(--display);
+  white-space: nowrap;
 }
-
-.planDivider {
-  width: 1.5px;
-  height: 44px;
-  background: #cfa246;
-}
-
-.planDetail {
+.planAllowance {
   display: flex;
   align-items: center;
-  gap: 10px;
-  text-align: left;
+  justify-content: center;
+  gap: clamp(9px, 1.2vw, 21px);
+  padding-inline: 7px;
+  border-inline-start: 1px solid #416448;
+  font: 400 clamp(17px, 1.58vw, 28px)/1.13 var(--display);
 }
+.planAllowance em { display: block; }
+.planCup, .benefitIcon { display: block; flex: none; color: var(--gold); }
+.planCup { width: clamp(33px, 4vw, 70px); }
+.planCup svg, .benefitIcon svg { display: block; width: 100%; }
 
-.planCupIcon {
-  width: 34px;
-  height: 34px;
-  flex: none;
-}
-
-.planDetail p {
+.benefitPanel {
+  grid-area: benefits;
+  position: relative;
   display: grid;
-  line-height: 1.24;
-  color: #1a3b1a;
-  font-family: Georgia, serif;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 2vw, 36px);
+  margin-top: clamp(6px, 1vw, 17px);
+  padding: clamp(12px, 1.1vw, 20px) clamp(16px, 2vw, 36px);
+  border: 1px solid #fff9eb;
+  border-radius: 80px;
+  background: #fff5e5;
+  box-shadow: 0 4px 12px #62431c22;
 }
-
-.planDetail strong {
-  font-size: clamp(14px, 1.1vw, 17px);
-  font-weight: 700;
+.benefitGrid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: .94fr .93fr 1.02fr 1.13fr;
+  align-items: center;
+  margin: 0;
+  padding: 0;
 }
-
-.planDetail span {
-  font-size: clamp(13px, 1vw, 15.5px);
-}
-
-/* Desktop Right 1-Year Seal */
-.desktopRightColumn {
+.benefitGrid li {
   display: flex;
-  justify-content: flex-start;
-  padding-left: clamp(6px, 2vw, 48px);
-  padding-top: 12px;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(6px, .76vw, 14px);
+  padding-inline: clamp(5px, .9vw, 16px);
+  border-inline-end: 1px solid #55715b94;
 }
-
-.sealDesktopSlot {
-  display: block;
-}
-
-.sealMobileSlot {
-  display: none;
-}
-
-.passSealBox {
-  position: relative;
-  width: clamp(168px, 16vw, 224px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-
-.passSealSvg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 14px 24px rgba(17, 46, 18, 0.25));
-}
-
-.passSealText {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  margin-top: 20px;
-  text-align: center;
-  color: #fff8df;
-  line-height: 1.05;
-}
-
-.sealYear {
-  font: italic 700 clamp(22px, 1.8vw, 28px)/1 var(--display);
-  color: #ffd82b;
-}
-
-.passSealText span {
-  font: italic 600 clamp(18px, 1.45vw, 23px)/1.05 var(--display);
-}
-
-.sealPass {
-  font: italic 700 clamp(21px, 1.7vw, 27px)/1 var(--display);
-  color: #ffe25a;
-}
-
-/* Dark Forest-Green Wave Footer Strip */
-.benefitBand {
-  position: relative;
-  z-index: 3;
-  background: #113615;
-  color: var(--color-ivory-white);
-  margin-top: -18px;
-}
-
-.waveDivider {
-  display: block;
-  width: 100%;
-  height: clamp(32px, 4.5vw, 62px);
-  margin-top: -36px;
-}
-
-.benefitWrap {
-  max-width: 1540px;
-  margin-inline: auto;
-  padding: 6px var(--edge) clamp(24px, 3.6svh, 38px);
+.benefitGrid li:first-child { padding-inline-start: 0; }
+.benefitGrid li:last-child { border: 0; padding-inline-end: 0; }
+.benefitIcon { width: clamp(26px, 2.7vw, 47px); }
+.benefitCopy { font: 400 clamp(13px, 1.15vw, 20px)/1.2 var(--font-editorial); }
+.benefitCopy strong { display: block; font-weight: 700; }
+.ctaBtn {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px 28px;
-}
-
-.benefitGrid {
-  flex: 1 1 620px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 20px;
-  list-style: none;
-}
-
-.benefitItem {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding-right: 12px;
-  border-right: 1px solid rgba(255, 249, 239, 0.18);
-}
-
-.benefitItem:last-child {
-  border-right: none;
-}
-
-.benefitIcon {
-  width: 34px;
-  height: 34px;
-  color: #ffd82b;
-  flex: none;
-}
-
-.benefitCopy {
-  display: grid;
-  font: 500 clamp(13px, 1vw, 15.5px)/1.25 Georgia, serif;
-}
-
-.benefitCopy strong {
-  font-weight: 600;
-}
-
-.ctaWrap {
-  display: grid;
-  justify-items: end;
-  gap: 6px;
-}
-
-.ctaBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px 12px 24px;
+  gap: clamp(10px, 1.35vw, 24px);
+  min-height: 46px;
+  padding: .75em 1.25em;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffe33b 0%, #f5ba06 100%);
-  color: #133516;
-  font: 700 clamp(15px, 1.15vw, 18px)/1.2 Arial, sans-serif;
-  letter-spacing: -0.01em;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+  border: 1px solid #123f24;
+  background: #154a2a;
+  color: #fff8e8;
+  font: 700 clamp(13px, 1.14vw, 20px)/1.16 Georgia, serif;
   cursor: pointer;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
-
-.ctaBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.32);
-}
-
-.ctaBtn:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 4px;
-}
-
-.ctaArrowCircle {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #133516;
-  color: #ffe33b;
-  font-size: 16px;
-}
-
+.ctaBtn span { font: 400 1.35em/1 Arial, sans-serif; }
+.ctaBtn:hover { background: #0d3820; }
+.ctaBtn:active { background: #225c37; }
+.ctaBtn:focus-visible { outline: 2px solid #835b21; outline-offset: 4px; }
 .annualNote {
-  font: 400 11px/1.35 Arial, sans-serif;
-  color: rgba(255, 249, 239, 0.72);
-  text-align: right;
+  max-width: 80ch;
+  margin-inline: auto;
+  padding: 3px 16px 16px;
+  text-align: center;
+  color: #46543e;
+  font: 400 12px/1.45 Arial, sans-serif;
 }
 
-@media (max-width: 1020px) {
-  .desktopBgImg {
-    object-position: 86% 72%;
-  }
-  .benefitWrap {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .benefitGrid {
-    flex: none;
-  }
-  .ctaWrap {
-    justify-items: center;
-  }
-  .annualNote {
-    text-align: center;
-  }
+@media (min-width: 1775px) {
+  .photo picture { mask-image: linear-gradient(90deg, transparent, black 2%, black 98%, transparent), linear-gradient(transparent, black 24px, black calc(100% - 30px), transparent); mask-composite: intersect; }
 }
 
-@media (max-width: 860px) {
-  .desktopBackdrop,
-  .sealDesktopSlot {
-    display: none;
+@media (max-width: 999px) {
+  .campaign {
+    --gutter: clamp(16px, 3vw, 30px);
+    grid-template-columns: minmax(0, .97fr) minmax(0, 1.03fr);
+    grid-template-areas: "promotion photo" "plan photo" "benefits benefits";
+    gap: 12px 0;
   }
-
-  .offerInner {
-    padding: 40px 18px 26px;
-  }
-
-  .stageGrid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .sealMobileSlot {
-    display: block;
-    margin-top: 14px;
-    margin-bottom: -6px;
-    z-index: 3;
-  }
-
-  .passSealBox {
-    width: 158px;
-  }
-
-  .greenShield {
-    width: min(88vw, 336px);
-    padding-bottom: 18px;
-  }
-
-  .mainPrice {
-    font-size: clamp(78px, 21vw, 108px);
-  }
-
-  .approxText {
-    font-size: 12px;
-    left: calc(100% + 4px);
-    bottom: 0.24em;
-  }
-
-  .mobileCupCard {
+  .campaign::before { content: none; }
+  .photo, .seal { grid-area: photo; }
+  .photo {
     position: relative;
-    display: block;
-    width: min(100%, 420px);
-    margin: 4px auto;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 12px 28px rgba(55, 36, 12, 0.16);
-  }
-
-  .mobileCupCard img {
+    inset: auto;
+    align-self: center;
     width: 100%;
+    z-index: 0;
+  }
+  .photo picture {
     height: auto;
-    display: block;
+    mask-image: linear-gradient(90deg, transparent, black 7%, black 96%, transparent), linear-gradient(transparent, black 8%, black 92%, transparent);
+    mask-composite: intersect;
   }
-
-  .planPill {
-    width: min(100%, 420px);
-    justify-content: center;
-    padding: 10px 14px;
-    gap: 12px;
-  }
-
-  .benefitBand {
-    margin-top: 0;
-  }
-
-  .waveDivider {
-    margin-top: -22px;
-    height: 28px;
-  }
-
-  .benefitGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 12px;
-  }
-
-  .benefitItem {
-    border-right: none;
-    padding-right: 0;
-  }
-
-  .ctaBtn {
-    width: min(100%, 400px);
-    justify-content: space-between;
-  }
+  .photo img { width: 100%; height: auto; aspect-ratio: 1038 / 816; object-fit: contain; }
+  .seal { position: relative; z-index: 1; align-self: center; margin: 0 0 0 3%; width: clamp(85px, 12vw, 120px); transform: translateY(-98%); }
+  .promotion { padding: 0; }
+  .lockup { width: min(95%, 330px); }
+  .goldRibbon span { font-size: clamp(24px, 3.4vw, 31px); }
+  .promotion h2 { font-size: clamp(35px, 4.7vw, 47px); }
+  .offerLead { font-size: clamp(18px, 2.35vw, 23px); }
+  .plan { width: 100%; }
+  .planAllowance { font-size: 18px; }
+  .benefitPanel { border-radius: 24px; gap: 12px; }
+  .benefitGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .benefitGrid li { border: 0; justify-content: flex-start; padding: 0; }
+  .benefitGrid li:nth-child(odd) { border-inline-end: 1px solid #55715b45; padding-inline-end: 5px; }
+  .benefitCopy { font-size: 14px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .desktopSteam,
-  .mobileSteam {
-    animation: none !important;
+@media (max-width: 639px) {
+  .campaign {
+    max-width: 480px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "promotion" "photo" "plan" "benefits";
+    gap: 8px;
+    padding: 14px 14px 10px;
   }
-  .ctaBtn {
-    transition: none;
-  }
+  .lockup { width: min(76%, 270px); }
+  .goldRibbon span { font-size: clamp(20px, 5.8vw, 27px); }
+  .promotion h2 { font-size: clamp(35px, 9.3vw, 47px); }
+  .offerLead { margin-top: 2px; font-size: clamp(17px, 4.8vw, 22px); }
+  .photo { width: min(100%, 388px); margin-inline: auto; }
+  .seal { align-self: start; justify-self: start; margin: 2% 0 0 5%; transform: none; width: clamp(79px, 22vw, 101px); }
+  .plan { width: min(100%, 368px); padding-block: 9px; }
+  .planCost strong { font-size: clamp(34px, 8vw, 41px); }
+  .planCup { width: 36px; }
+  .planAllowance { font-size: 17px; }
+  .planAllowance br { display: none; }
+  .planAllowance p { max-width: 14ch; }
+  .benefitPanel { grid-template-columns: 1fr; gap: 15px; padding: 17px clamp(12px, 4vw, 20px) 12px; margin-top: 5px; }
+  .benefitGrid { gap: 12px 8px; }
+  .benefitGrid li { gap: 7px; }
+  .benefitIcon { width: 27px; }
+  .benefitCopy { font-size: 13px; }
+  .ctaBtn { justify-self: stretch; justify-content: center; gap: 16px; font-size: 16px; }
+  .annualNote { max-width: 50ch; padding-bottom: 14px; }
 }
-
-.offerStage {position:relative;isolation:isolate}
-.offerStage .desktopBackdrop {inset:0;overflow:hidden}
-.offerGoldenSheen {
-  position: absolute;
-  inset: -4% 0 auto;
-  height: 52%;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 72% 65% at 32% 18%, rgba(255, 226, 94, 0.34) 0%, rgba(244, 198, 56, 0.14) 54%, transparent 78%),
-    linear-gradient(108deg, rgba(255, 213, 0, 0.18) 0%, rgba(255, 240, 175, 0.24) 48%, transparent 82%);
-  transform-origin: left center;
-  will-change: transform, opacity;
-}
-.desktopBgImg {object-position:right bottom}
-.offerInner {padding-top:max(90px,clamp(92px,11.5vh,136px))}
-.goldRibbon {border-radius:50% 50% 9% 9% / 28% 28% 16% 16%;border-color:#ab760c;background:linear-gradient(165deg,#fff0a0,#ecaf24 49%,#fdd45f 76%,#ffe7a0);box-shadow:inset 0 2px #fff5bc,inset 0 -3px #a86e123d,0 5px 8px #593e162c}
-.goldRibbon::before,.goldRibbon::after,.redRibbon::before,.redRibbon::after {content:"";position:absolute;z-index:-1;top:24%;left:-15%;width:25%;height:95%;background:linear-gradient(90deg,#ad740c,#edd070);clip-path:polygon(0 0,100% 10%,100% 100%,0 95%,20% 50%)}
-.goldRibbon::after,.redRibbon::after {left:auto;right:-15%;transform:scaleX(-1)}
-.redRibbon {border-radius:48% 48% 16% 16% / 22% 22% 12% 12%;background:linear-gradient(100deg,#871519,#cc2828 35%,#b72524 69%,#781119);box-shadow:inset 0 2px #f0ac7a77,0 5px 6px #28120644}
-.redRibbon::before,.redRibbon::after {background:linear-gradient(90deg,#8b131c,#490d12)}
-.mainPrice {color:#ffcf33;text-shadow:0 1px #fff0a2,0 2px #f3bd2a,0 3px #ae7916,0 5px #684708,0 9px 12px #112704}
-.approxText {left:calc(100% + 2px);bottom:0;color:#fff8df;text-shadow:0 1px 1px #283019}
-@media(min-width:851px){.benefitBand{margin-top:0}.offerStage{padding-bottom:22px}}
-@media(max-width:850px){.offerInner{padding-top:max(86px,calc(66px + env(safe-area-inset-top)))}}

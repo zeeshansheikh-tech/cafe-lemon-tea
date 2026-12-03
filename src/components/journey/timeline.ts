@@ -1,10 +1,15 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ingredients, scenes } from "./story";
+import { glassHeight } from "./extraction";
+
+// The hero is a clockwise quarter-turn of this exact crop of exposure 103.
+const registration = { left: 460, top: 270, width: 355, height: 290 };
+const landingTime = 22.3;
 
 // Source frames 103–404 at 24 fps. Each marker maps scroll distance to a photographic event.
 const filmMarkers = [
-  [22, 103], [23, 107], [26.5, 123], [31, 135], [34, 151], [39.5, 183],
+  [landingTime, 103], [23, 107], [26.5, 123], [31, 135], [34, 151], [39.5, 183],
   [41, 187], [44, 198], [50, 251], [53, 276], [56, 285], [57.2, 287], [60, 287],
   [61.5, 290], [68, 333], [76, 379], [83, 403],
 ] as const;
@@ -17,11 +22,48 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
   const stage = find("[data-stage]");
   const frame = shot("frame");
   const fruitAnchor = find("[data-fruit-anchor]");
+  const fruit = layer("hanging-lemon");
+  const landingWall = shot("landing-wall");
+  const plate = shot("plate");
+  const tabletop = shot("tabletop");
   const caption = (start: number) => find(`[data-caption="${start}"]`);
   const clock = { frame: 103 };
   let wantedTime = 0;
   let sceneIndex = -1;
-
+  let maskFrame = -1;
+  let landed = false;
+  let filmVisible: boolean | undefined;
+  function presentLemon() {
+    const requested = Math.floor(wantedTime * 24);
+    // On a reversal across the join, keep the registered still until the decoder
+    // has caught up. Exactly one layer owns the lemon on every exposure.
+    const ready = landed && (requested > 7 || (maskFrame >= 0 && maskFrame <= requested + (requested === 0 ? 0 : 2)));
+    if (ready === filmVisible) return;
+    filmVisible = ready;
+    plate.style.opacity = ready ? "1" : "0";
+    fruit.style.visibility = ready ? "hidden" : "";
+    landingWall.style.visibility = ready ? "hidden" : "";
+  }
+  function positionMatte(mediaTime: number) {
+    const n = Math.min(301, Math.max(0, Math.floor(mediaTime * 24 + .001)));
+    if (n === maskFrame) return;
+    maskFrame = n;
+    plate.style.maskPosition = `${(n % 16) * 100 / 15}% ${Math.floor(n / 16) * 100 / 18}%`;
+    // The panorama spans three frame heights. Match its horizon to the moving filmed slab.
+    tabletop.style.transform = `translateY(${(glassHeight(n) / 720 + .446 - .893) * 100 / 3}%)`;
+    presentLemon();
+  }
+  // Update from the decoded exposure even if a fast reversal supersedes a native seek.
+  let frameCallback: number | undefined;
+  function onFrame(_: number, metadata: VideoFrameCallbackMetadata) {
+    positionMatte(metadata.mediaTime);
+    frameCallback = film.requestVideoFrameCallback(onFrame);
+  }
+  if (typeof film.requestVideoFrameCallback === "function") frameCallback = film.requestVideoFrameCallback(onFrame);
+  const onSeeked = () => {
+    positionMatte(film.currentTime);
+    seek();
+  };
 
   // Keep one native seek in flight. A fast reversal supersedes the queued destination.
   const seek = () => {
@@ -29,17 +71,9 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
       film.currentTime = wantedTime;
     }
   };
-  film.addEventListener("seeked", seek);
+  film.addEventListener("seeked", onSeeked);
+  positionMatte(film.currentTime);
 
-  function landing(axis: "x" | "y") {
-    const plane = frame.getBoundingClientRect();
-    const fruit = fruitAnchor.getBoundingClientRect();
-    if (axis === "y") {
-      return plane.top + plane.height * .576 - fruit.top - fruit.height / 2;
-    }
-    // Compensate slightly left because the rotated stem sits on the left side of the asset box.
-    return plane.left + plane.width * .498 - fruit.left - fruit.width / 2 - plane.width * .016;
-  }
   const portrait = () => matchMedia("(max-aspect-ratio: 1/1)").matches;
   const shift = (fraction: number) => () => portrait() ? 0 : stage.clientWidth * fraction;
 
@@ -56,19 +90,28 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
       .to(layer("foreground-citrus"), { opacity: 0, xPercent: -18, yPercent: 18, duration: 5 }, 9)
       .to(layer("near-leaves"), { opacity: 0, xPercent: 15, duration: 4.8 }, 9.2)
       .to(layer("stone"), { opacity: 0, yPercent: 32, duration: 5 }, 10)
-      .to(layer("daylight"), { opacity: 0, duration: 7.5 }, 10)
-      .to(shot("surround"), { opacity: 1, duration: 6.5 }, 11)
       .to(layer("branch"), { opacity: 0, yPercent: -32, duration: 5.5 }, 16.3);
 
-    // Scene 03: Detach hanging lemon and land precisely onto frame 103 before split
-    tl.to(layer("hanging-lemon"), {
-      x: () => landing("x"), y: () => landing("y"), rotation: -89,
-      scale: () => frame.clientWidth * .296 / fruitAnchor.offsetHeight,
-      duration: 7.2, ease: "power1.inOut",
+    // Both the inpainted wall and the falling fruit are from the first film
+    // exposure. Fade only the wall. Land the fruit on its recorded crop centre.
+    function destination(axis: "x" | "y") {
+      const box = frame.getBoundingClientRect();
+      const anchor = fruitAnchor.getBoundingClientRect();
+      if (axis === "x") {
+        return box.left + (registration.left + registration.width / 2) * box.width / 1280
+          - anchor.left - anchor.width / 2;
+      }
+      return box.top + (registration.top + registration.height / 2) * box.height / 720
+        - anchor.top - anchor.height / 2;
+    }
+    tl.to(fruit, {
+      x: () => destination("x"), y: () => destination("y"),
+      scale: () => registration.height * frame.getBoundingClientRect().width / (1280 * fruitAnchor.getBoundingClientRect().width),
+      rotation: -90, "--lemon-attached": 0, transformOrigin: "50% 50%",
+      ease: "power1.inOut", duration: landingTime - 15,
     }, 15)
-      .to(shot("plate"), { opacity: 1, duration: .9 }, 21.6)
-      .to(layer("hanging-lemon"), { opacity: 0, duration: .7 }, 21.9)
-      .to(shot("tabletop"), { opacity: 1, duration: 6 }, 30.5);
+      .to(landingWall, { opacity: 1, duration: landingTime - 17 }, 17)
+      .to(tabletop, { opacity: 1, duration: 5.5 }, 34);
 
     for (let i = 1; i < filmMarkers.length; i++) {
       const [at, frameNumber] = filmMarkers[i];
@@ -105,7 +148,10 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
 
     function render() {
       const progress = tl.time();
-      wantedTime = (Math.round(clock.frame) - 103) / 24;
+      // Seek inside the requested exposure, away from MP4 timestamp boundaries.
+      wantedTime = (Math.round(clock.frame) - 103 + .25) / 24;
+      landed = progress >= landingTime;
+      presentLemon();
       seek();
       let current = scenes.length - 1;
       while (current > 0 && progress < scenes[current].start) current--;
@@ -124,7 +170,7 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
     ScrollTrigger.create({
       trigger: track, start: "top top",
       end: () => "+=" + (track.offsetHeight - find("[data-viewport]").offsetHeight),
-      animation: tl, scrub: true, invalidateOnRefresh: true,
+      animation: tl, scrub: true, invalidateOnRefresh: true, onRefresh: render,
     });
     render();
     ScrollTrigger.refresh();
@@ -138,7 +184,13 @@ export function mountJourney(track: HTMLElement, film: HTMLVideoElement) {
   return () => {
     cancelled = true;
     delete track.dataset.scene;
-    film.removeEventListener("seeked", seek);
+    film.removeEventListener("seeked", onSeeked);
+    if (frameCallback !== undefined) film.cancelVideoFrameCallback(frameCallback);
+    plate.style.removeProperty("mask-position");
+    plate.style.removeProperty("opacity");
+    fruit.style.removeProperty("visibility");
+    landingWall.style.removeProperty("visibility");
+    tabletop.style.removeProperty("transform");
     ctx.revert();
     delete track.dataset.travelling;
     delete track.dataset.final;

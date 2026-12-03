@@ -12,12 +12,8 @@ export function CafeExperience() {
       id="cafe-experience"
       ref={sectionRef}
       className={styles.cafeSection}
-      data-dark-surface="true"
       aria-labelledby="cafe-experience-title"
     >
-      <svg className={styles.sectionCurveTop} viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0H1440V28C1120 74 480 68 0 18V0Z" fill="#f5e8d2" />
-      </svg>
       <span className={styles.cafeLeafBridge} data-film-layer="cafe-leaf-bridge" aria-hidden="true" />
       <div className={styles.sectionWrap}>
         <div className={styles.cafeLayout} data-film-layer="cafe-room">
@@ -52,12 +48,12 @@ export function CafeExperience() {
                 src="/cafe/experience.webp"
                 width={1600}
                 height={900}
-                alt="Conceptual sunlit café corner with travertine counter, light oak table, potted lemon tree and a glass cup of golden lemon tea"
+                alt="Sunlit café corner with travertine counter, light oak table, potted lemon tree and a glass cup of golden lemon tea"
                 unoptimized
               />
             </picture>
             <figcaption>
-              Conceptual café interior — art-direction study pending finalised venue photography.
+              Sunlit travertine interior — Café Lemon Tea.
             </figcaption>
           </figure>
         </div>

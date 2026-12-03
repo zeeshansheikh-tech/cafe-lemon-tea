@@ -8,8 +8,8 @@
   position: relative;
   height: 100svh;
   min-height: 580px;
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow: clip;
+  background: var(--paper, #f4dfa1);
 }
 
 .experienceWrap[data-arrival="settled"] .experiencePin {
@@ -148,7 +148,7 @@
 .copy, .notes dd, .coconutNotes dd { font: 400 clamp(14px, 1.12vw, 20px)/1.5 Georgia, serif; }
 .copy { max-width: 29ch; }
 
-.still, .coconutStill { position: relative; isolation: isolate; display: grid; place-items: center; height: clamp(310px, 58svh, 700px); }
+.still, .coconutStill { position: relative; z-index: 2; isolation: isolate; display: grid; place-items: center; height: clamp(310px, 58svh, 700px); }
 .stageCenterSlot {
   grid-column: 2;
   position: relative;
@@ -157,10 +157,19 @@
   height: clamp(340px, 64svh, 740px);
   pointer-events: none;
 }
-.canvasShell, .r3fCanvas {
+.canvasShell, .r3fCanvas, .photorealCanvas {
   width: 100%;
   height: 100%;
   display: block;
+  pointer-events: none;
+}
+.photorealFallback {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(82%, 480px);
+  height: min(76%, 440px);
+  object-fit: contain;
   pointer-events: none;
 }
 .stageFallback {
@@ -178,7 +187,7 @@
 }
 .fallbackDetailOne { width: 18%; height: 18%; left: 6%; top: 4%; rotate: -19deg; }
 .fallbackDetailTwo { width: 13%; height: 13%; right: 5%; bottom: 6%; rotate: 23deg; }
-.vessel, .coconutVessel { position: relative; width: min(100%, 55svh); aspect-ratio: 1; will-change: transform, opacity; }
+.vessel, .coconutVessel { position: relative; z-index: 2; isolation: isolate; width: min(100%, 55svh); aspect-ratio: 1; will-change: transform, opacity; }
 .vessel::before, .coconutVessel::before {
   content: "";
   position: absolute;
@@ -186,12 +195,16 @@
   right: 18%;
   bottom: 8%;
   height: 5%;
+  z-index: 0;
   border-radius: 50%;
   background: #3e250c;
   opacity: .24;
   filter: blur(11px);
 }
 .vessel img, .coconutVessel img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: contain; }
+.coconutBackerFilter { position: absolute; width: 0; height: 0; pointer-events: none; }
+.coconutVesselPlate { position: absolute; inset: 0; z-index: 1; pointer-events: none; filter: url(#coconut-sage-backer); }
+.coconutVesselArt { position: relative; display: block; width: 100%; height: 100%; z-index: 2; }
 .vessel[data-decoded] .underlay { visibility: hidden; }
 
 .detailOne, .detailTwo, .coconutDetailOne, .coconutDetailTwo {
@@ -201,8 +214,32 @@
   pointer-events: none;
   will-change: transform, opacity;
 }
-.detailOne, .coconutDetailOne { width: 18%; height: 18%; left: 1%; top: 3%; rotate: -19deg; }
-.detailTwo, .coconutDetailTwo { width: 13%; height: 13%; right: 0; bottom: 4%; rotate: 23deg; }
+.decorGroup {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.detailOne {
+  width: clamp(66px, 6.8vw, 96px);
+  height: auto;
+  left: 0;
+  top: 4%;
+  rotate: -18deg;
+  opacity: 0.88;
+  z-index: 2;
+}
+.detailTwo {
+  width: clamp(58px, 5.8vw, 84px);
+  height: auto;
+  right: 0;
+  bottom: 5%;
+  rotate: 22deg;
+  opacity: 0.84;
+  z-index: 2;
+}
+.coconutDetailOne { width: 18%; height: 18%; left: 1%; top: 3%; rotate: -19deg; z-index: 3; }
+.coconutDetailTwo { width: 13%; height: 13%; right: 0; bottom: 4%; rotate: 23deg; z-index: 3; }
 .slide[data-selected="true"] :is(.detailOne,.detailTwo) { animation: drift 4s ease-in-out infinite alternate; }
 .slide[data-selected="true"] .detailTwo { animation-direction: alternate-reverse; }
 .steam { position: absolute; width: 10%; height: 18%; left: 41%; top: 2%; border-left: 3px solid #fff9efad; border-radius: 60%; filter: blur(4px); }
@@ -301,13 +338,14 @@
 
 .coconutStage {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, .86fr);
   align-items: center;
   gap: 1.4vw;
   padding-block: clamp(28px, 4svh, 58px);
 }
-.coconutStory, .coconutNotes { position: relative; z-index: 2; }
+.coconutStory, .coconutNotes { position: relative; z-index: 4; }
 .coconutActions { margin-top: clamp(16px, 2.4svh, 28px); }
 .editorialLink {
   display: inline-flex;
@@ -321,6 +359,7 @@
   position: absolute;
   right: 16%;
   top: 22%;
+  z-index: 3;
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -332,11 +371,12 @@
 .coconutDetailTwo { animation: drift 4.8s ease-in-out infinite alternate-reverse; }
 
 .coconutFooterRail {
+  position: relative;
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   align-items: center;
   min-height: clamp(50px, 6.8svh, 74px);
-  border-top: 1px solid var(--line);
   font: 600 10px/1.4 Arial, sans-serif;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -443,15 +483,16 @@
 [data-active="special"] .notes dt { color: #664d29; }
 
 /* The story, vessel and tasting notes share their tracks with the canvas and side arrows. */
-.showcase {display:block;min-height:inherit;height:auto;background:transparent;user-select:none}
+.showcase {display:block;min-height:inherit;height:auto;background:var(--paper, #f4dfa1);user-select:none;touch-action:pan-y;cursor:grab}
+.showcase[data-holding="true"] {cursor:grabbing}
 @media (prefers-reduced-motion: reduce) { .showcase { background: var(--paper); } }
-.experiencePin {min-height:100svh;height:auto}
+.experiencePin {min-height:100svh;height:auto;overflow:clip}
 .slides {
   --gutter:clamp(72px,7vw,140px);
   display:grid;min-height:100svh;box-sizing:border-box;
   grid-template-columns:minmax(0,1.05fr) minmax(0,1.94fr) minmax(0,.92fr);
   grid-template-rows:1fr;gap:0;
-  padding:clamp(70px,9svh,100px) var(--gutter) clamp(34px,5svh,65px);
+  padding:clamp(78px,9.5svh,112px) var(--gutter) clamp(40px,5.5svh,72px);
 }
 .slide,.slideStageOverlay {
   display:grid;grid-area:1/1/-1/-1;grid-template-columns:subgrid;grid-template-rows:subgrid;
@@ -486,7 +527,9 @@
   .slide .story h3 span {display:inline}
   .slide .lead {font-size:clamp(21px,5.6vw,34px);margin:0 0 4px}
   .slide .copy {font-size:clamp(15px,3.7vw,19px);max-width:40ch;line-height:1.3}
-  .stageCenterSlot,.still {grid-area:2/1;justify-self:center;width:min(100%,540px);height:clamp(200px,min(43svh,90vw),420px)}
+  .stageCenterSlot,.still {grid-area:2/1;justify-self:center;width:min(100%,540px);height:clamp(220px,min(45svh,92vw),420px)}
+  .detailOne {width:clamp(38px,10vw,52px);top:0;left:4%}
+  .detailTwo {width:clamp(34px,9vw,48px);bottom:0;right:4%}
   .sideControls {position:relative;grid-area:2/1;inset:auto;align-self:center;margin-inline:-12px}
   .sideControls button {background:#fff9ef55}
   .sideControls button:last-child {translate:none}

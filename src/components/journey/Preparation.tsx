@@ -8,11 +8,10 @@ export function Preparation() {
       <div className={styles.frame} data-shot="frame" aria-hidden="true">
         <div className={styles.cameraExit} data-film-layer="prep-camera">
           <div className={styles.camera} data-shot="camera">
-            <div className={styles.surround} data-shot="surround">
-              <div className={styles.tabletop} data-shot="tabletop" />
-            </div>
+            <div className={styles.landingWall} data-shot="landing-wall" />
+            <div className={styles.tabletop} data-shot="tabletop" />
             <div className={styles.plate} data-shot="plate">
-              <video muted playsInline preload="none" poster="/journey/lemon-study.webp" data-film />
+              <video muted playsInline preload="none" data-film />
             </div>
             <div className={styles.studioGlow} data-shot="glow" />
             <div className={styles.pot} data-shot="pot">

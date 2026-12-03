@@ -56,6 +56,7 @@
   pointer-events: none;
 }
 .composition img { display: block; width: 100%; height: auto; user-select: none; }
+.composition picture { display: block; }
 .title { position: absolute; inset: 0; font: italic 500 1rem/.82 "Playfair Display", var(--font-editorial); }
 .title span { position: absolute; white-space: nowrap; }
 .cafe { top: 4%; left: 22%; font-size: 7.8cqw; letter-spacing: -.042em; }
@@ -85,6 +86,12 @@
   transform: skewX(-23deg);
 }
 .cup img, .citrus img { position: relative; }
+.cup::before {
+  inset: 83% 13% 1% 2%;
+  background: radial-gradient(ellipse, #663a12 5%, #85561c 42%, transparent 73%);
+  opacity: .47;
+  filter: blur(.24cqw);
+}
 .steam {
   position: absolute;
   left: 27%;
@@ -104,23 +111,28 @@
 }
 .branch { inset: 0; }
 .branch img { transform-origin: 100% 32%; animation: leaves 8s ease-in-out infinite alternate; }
-.fruit { width: 19.5%; top: 70.5%; left: 59.6%; translate: -52% 0; }
-.fruit img { transform-origin: 50% 2%; animation: sway 8s ease-in-out infinite alternate; }
+.fruit { --lemon-attached: 1; width: 23.3%; top: 70.5%; left: 59.6%; translate: -46.6% -2.2%; }
+@property --lemon-wind-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.fruit [data-fruit-sway] { display: block; width: 100%; height: auto; transform-origin: 46.6% 2.2%; transform: rotate(calc(var(--lemon-wind-angle) * var(--lemon-attached, 1))); animation: sway 8s ease-in-out infinite alternate; }
 .sprig { width: 31%; right: -13%; bottom: -.6cqw; filter: blur(.35cqw); transform: rotate(-28deg); }
 .sprig img { transform-origin: 90% 80%; animation: leaves 9s ease-in-out infinite alternate-reverse; }
 
 @keyframes steam {
-  from { transform: translate(-2%, 1%) skewX(-5deg) scaleY(.95); opacity: .62; }
-  to { transform: translate(4%, -4%) skewX(4deg) scaleY(1.07); opacity: .94; }
+  from { transform: translate(-2%, 1%) skewX(-5deg) scaleY(.95); opacity: .40; }
+  to { transform: translate(4%, -4%) skewX(4deg) scaleY(1.07); opacity: .68; }
 }
 @keyframes leaves { from { transform: rotate(-.32deg); } to { transform: rotate(.4deg); } }
-@keyframes sway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.25deg); } }
+@keyframes sway { from { --lemon-wind-angle: -1.1deg; } to { --lemon-wind-angle: 1.25deg; } }
 @keyframes daylight { from { transform: translateX(-.3%); } to { transform: translateX(.3%); } }
 
 @media (max-aspect-ratio: 1/1) {
   .composition { width: 100%; }
   .bough { width: 85%; right: -23%; top: -12cqw; }
-  .fruit { width: 22%; }
+  .fruit { width: 26.3%; }
   .cafe { top: 10%; left: 10%; font-size: 18cqw; }
   .name { top: 24%; left: 5%; font-size: 32.8cqw; }
   .tea { top: 40%; left: 53%; font-size: 28.5cqw; }

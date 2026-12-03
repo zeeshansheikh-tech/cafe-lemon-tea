@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { EnquiryDialog } from "./EnquiryDialog";
 import styles from "./offer.module.css";
 
@@ -42,33 +42,16 @@ function BenefitIcon({ id }: { id: (typeof offerBenefits)[number]["id"] }) {
       return (
         <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <circle cx="18" cy="18" r="10.5" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="18" cy="18" r="7.2" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 2.5" />
-          <path d="M18 10.8V25.2M10.8 18H25.2M13 13L23 23M23 13L13 23" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+          <circle cx="18" cy="18" r="8" stroke="currentColor" strokeWidth="1" />
+          <path d="M18 11V16M18 20V25M11 18H16M20 18H25M13 13L16.6 16.6M19.4 19.4L23 23M23 13L19.4 16.6M16.6 19.4L13 23" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       );
   }
 }
 
 export function OfferSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [entered, setEntered] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogKey, setDialogKey] = useState(0);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-        if (entry.isIntersecting) setEntered(true);
-      },
-      { threshold: 0.02, rootMargin: "120px 0px" }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
 
   function openEnquiry() {
     setDialogKey((k) => k + 1);
@@ -76,201 +59,148 @@ export function OfferSection() {
   }
 
   return (
-    <section
-      id="offers"
-      ref={sectionRef}
-      className={styles.offerSection}
-      data-visible={visible}
-      data-entered={entered}
-      aria-labelledby="offer-heading"
-    >
-      {/* Desktop full-bleed photorealistic studio backdrop with text-free right teacup composition */}
-      <div className={styles.offerStage}>
-      <div className={styles.offerGoldenSheen} data-film-layer="offer-sheen" aria-hidden="true" />
-      <div className={styles.desktopBackdrop} data-film-layer="offer-light" aria-hidden="true">
-        <Image
-          src="/offers/tea-tabletop.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          loading="lazy"
-          unoptimized
-          className={styles.desktopBgImg}
-        />
-        <div className={styles.leftSoftScrim} />
-        <div className={styles.desktopSteam} />
-      </div>
+    <section id="offers" className={styles.offerSection} aria-labelledby="offer-heading">
+      <div className={styles.campaign}>
+        <figure className={styles.photo}>
+          <picture>
+            <source media="(max-width: 999px)"
+              srcSet="/offers/yearly-daylight-product-small.webp 624w, /offers/yearly-daylight-product.webp 1038w"
+              sizes="(max-width: 639px) min(100vw, 480px), 53vw" />
+            <source srcSet="/offers/yearly-daylight-medium.webp 1280w, /offers/yearly-daylight.webp 1774w"
+              sizes="(min-width: 1774px) 1774px, 100vw" />
+            <Image src="/offers/yearly-daylight.webp" width={1774} height={887} unoptimized loading="lazy"
+              alt="Steaming amber lemon tea in a clear glass cup and saucer, with fresh mint and a cut lemon on a sunlit wooden table." />
+          </picture>
+        </figure>
 
-      <div className={styles.offerInner}>
-        <div className={styles.stageGrid}>
-          {/* Left Promotional Tower (Ribbon -> ₹10 Emblem + Approx + Per Day -> 365 Headline -> Annual Plan Pill) */}
-          <div className={styles.promoColumn}>
-            <div className={styles.ribbonWrap} data-film-layer="offer-ribbon" data-offer-anim>
-              <svg className={styles.burstRays} viewBox="0 0 380 80" fill="none" aria-hidden="true">
-                <path d="M24 38L8 25M20 55L4 56M356 38L372 25M360 55L376 56" stroke="#EE8E1C" strokeWidth="3.2" strokeLinecap="round" />
-              </svg>
-              <div className={styles.goldRibbon}>
-                <span>Special Yearly Offer</span>
-              </div>
-            </div>
-
-            {/* Mobile-ordered seal sits cleanly below Special Yearly Offer & above ₹10 emblem */}
-            <div className={styles.sealMobileSlot} data-film-layer="offer-seal" data-offer-anim aria-label="1 Year Lemon Tea Pass seal">
-              <PassSealSvg />
-            </div>
-
-            <div className={styles.emblemAssembly} data-film-layer="offer-emblem" data-offer-anim>
-              <div className={styles.greenShield}>
-                <svg className={styles.shieldBgSvg} viewBox="0 0 420 260" fill="none" aria-hidden="true">
-                  <path
-                    d="M116 32C146 6 274 6 304 32C368 38 408 82 396 138C384 194 334 228 210 238C86 228 36 194 24 138C12 82 52 38 116 32Z"
-                    fill="#113815"
-                    stroke="#E7BA3A"
-                    strokeWidth="6"
-                  />
-                  <path
-                    d="M122 42C150 18 270 18 298 42C356 48 392 86 382 136C372 186 324 216 210 226C96 216 48 186 38 136C28 86 64 48 122 42Z"
-                    stroke="#F4D76B"
-                    strokeOpacity="0.45"
-                    strokeWidth="2"
-                  />
-                </svg>
-
-                <span className={styles.justLabel}>Just</span>
-
-                <div className={styles.priceCluster}>
-                  <span className={styles.mainPrice} aria-label="10 rupees approximately per day">
-                    ₹10
-                    <span className={styles.approxText}>approx.</span>
-                  </span>
-                </div>
-
-                <div className={styles.redRibbon} aria-hidden="false">
-                  <span>per day</span>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.copyCluster} data-offer-anim>
-              <div className={styles.headingBrush}>
-                <h2 id="offer-heading">365 Days of Lemon Tea</h2>
-              </div>
-
-              <p className={styles.offerLead}>
-                A small price for your daily refreshment.
-              </p>
-
-              {/* Mobile responsive photorealistic cup panel between copy & Yearly Plan pill */}
-              <figure className={styles.mobileCupCard} data-film-layer="offer-light">
-                <Image
-                  src="/offers/tea-tabletop-mobile.webp"
-                  alt="Steaming clear glass cup of golden lemon tea with fresh mint and sliced lemon on a sunlit wooden table"
-                  width={840}
-                  height={620}
-                  loading="lazy"
-                  unoptimized
-                />
-                <div className={styles.mobileSteam} aria-hidden="true" />
-              </figure>
-
-              <div className={styles.planPill} data-film-layer="offer-plan">
-                <div className={styles.planCost}>
-                  <span>Yearly Plan</span>
-                  <strong>₹3,500</strong>
-                </div>
-                <span className={styles.planDivider} aria-hidden="true" />
-                <div className={styles.planDetail}>
-                  <svg className={styles.planCupIcon} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                    <path d="M8 15H24V22C24 25.5 20.4 28 16 28C11.6 28 8 25.5 8 22V15Z" fill="#FFD500" stroke="#183A18" strokeWidth="1.8" />
-                    <path d="M24 16.5H27C28.4 16.5 29.5 17.6 29.5 19C29.5 20.4 28.4 21.5 27 21.5H24" stroke="#183A18" strokeWidth="1.8" />
-                    <path d="M13 11C13 9 14.5 8.5 14.5 6.5M18.5 11C18.5 9 20 8.5 20 6.5" stroke="#183A18" strokeWidth="1.6" strokeLinecap="round" />
-                  </svg>
-                  <p>
-                    <strong>One Cup of Lemon Tea Daily</strong>
-                    <span>for 365 Days</span>
-                  </p>
-                </div>
-              </div>
+        <div className={styles.promotion}>
+          <div className={styles.lockup}>
+            <OfferRibbon>Special Yearly Offer</OfferRibbon>
+            <div className={styles.emblem}>
+              <EmblemArt />
+              <span className={styles.justLabel}>Just</span>
+              <div className={styles.price}>₹10 <span className={styles.approx}>approx.</span></div>
+              <OfferRibbon red>per day</OfferRibbon>
             </div>
           </div>
+          <h2 id="offer-heading">365 Days of Lemon Tea</h2>
+          <p className={styles.offerLead}>A small price for your daily refreshment.</p>
+        </div>
 
-          {/* Desktop upper-right 1 Year Lemon Tea Pass Seal */}
-          <div className={styles.desktopRightColumn}>
-            <div className={styles.sealDesktopSlot} data-film-layer="offer-seal" data-offer-anim aria-label="1 Year Lemon Tea Pass seal">
-              <PassSealSvg />
-            </div>
+        <div className={styles.seal}><PassCrest /></div>
+
+        <div className={styles.plan}>
+          <p className={styles.planCost}><span>Yearly Plan</span><strong>₹3,500</strong></p>
+          <div className={styles.planAllowance}>
+            <span className={styles.planCup}><BenefitIcon id="daily" /></span>
+            <p>One Cup of<br /> Lemon Tea Daily <em>for 365 Days</em></p>
           </div>
         </div>
-      </div>
 
-      {/* Sweeping Forest-Green Wave Footer Strip */}
-      </div>
-      <div className={styles.benefitBand} data-dark-surface="true">
-        <svg className={styles.waveDivider} viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 32C280 58 620 44 960 20C1190 4 1340 2 1440 8V72H0V32Z" fill="#113615" />
-          <path d="M0 32C280 58 620 44 960 20C1190 4 1340 2 1440 8" stroke="#E5B83B" strokeOpacity="0.45" strokeWidth="2.5" fill="none" />
-        </svg>
-
-        <div className={styles.benefitWrap} data-film-layer="offer-out">
+        <div className={styles.benefitPanel}>
           <ul className={styles.benefitGrid} aria-label="Yearly Lemon Tea Pass highlights">
             {offerBenefits.map((item) => (
-              <li key={item.id} className={styles.benefitItem} data-offer-anim>
-                <span className={styles.benefitIcon}>
-                  <BenefitIcon id={item.id} />
-                </span>
-                <span className={styles.benefitCopy}>
-                  <strong>{item.label}</strong>
-                  <span>{item.sub}</span>
-                </span>
+              <li key={item.id}>
+                <span className={styles.benefitIcon}><BenefitIcon id={item.id} /></span>
+                <span className={styles.benefitCopy}><strong>{item.label}</strong> {item.sub}</span>
               </li>
             ))}
           </ul>
-
-          <div className={styles.ctaWrap}>
-            <button type="button" className={styles.ctaBtn} onClick={openEnquiry}>
-              <span>Get Your Lemon Tea Pass</span>
-              <span className={styles.ctaArrowCircle} aria-hidden="true">→</span>
-            </button>
-            <p className={styles.annualNote}>
-              ₹3,500 billed as a yearly membership (~₹9.59/day equivalent across 365 days; demo preview).
-            </p>
-          </div>
+          <button type="button" className={styles.ctaBtn} onClick={openEnquiry} aria-haspopup="dialog" aria-describedby="offer-billing">
+            Get Your Lemon Tea Pass <span aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
-
-      <EnquiryDialog
-        key={`offer-${dialogKey}`}
-        open={dialogOpen}
-        mode="offer"
-        onClose={() => setDialogOpen(false)}
-      />
+      <p id="offer-billing" className={styles.annualNote}>
+        ₹3,500 annual membership. Equivalent to approximately ₹9.59 per day with daily redemption over 365 days.
+      </p>
+      <EnquiryDialog key={`offer-${dialogKey}`} open={dialogOpen} mode="offer" onClose={() => setDialogOpen(false)} />
     </section>
   );
 }
 
-function PassSealSvg() {
+function OfferRibbon({ children, red = false }: { children: string; red?: boolean }) {
+  const metal = red ? "offer-silk" : "offer-foil";
   return (
-    <div className={styles.passSealBox}>
-      <svg className={styles.passSealSvg} viewBox="0 0 210 210" fill="none" aria-hidden="true">
-        <circle cx="105" cy="105" r="96" fill="#123A16" stroke="#E7BA3A" strokeWidth="5.5" />
-        <circle cx="105" cy="105" r="85" stroke="#F4D96E" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="4 4" />
-        {/* Laurel wheat accent left & right */}
-        <path d="M40 132C30 105 34 74 52 54M44 126L33 116M40 108L29 98M42 88L33 78" stroke="#E7BA3A" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M170 132C180 105 176 74 158 54M166 126L177 116M170 108L181 98M168 88L177 78" stroke="#E7BA3A" strokeWidth="2.2" strokeLinecap="round" />
-        {/* Steaming tea cup crest */}
-        <path d="M88 54H120V66C120 73 113 78 104 78C95 78 88 73 88 66V54Z" fill="#FFD500" />
-        <path d="M120 57H126C129 57 131 59.2 131 62C131 64.8 129 67 126 67H120" stroke="#FFD500" strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M98 47C98 43 102 42 102 38M108 47C108 43 112 42 112 38" stroke="#FFE770" strokeWidth="2.2" strokeLinecap="round" />
-        {/* Three stars bottom */}
-        <polygon points="105,163 107.2,169 113.5,169 108.4,172.8 110.2,178.8 105,175.2 99.8,178.8 101.6,172.8 96.5,169 102.8,169" fill="#FFD500" />
-        <circle cx="84" cy="171" r="2.8" fill="#FFD500" />
-        <circle cx="126" cy="171" r="2.8" fill="#FFD500" />
+    <div className={red ? styles.redRibbon : styles.goldRibbon}>
+      <svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={metal} x1="0" y1=".3" x2="1" y2=".72">
+            {(red
+              ? ["#781620", "#ad2030", "#c1323c", "#a91e2c", "#791620"]
+              : ["#c18b32", "#efc468", "#ffe4a0", "#edc066", "#c58e34"]
+            ).map((color, i) => <stop key={i} offset={i / 4} stopColor={color} />)}
+          </linearGradient>
+        </defs>
+        <g fill={red ? "#911a26" : "#dda53c"}>
+          <path d="M0 25 52 29 62 70 0 73 13 49Z" />
+          <path d="M400 25 348 29 338 70 400 73 387 49Z" />
+        </g>
+        <g fill={red ? "#66141e" : "#925f18"}>
+          <path d="M39 59 77 55 72 68Q55 78 39 68Z" />
+          <path d="M361 59 323 55 328 68Q345 78 361 68Z" />
+        </g>
+        <path d="M39 21C39 15 45 12 55 11Q200 -7 345 11C355 12 361 15 361 21V64Q361 71 351 67Q200 48 49 67Q39 70 39 63Z"
+          fill={`url(#${metal})`} stroke={red ? "#94342a" : "#be8b37"} strokeWidth=".9" />
+        <path d="M45 17Q200 -5 355 17" fill="none" stroke={red ? "#ef9d77" : "#fff1ba"} strokeWidth="1.5" />
+        <path d="M43 64Q200 44 357 64" fill="none" stroke={red ? "#761623" : "#a7772d"} strokeOpacity=".55" />
       </svg>
-      <div className={styles.passSealText}>
-        <strong className={styles.sealYear}>1 Year</strong>
-        <span>Lemon Tea</span>
-        <strong className={styles.sealPass}>Pass</strong>
-      </div>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function EmblemArt() {
+  return (
+    <svg className={styles.plaque} viewBox="0 0 400 214" aria-hidden="true" fill="none">
+      <defs>
+        <linearGradient id="offer-metal" x1="0" y1="0" x2=".82" y2="1">
+          <stop stopColor="#c4923a" /><stop offset=".23" stopColor="#ffdf92" /><stop offset=".47" stopColor="#d2a552" />
+          <stop offset=".68" stopColor="#fbe1a0" /><stop offset="1" stopColor="#ba8534" />
+        </linearGradient>
+        <radialGradient id="offer-enamel" cx=".43" cy=".30" r=".9">
+          <stop stopColor="#245d32" /><stop offset=".72" stopColor="#124426" /><stop offset="1" stopColor="#0b351f" />
+        </radialGradient>
+        <path id="offer-cartouche" d="M200 5C174 5 158 16 139 16Q102 13 91 34Q57 32 47 59C-2 77-3 133 45 151Q52 177 85 178Q97 199 132 195C155 194 175 209 200 209C225 209 245 194 268 195Q303 199 315 178Q348 177 355 151C403 133 402 77 353 59Q343 32 309 34Q298 13 261 16C242 16 226 5 200 5Z" />
+        <g id="offer-sprig" stroke="#ecd38a" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M24 123Q44 120 61 93M36 119Q25 116 25 102Q36 106 36 119ZM43 115Q39 102 49 93Q52 105 43 115ZM49 109Q59 102 66 103Q59 113 49 109ZM37 119Q50 115 58 121Q46 126 37 119Z" />
+          <path d="M22 127Q33 128 41 124" />
+        </g>
+      </defs>
+      <use href="#offer-cartouche" fill="url(#offer-enamel)" stroke="url(#offer-metal)" strokeWidth="6" />
+      <use href="#offer-cartouche" transform="translate(3 1.6) scale(.985)" stroke="#ffe6a1" strokeWidth=".9" />
+      <use href="#offer-sprig" /><use href="#offer-sprig" transform="translate(400 0) scale(-1 1)" />
+    </svg>
+  );
+}
+
+function PassCrest() {
+  return (
+    <div className={styles.crest}>
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <g id="offer-laurel" fill="#edc568">
+            <path d="M53 149Q16 118 34 69" fill="none" stroke="#eac265" strokeWidth="1.4" />
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <g key={i} transform={`rotate(${(i - 3) * 8} 100 100)`}>
+                <path d="M29 111Q19 107 20 98Q27 101 29 111ZM29 109Q30 99 38 96Q38 104 29 109Z" />
+              </g>
+            ))}
+          </g>
+          <path id="offer-star" d="m0 -7 2.1 4.7 5.2.5-4 3.4 1.3 5.2L0 4l-4.6 2.8 1.3-5.2-4-3.4 5.2-.5Z" />
+        </defs>
+        <circle cx="100" cy="100" r="98" fill="url(#offer-metal)" />
+        <circle cx="100" cy="100" r="89" fill="#123e24" stroke="#ab7f34" strokeWidth="1.2" />
+        <circle cx="100" cy="100" r="85.8" fill="none" stroke="#f7d77d" strokeWidth="1.4" strokeDasharray="1 2.4" />
+        <use href="#offer-laurel" /><use href="#offer-laurel" transform="translate(200 0) scale(-1 1)" />
+        <g fill="#efc266" stroke="#efc266" strokeLinecap="round">
+          <path d="M83 46H113V54Q113 68 98 68Q83 67 83 54Z" />
+          <path d="M113 48H119Q127 48 123 55Q120 60 112 59M81 70H115M94 41Q91 38 95 34Q98 31 96 29M103 41Q101 38 104 35"
+            fill="none" strokeWidth="2.4" />
+          <use href="#offer-star" transform="translate(81 163)" /><use href="#offer-star" transform="translate(100 160) scale(1.15)" /><use href="#offer-star" transform="translate(119 163)" />
+        </g>
+      </svg>
+      <div className={styles.crestText}><strong>1 Year</strong><span>Lemon Tea</span><span>Pass</span></div>
     </div>
   );
 }
